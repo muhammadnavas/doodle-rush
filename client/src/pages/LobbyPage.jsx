@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import { useSocketContext } from '../context/SocketContext';
-import { CLIENT_EVENTS, SERVER_EVENTS } from '../constants/events';
+import { CLIENT_EVENTS } from '../constants/events';
 
 export default function LobbyPage() {
   const { roomCode } = useParams();
@@ -11,6 +11,8 @@ export default function LobbyPage() {
   const { socket } = useSocketContext();
 
   const isHost = state.mySocketId === state.hostSocketId;
+  const connectedCount = state.players.filter((p) => p.connected).length;
+  const canStart = isHost && connectedCount >= 2;
 
   // Navigate to game once it starts
   useEffect(() => {
@@ -19,7 +21,7 @@ export default function LobbyPage() {
     }
   }, [state.gameState, roomCode, navigate]);
 
-  // If no roomCode in state, we might have navigated here directly — send home with room code
+  // Redirect home if room code is missing
   useEffect(() => {
     if (!state.roomCode) {
       navigate('/', { state: { joinRoomCode: roomCode } });
@@ -48,101 +50,108 @@ export default function LobbyPage() {
       .catch(() => {});
   };
 
-  const connectedCount = state.players.filter((p) => p.connected).length;
-  const canStart = isHost && connectedCount >= 2;
-
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      {/* Background */}
+    <div className="h-dvh w-screen bg-slate-900 text-slate-100 flex flex-col p-3 overflow-hidden select-none relative">
+      {/* Background Blobs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-32 -right-32 w-80 h-80 bg-brand-600/15 rounded-full blur-3xl" />
-        <div className="absolute -bottom-32 -left-32 w-80 h-80 bg-accent-500/15 rounded-full blur-3xl" />
+        <div className="absolute -top-32 -right-32 w-80 h-80 bg-brand-600/10 rounded-full blur-3xl" />
+        <div className="absolute -bottom-32 -left-32 w-80 h-80 bg-accent-500/10 rounded-full blur-3xl" />
       </div>
 
-      <div className="relative z-10 w-full max-w-2xl">
-        {/* Header */}
-        <div className="text-center mb-6 animate-fade-in">
-          <h1 className="text-5xl font-display font-900 bg-gradient-to-r from-brand-400 to-accent-400 bg-clip-text text-transparent">
-            DoodleRush
-          </h1>
-          <p className="text-slate-400 font-body">Waiting for players…</p>
+      {/* Header Bar */}
+      <header className="flex items-center justify-between py-2 px-3 border-b border-slate-700/60 flex-shrink-0 z-10">
+        <h1 className="text-xl sm:text-2xl font-display font-[900] bg-gradient-to-r from-brand-400 to-accent-500 bg-clip-text text-transparent">
+          DoodleRush
+        </h1>
+        <div className="text-xs sm:text-sm text-slate-400 font-body flex items-center gap-1.5 animate-pulse">
+          <span className="inline-block w-2.5 h-2.5 bg-emerald-500 rounded-full"></span>
+          Waiting for players…
         </div>
+      </header>
 
-        <div className="grid md:grid-cols-2 gap-4">
-          {/* Room info panel */}
-          <div className="glass-panel p-6 animate-slide-up">
-            <h2 className="text-xs font-display font-bold text-slate-400 uppercase tracking-widest mb-4">Room Code</h2>
-
-            <div className="flex flex-wrap items-center gap-3 mb-6">
-              <span className="text-4xl font-display font-900 text-white tracking-widest bg-white/5 px-4 py-2 rounded-xl border border-white/20">
+      {/* Main Content Area */}
+      <main className="flex-grow flex flex-col md:grid md:grid-cols-12 gap-3 py-3 min-h-0 z-10">
+        {/* Settings/Info Panel (takes less height on mobile, 5 cols on desktop) */}
+        <div className="flex flex-col gap-3 md:col-span-5 flex-shrink-0 md:flex-shrink">
+          {/* Room Code Card */}
+          <div className="glass-panel p-4 flex flex-col gap-3">
+            <h2 className="text-[10px] font-display font-bold text-slate-400 uppercase tracking-widest">
+              Room Code
+            </h2>
+            <div className="flex items-center gap-2">
+              <span className="text-3xl font-display font-[900] text-white tracking-widest bg-white/5 px-4 py-1.5 rounded-xl border border-white/10 select-all">
                 {roomCode}
               </span>
-              <div className="flex gap-2">
+              <div className="flex gap-1.5">
                 <button
                   onClick={handleCopyCode}
-                  className="btn-ghost text-sm px-3 py-2 whitespace-nowrap"
-                  title="Copy room code"
-                  id="copy-code-btn"
+                  className="btn-ghost text-xs px-2.5 py-1.5"
+                  title="Copy code"
                 >
-                  📋 Copy Code
+                  📋 Code
                 </button>
                 <button
                   onClick={handleCopyLink}
-                  className="btn-ghost text-sm px-3 py-2 whitespace-nowrap"
-                  title="Copy invite link"
-                  id="copy-link-btn"
+                  className="btn-ghost text-xs px-2.5 py-1.5"
+                  title="Copy Link"
                 >
-                  🔗 Copy Link
+                  🔗 Link
                 </button>
               </div>
             </div>
+          </div>
 
-            {/* Settings */}
-            {state.settings && (
-              <div className="space-y-2">
-                <h3 className="text-xs font-display font-bold text-slate-400 uppercase tracking-widest mb-2">Settings</h3>
+          {/* Settings Card */}
+          {state.settings && (
+            <div className="glass-panel p-4 flex flex-col gap-2.5">
+              <h2 className="text-[10px] font-display font-bold text-slate-400 uppercase tracking-widest">
+                Settings
+              </h2>
+              <div className="grid grid-cols-2 gap-2 text-xs">
                 {[
-                  ['Max Players', state.settings.maxPlayers],
-                  ['Rounds', state.settings.rounds],
+                  ['Players Limit', state.settings.maxPlayers],
+                  ['Rounds count', state.settings.rounds],
                   ['Draw Time', `${state.settings.drawTimeSeconds}s`],
                   ['Difficulty', state.settings.difficulty],
                 ].map(([label, value]) => (
-                  <div key={label} className="flex justify-between items-center text-sm px-3 py-2 bg-white/5 rounded-lg border border-white/10">
+                  <div key={label} className="flex justify-between items-center px-2 py-1.5 bg-white/5 rounded-lg border border-white/5">
                     <span className="text-slate-400 font-body">{label}</span>
                     <span className="text-white font-display font-bold capitalize">{value}</span>
                   </div>
                 ))}
               </div>
-            )}
-
-            {/* Start button */}
-            <div className="mt-6">
-              {isHost ? (
-                <button
-                  onClick={handleStartGame}
-                  disabled={!canStart}
-                  className="btn-primary w-full py-4 text-lg"
-                  id="start-game-btn"
-                >
-                  {connectedCount < 2
-                    ? `⏳ Need at least 2 players (${connectedCount}/2)`
-                    : '🚀 Start Game!'}
-                </button>
-              ) : (
-                <div className="text-center text-slate-400 text-sm font-body py-4 bg-white/5 rounded-xl border border-white/10 animate-pulse">
-                  👑 Waiting for host to start…
-                </div>
-              )}
             </div>
-          </div>
+          )}
 
-          {/* Player list panel */}
-          <div className="glass-panel p-6 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-            <h2 className="text-xs font-display font-bold text-slate-400 uppercase tracking-widest mb-4">
+          {/* Host Action Button */}
+          <div className="flex-shrink-0">
+            {isHost ? (
+              <button
+                onClick={handleStartGame}
+                disabled={!canStart}
+                className="btn-primary w-full py-3 text-base shadow-md"
+              >
+                {connectedCount < 2
+                  ? `⏳ Need 2+ players (${connectedCount}/2)`
+                  : '🚀 Start Game!'}
+              </button>
+            ) : (
+              <div className="text-center text-slate-400 text-xs font-body py-3 bg-white/5 rounded-xl border border-white/10 animate-pulse">
+                👑 Waiting for host to start…
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Players Panel (takes remaining space on mobile, 7 cols on desktop) */}
+        <div className="flex-1 min-h-0 md:col-span-7 flex flex-col">
+          <div className="glass-panel p-4 flex flex-col h-full min-h-0">
+            <h2 className="text-[10px] font-display font-bold text-slate-400 uppercase tracking-widest mb-3 flex-shrink-0">
               Players ({connectedCount}/{state.settings?.maxPlayers ?? '?'})
             </h2>
 
-            <div className="space-y-2">
+            {/* Scrollable Player List Grid */}
+            <div className="flex-grow overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1">
               {state.players.map((player, idx) => {
                 const isMe = player.socketId === state.mySocketId;
                 const isPlayerHost = player.socketId === state.hostSocketId;
@@ -150,23 +159,23 @@ export default function LobbyPage() {
                 return (
                   <div
                     key={player.socketId}
-                    className={`player-card animate-slide-up ${isMe ? 'border-brand-500/50 bg-brand-500/10' : ''}`}
+                    className={`player-card flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all duration-300
+                      ${isMe ? 'border-brand-500/50 bg-brand-500/10' : ''}`}
                     style={{ animationDelay: `${idx * 0.05}s` }}
                   >
                     <div
-                      className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-display font-bold"
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-display font-bold flex-shrink-0"
                       style={{ backgroundColor: stringToColor(player.nickname) }}
                     >
                       {player.nickname.charAt(0).toUpperCase()}
                     </div>
-                    <div className="flex-1">
-                      <span className={`font-display font-bold ${isMe ? 'text-brand-300' : 'text-white'}`}>
+                    <div className="flex-1 min-w-0">
+                      <p className={`font-display text-sm font-bold truncate ${isMe ? 'text-brand-300' : 'text-white'}`}>
                         {player.nickname}
-                        {isMe && <span className="ml-1 text-xs text-brand-400">(you)</span>}
-                      </span>
+                      </p>
                     </div>
                     {isPlayerHost && (
-                      <span className="text-sm px-2 py-0.5 bg-amber-400/20 text-amber-300 rounded border border-amber-400/30 font-display">
+                      <span className="text-[10px] px-1.5 py-0.5 bg-amber-400/20 text-amber-300 rounded border border-amber-400/20 font-display flex-shrink-0">
                         👑 Host
                       </span>
                     )}
@@ -174,17 +183,17 @@ export default function LobbyPage() {
                 );
               })}
 
-              {/* Empty slots */}
+              {/* Empty slots placeholders */}
               {Array.from({ length: Math.max(0, (state.settings?.maxPlayers ?? 8) - state.players.length) }).map((_, i) => (
-                <div key={`empty-${i}`} className="player-card opacity-30 border-dashed">
-                  <div className="w-9 h-9 rounded-full bg-white/10 border-2 border-dashed border-white/20" />
-                  <span className="text-slate-500 font-body text-sm">Waiting…</span>
+                <div key={`empty-${i}`} className="player-card opacity-20 border-dashed border-white/20 flex items-center gap-2.5 px-3 py-2 rounded-xl">
+                  <div className="w-8 h-8 rounded-full bg-white/5 border border-dashed border-white/10 flex-shrink-0" />
+                  <span className="text-slate-500 font-body text-xs">Empty Slot</span>
                 </div>
               ))}
             </div>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
