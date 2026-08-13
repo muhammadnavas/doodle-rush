@@ -48,7 +48,8 @@ function reducer(state, action) {
 
     case 'ROOM_JOINED':
     case 'ROOM_CREATED': {
-      const { room, sessionId } = action.payload;
+      const { room, sessionId, canvasHistory } = action.payload;
+      const roundState = room.currentRound;
       return {
         ...state,
         roomCode: room.roomCode,
@@ -57,6 +58,13 @@ function reducer(state, action) {
         settings: room.settings,
         gameState: room.gameState,
         sessionId,
+        maskedWord: roundState?.maskedWord ?? null,
+        drawerId: roundState?.drawerId ?? null,
+        roundStartTime: roundState?.roundStartTime ?? null,
+        roundEndTime: roundState?.roundEndTime ?? null,
+        roundIndex: roundState?.roundIndex ?? 0,
+        totalRounds: roundState?.totalRounds ?? 0,
+        canvasHistory: canvasHistory ?? [],
       };
     }
 

@@ -61,6 +61,10 @@
            transition-all duration-150;
   }
 
+  .input-field option {
+    @apply bg-slate-800 text-white;
+  }
+
   .chat-bubble-system {
     @apply text-center text-xs text-brand-300 italic py-1;
   }

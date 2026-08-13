@@ -59,15 +59,6 @@ function registerRoomHandlers(socket, io) {
         return;
       }
 
-      // Don't allow joining mid-game
-      if (
-        room.gameState !== GAME_STATES.LOBBY &&
-        room.gameState !== GAME_STATES.GAME_END
-      ) {
-        socket.emit('error', { message: 'Game has already started' });
-        return;
-      }
-
       const result = room.join(socket.id, cleanNickname);
       if (!result.success) {
         socket.emit('error', { message: result.error });
@@ -77,11 +68,17 @@ function registerRoomHandlers(socket, io) {
       socket.join(room.roomCode);
 
       // Confirm to the joiner
-      socket.emit('room_joined', {
+      const response = {
         roomCode: room.roomCode,
         room: room.getPublicState(),
         sessionId: result.sessionId,
-      });
+      };
+
+      if (room.currentRound && room.currentRound.drawingHistory.length > 0) {
+        response.canvasHistory = room.currentRound.drawingHistory;
+      }
+
+      socket.emit('room_joined', response);
 
       // Notify others
       socket.to(room.roomCode).emit('player_joined', {

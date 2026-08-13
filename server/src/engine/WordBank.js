@@ -14,6 +14,8 @@ const WORDS = {
     'jet', 'king', 'leg', 'lip', 'log', 'map', 'mug', 'net', 'nut', 'oar',
     'pie', 'pig', 'pot', 'rat', 'rug', 'saw', 'sea', 'sky', 'sled', 'snail',
     'snap', 'snow', 'soap', 'sofa', 'soup', 'stew', 'wig', 'yarn', 'zip', 'zoo',
+    'apple', 'cloud', 'milk', 'drum', 'fork', 'spoon', 'pear', 'coin', 'hand', 'foot',
+    'coat', 'bag', 'clock', 'bone', 'wave', 'cube', 'nest'
   ],
   medium: [
     'guitar', 'rocket', 'castle', 'bridge', 'dragon', 'violin', 'bottle', 'candle',
@@ -29,6 +31,8 @@ const WORDS = {
     'switch', 'sword', 'teapot', 'throne', 'ticket', 'toaster', 'tongue', 'tornado',
     'toucan', 'trailer', 'turkey', 'turtle', 'umbrella', 'unicorn', 'village', 'volcano',
     'weasel', 'whistle', 'winter', 'wizard', 'zombie',
+    'bicycle', 'dinosaur', 'backpack', 'sandwich', 'submarine', 'telescope', 'computer',
+    'keyboard', 'airplane', 'helicopter', 'painting', 'pumpkin', 'skeleton', 'treasure', 'microscope'
   ],
   hard: [
     'acrobat', 'avalanche', 'binoculars', 'bungalow', 'camouflage', 'cathedral',
@@ -46,6 +50,9 @@ const WORDS = {
     'thunderstorm', 'totem', 'treadmill', 'trampoline', 'tsunami', 'typewriter',
     'ventriloquist', 'waterfall', 'weathervane', 'whirlpool', 'wilderness', 'windmill',
     'xylophone', 'yardstick', 'yellowstone',
+    'archaeologist', 'cryptography', 'crystallization', 'doppelganger', 'extraterrestrial',
+    'frankenstein', 'hieroglyphics', 'hallucination', 'interstellar', 'juxtaposition',
+    'metamorphosis', 'paleontology', 'photosynthesis', 'schizophrenia', 'telekinesis'
   ],
 };
 
@@ -59,7 +66,7 @@ const ALL_WORDS = [...WORDS.easy, ...WORDS.medium, ...WORDS.hard];
  * @param {string[]} [customWords]
  * @returns {string[]}
  */
-function pickWords(count, difficulty = 'medium', customWords = []) {
+function pickWords(count, difficulty = 'medium', customWords = [], excludeWords = []) {
   let pool;
   if (customWords && customWords.length >= count) {
     pool = [...customWords];
@@ -68,6 +75,16 @@ function pickWords(count, difficulty = 'medium', customWords = []) {
   } else {
     const diffPool = WORDS[difficulty] || WORDS.medium;
     pool = [...diffPool, ...customWords];
+  }
+
+  // Filter out excluded words
+  if (excludeWords && excludeWords.length > 0) {
+    const excludeSet = new Set(excludeWords.map((w) => w.toLowerCase()));
+    const filteredPool = pool.filter((w) => !excludeSet.has(w.toLowerCase()));
+    // Fall back to original pool if filtering exhausts available words
+    if (filteredPool.length >= count) {
+      pool = filteredPool;
+    }
   }
 
   // Fisher-Yates shuffle then slice

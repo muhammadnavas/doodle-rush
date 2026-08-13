@@ -66,6 +66,7 @@ class GameRoom {
     this.drawerQueueIndex = 0;    // which position in queue we're at
 
     this._transitionTimer = null;
+    this.usedWords = new Set();
 
     // IO instance injected after construction so GameRoom can emit
     this.io = null;
@@ -113,6 +114,15 @@ class GameRoom {
     if (this.gameState === GAME_STATES.GAME_END) {
       return { success: false, error: 'Game has already ended' };
     }
+
+    // Clean up old disconnected entry with the same nickname to allow rejoining
+    const disconnectedPlayer = [...this.players.values()].find(
+      (p) => p.nickname.toLowerCase() === nickname.toLowerCase() && !p.connected
+    );
+    if (disconnectedPlayer) {
+      this.removePlayer(disconnectedPlayer.socketId);
+    }
+
     if (this.players.size >= this.settings.maxPlayers) {
       return { success: false, error: 'Room is full' };
     }
@@ -125,6 +135,12 @@ class GameRoom {
 
     const sessionId = this._makeSessionId();
     const player = this._addPlayer(socketId, nickname, sessionId);
+
+    // If joining mid-game, put the player in the drawer queue so they get a turn in future rounds
+    if (this.gameState !== GAME_STATES.LOBBY) {
+      this.drawerQueue.push(socketId);
+    }
+
     logger.info('PLAYER_JOINED', `${nickname} joined room ${this.roomCode}`, { socketId });
     return { success: true, sessionId, player };
   }
@@ -274,6 +290,7 @@ class GameRoom {
     this.drawerQueue = connected.map((p) => p.socketId).sort(() => Math.random() - 0.5);
     this.drawerQueueIndex = 0;
     this.currentRoundIndex = 0;
+    this.usedWords = new Set();
 
     logger.info('GAME_STARTED', `Game started in room ${this.roomCode}`, {
       players: connected.length,
@@ -328,6 +345,7 @@ class GameRoom {
       drawTimeMs: this.settings.drawTimeSeconds * 1000,
       difficulty: this.settings.difficulty,
       customWords: this.settings.customWords,
+      excludeWords: [...this.usedWords],
       roundIndex: roundDisplayIndex,
       totalRounds: this.settings.rounds,
     });
@@ -378,6 +396,10 @@ class GameRoom {
 
   _onWordSelected(word) {
     this.gameState = GAME_STATES.DRAWING;
+
+    if (this.usedWords && word) {
+      this.usedWords.add(word.toLowerCase());
+    }
 
     const round = this.currentRound;
 

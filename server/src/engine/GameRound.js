@@ -37,19 +37,20 @@ class GameRound {
    * @param {number} params.roundIndex
    * @param {number} params.totalRounds
    */
-  constructor({ drawerId, playerIds, drawTimeMs, difficulty, customWords, roundIndex, totalRounds }) {
+  constructor({ drawerId, playerIds, drawTimeMs, difficulty, customWords, excludeWords, roundIndex, totalRounds }) {
     this.drawerId = drawerId;
     this.playerIds = [...playerIds];
     this.drawTimeMs = drawTimeMs;
     this.difficulty = difficulty;
     this.customWords = customWords || [];
+    this.excludeWords = excludeWords || [];
     this.roundIndex = roundIndex;
     this.totalRounds = totalRounds;
 
     this.state = ROUND_STATES.CHOOSING_WORD;
 
     /** @type {string[]} Word choices sent only to drawer */
-    this.wordChoices = pickWords(WORD_CHOICE_COUNT, difficulty, customWords);
+    this.wordChoices = pickWords(WORD_CHOICE_COUNT, difficulty, this.customWords, this.excludeWords);
 
     /** @type {string|null} The chosen word — never sent to non-drawers */
     this.currentWord = null;
