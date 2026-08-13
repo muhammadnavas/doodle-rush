@@ -7,7 +7,7 @@ import { CLIENT_EVENTS, SERVER_EVENTS } from '../constants/events';
 export default function LobbyPage() {
   const { roomCode } = useParams();
   const navigate = useNavigate();
-  const { state } = useGame();
+  const { state, addToast } = useGame();
   const { socket } = useSocketContext();
 
   const isHost = state.mySocketId === state.hostSocketId;
@@ -19,12 +19,12 @@ export default function LobbyPage() {
     }
   }, [state.gameState, roomCode, navigate]);
 
-  // If no roomCode in state, we might have navigated here directly — send home
+  // If no roomCode in state, we might have navigated here directly — send home with room code
   useEffect(() => {
     if (!state.roomCode) {
-      navigate('/');
+      navigate('/', { state: { joinRoomCode: roomCode } });
     }
-  }, [state.roomCode, navigate]);
+  }, [state.roomCode, roomCode, navigate]);
 
   const handleStartGame = () => {
     if (!socket || !state.roomCode) return;
@@ -32,7 +32,20 @@ export default function LobbyPage() {
   };
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText(roomCode).catch(() => {});
+    navigator.clipboard.writeText(roomCode)
+      .then(() => {
+        if (addToast) addToast('Room code copied!', 'success');
+      })
+      .catch(() => {});
+  };
+
+  const handleCopyLink = () => {
+    const inviteLink = `${window.location.origin}/lobby/${roomCode}`;
+    navigator.clipboard.writeText(inviteLink)
+      .then(() => {
+        if (addToast) addToast('Invite link copied!', 'success');
+      })
+      .catch(() => {});
   };
 
   const connectedCount = state.players.filter((p) => p.connected).length;
@@ -60,18 +73,28 @@ export default function LobbyPage() {
           <div className="glass-panel p-6 animate-slide-up">
             <h2 className="text-xs font-display font-bold text-slate-400 uppercase tracking-widest mb-4">Room Code</h2>
 
-            <div className="flex items-center gap-3 mb-6">
+            <div className="flex flex-wrap items-center gap-3 mb-6">
               <span className="text-4xl font-display font-900 text-white tracking-widest bg-white/5 px-4 py-2 rounded-xl border border-white/20">
                 {roomCode}
               </span>
-              <button
-                onClick={handleCopyCode}
-                className="btn-ghost text-sm px-3 py-2"
-                title="Copy room code"
-                id="copy-code-btn"
-              >
-                📋 Copy
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={handleCopyCode}
+                  className="btn-ghost text-sm px-3 py-2 whitespace-nowrap"
+                  title="Copy room code"
+                  id="copy-code-btn"
+                >
+                  📋 Copy Code
+                </button>
+                <button
+                  onClick={handleCopyLink}
+                  className="btn-ghost text-sm px-3 py-2 whitespace-nowrap"
+                  title="Copy invite link"
+                  id="copy-link-btn"
+                >
+                  🔗 Copy Link
+                </button>
+              </div>
             </div>
 
             {/* Settings */}

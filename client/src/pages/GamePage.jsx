@@ -28,10 +28,10 @@ export default function GamePage() {
 
   // Redirect if no room
   useEffect(() => {
-    if (!state.roomCode && state.gameState === 'LOBBY') {
-      navigate('/');
+    if (!state.roomCode) {
+      navigate('/', { state: { joinRoomCode: roomCode } });
     }
-  }, [state.roomCode, state.gameState, navigate]);
+  }, [state.roomCode, roomCode, navigate]);
 
   // Auto-switch to chat tab when someone guesses
   useEffect(() => {

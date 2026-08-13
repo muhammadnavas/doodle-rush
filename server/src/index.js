@@ -17,7 +17,7 @@ const gameManager = require('./engine/GameManager');
 const logger = require('./utils/logger');
 
 const PORT = parseInt(process.env.PORT || '5000', 10);
-const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+const CLIENT_URL = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
 // ── Express app ───────────────────────────────────────────────────────────────

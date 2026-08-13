@@ -1,9 +1,8 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useSocketContext } from '../context/SocketContext';
 import { useGame } from '../context/GameContext';
 import { CLIENT_EVENTS, SERVER_EVENTS } from '../constants/events';
-import { useEffect } from 'react';
 
 const MAX_PLAYERS_OPTIONS = [4, 6, 8, 10];
 const ROUND_OPTIONS = [2, 3, 4, 5];
@@ -12,6 +11,7 @@ const DIFFICULTY_OPTIONS = ['easy', 'medium', 'hard', 'all'];
 
 export default function LandingPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { socket, isConnected } = useSocketContext();
   const { state, dispatch } = useGame();
 
@@ -34,6 +34,15 @@ export default function LandingPage() {
       navigate(`/lobby/${state.roomCode}`);
     }
   }, [state.roomCode, navigate]);
+
+  // Check if routed with an invite room code
+  useEffect(() => {
+    const code = location.state?.joinRoomCode;
+    if (code) {
+      setRoomCode(code.toUpperCase());
+      setMode('join');
+    }
+  }, [location.state]);
 
   // Handle socket errors
   useEffect(() => {
