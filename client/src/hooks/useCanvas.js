@@ -69,9 +69,11 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
 
   // ── Replay canvas history (on load / reconnect) ──────────────────────────
   useEffect(() => {
-    if (!canvasHistory?.length || !ctxRef.current) return;
+    if (!ctxRef.current || !canvasRef.current) return;
     clearCanvas(ctxRef.current, canvasRef.current);
-    replayOps(ctxRef.current, canvasHistory);
+    if (canvasHistory && canvasHistory.length > 0) {
+      replayOps(ctxRef.current, canvasHistory);
+    }
   }, [canvasHistory]); // eslint-disable-line
 
   // ── Receive remote draw events ────────────────────────────────────────────
@@ -107,11 +109,9 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
   // ── Pointer event helpers ─────────────────────────────────────────────────
   const getPoint = (e, canvas) => {
     const rect = canvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
     return {
-      x: (clientX - rect.left) / rect.width,
-      y: (clientY - rect.top) / rect.height,
+      x: (e.clientX - rect.left) / rect.width,
+      y: (e.clientY - rect.top) / rect.height,
     };
   };
 

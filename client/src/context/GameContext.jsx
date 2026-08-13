@@ -210,8 +210,33 @@ export function GameProvider({ children }) {
     const handlers = {
       [SERVER_EVENTS.ROOM_CREATED]: (data) => dispatch({ type: 'ROOM_CREATED', payload: data }),
       [SERVER_EVENTS.ROOM_JOINED]: (data) => dispatch({ type: 'ROOM_JOINED', payload: data }),
-      [SERVER_EVENTS.PLAYER_JOINED]: (data) => dispatch({ type: 'PLAYER_JOINED', payload: data }),
-      [SERVER_EVENTS.PLAYER_LEFT]: (data) => dispatch({ type: 'PLAYER_LEFT', payload: data }),
+      [SERVER_EVENTS.PLAYER_JOINED]: (data) => {
+        dispatch({ type: 'PLAYER_JOINED', payload: data });
+        if (data.player) {
+          dispatch({
+            type: 'CHAT_MSG',
+            payload: {
+              type: 'system',
+              message: `👋 ${data.player.nickname} joined the game`,
+            },
+          });
+        }
+      },
+      [SERVER_EVENTS.PLAYER_LEFT]: (data) => {
+        dispatch({ type: 'PLAYER_LEFT', payload: data });
+        if (data.nickname) {
+          const message = data.temporary
+            ? `⚠️ ${data.nickname} disconnected (waiting to reconnect)`
+            : `🚪 ${data.nickname} left the game`;
+          dispatch({
+            type: 'CHAT_MSG',
+            payload: {
+              type: 'system',
+              message,
+            },
+          });
+        }
+      },
       [SERVER_EVENTS.SETTINGS_UPDATED]: (data) => dispatch({ type: 'SETTINGS_UPDATED', payload: data }),
       [SERVER_EVENTS.RECONNECTED]: (data) => dispatch({ type: 'RECONNECTED', payload: data }),
 
