@@ -39,7 +39,9 @@ function calculateGuesserScore(timeRemainingMs, totalTimeMs, guessOrder, totalPl
   // Small penalty for guessing later (order bonus degrades slowly)
   const orderPenaltyFactor = totalPlayers > 1 ? 1 - ((guessOrder - 1) / totalPlayers) * 0.2 : 1;
 
-  return Math.round(BASE_SCORE * multiplier * orderPenaltyFactor);
+  const rawScore = BASE_SCORE * multiplier * orderPenaltyFactor;
+  // Round to the nearest 50 points (e.g., 50, 100, 150, 200...)
+  return Math.round(rawScore / 50) * 50;
 }
 
 /**

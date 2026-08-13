@@ -6,7 +6,7 @@ import { CLIENT_EVENTS, SERVER_EVENTS } from '../constants/events';
 
 const MAX_PLAYERS_OPTIONS = [4, 6, 8, 10];
 const ROUND_OPTIONS = [2, 3, 4, 5];
-const TIME_OPTIONS = [60, 80, 100, 120];
+const TIME_OPTIONS = [30, 40, 50, 60, 80, 100, 120];
 const DIFFICULTY_OPTIONS = ['easy', 'medium', 'hard', 'all'];
 
 export default function LandingPage() {
@@ -24,9 +24,8 @@ export default function LandingPage() {
   // Advanced settings (only for create)
   const [maxPlayers, setMaxPlayers] = useState(8);
   const [rounds, setRounds] = useState(3);
-  const [drawTime, setDrawTime] = useState(80);
+  const [drawTime, setDrawTime] = useState(50);
   const [difficulty, setDifficulty] = useState('medium');
-  const [customWords, setCustomWords] = useState('');
 
   // Navigate to lobby once room is set
   useEffect(() => {
@@ -71,14 +70,9 @@ export default function LandingPage() {
     setError('');
     setLoading(true);
 
-    const customWordsArr = customWords
-      .split(',')
-      .map((w) => w.trim().toLowerCase())
-      .filter(Boolean);
-
     socket.emit(CLIENT_EVENTS.CREATE_ROOM, {
       nickname: nickname.trim(),
-      settings: { maxPlayers, rounds, drawTimeSeconds: drawTime, difficulty, customWords: customWordsArr },
+      settings: { maxPlayers, rounds, drawTimeSeconds: drawTime, difficulty, customWords: [] },
     });
 
     // Nickname stored for later use
@@ -221,17 +215,7 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <div className="mb-4">
-                <label className="block text-xs text-slate-400 mb-1">Custom Words (comma-separated, optional)</label>
-                <input
-                  type="text"
-                  value={customWords}
-                  onChange={(e) => setCustomWords(e.target.value)}
-                  placeholder="apple, banana, spaceship…"
-                  className="input-field text-sm"
-                  id="custom-words-input"
-                />
-              </div>
+
 
               <div className="flex gap-2">
                 <button onClick={handleCreate} className="btn-primary flex-1 py-3" disabled={loading} id="confirm-create-btn">

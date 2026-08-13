@@ -21,7 +21,7 @@ const GAME_STATES = {
 const DEFAULT_SETTINGS = {
   maxPlayers: 10,
   rounds: 3,
-  drawTimeSeconds: 80,
+  drawTimeSeconds: 50,
   difficulty: 'medium',
   customWords: [],
 };
