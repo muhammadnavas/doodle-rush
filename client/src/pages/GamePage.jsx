@@ -1,0 +1,145 @@
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useGame } from '../context/GameContext';
+import { useSocketContext } from '../context/SocketContext';
+import { CLIENT_EVENTS } from '../constants/events';
+import Canvas from '../components/game/Canvas';
+import DrawingTools from '../components/game/DrawingTools';
+import ChatPanel from '../components/game/ChatPanel';
+import PlayerList from '../components/game/PlayerList';
+import GameHeader from '../components/game/GameHeader';
+import WordChooser from '../components/game/WordChooser';
+import RoundEnd from '../components/scoreboard/RoundEnd';
+import GameEnd from '../components/scoreboard/GameEnd';
+
+export default function GamePage() {
+  const { roomCode } = useParams();
+  const navigate = useNavigate();
+  const { state } = useGame();
+  const { socket } = useSocketContext();
+
+  // Drawing tool state
+  const [tool, setTool] = useState('brush');
+  const [color, setColor] = useState('#111827');
+  const [brushSize, setBrushSize] = useState(6);
+
+  // Mobile tab state: 'players' | 'chat'
+  const [mobileTab, setMobileTab] = useState('chat');
+
+  // Redirect if no room
+  useEffect(() => {
+    if (!state.roomCode && state.gameState === 'LOBBY') {
+      navigate('/');
+    }
+  }, [state.roomCode, state.gameState, navigate]);
+
+  // Auto-switch to chat tab when someone guesses
+  useEffect(() => {
+    const last = state.chatMessages[state.chatMessages.length - 1];
+    if (last?.type === 'guessed' || last?.type === 'your_correct') {
+      setMobileTab('chat');
+    }
+  }, [state.chatMessages]);
+
+  const handleClearCanvas = () => {
+    if (!socket || !state.roomCode) return;
+    socket.emit(CLIENT_EVENTS.CLEAR_CANVAS, { roomCode: state.roomCode });
+  };
+
+  const unreadGuesses = state.chatMessages.filter(
+    (m) => m.type === 'guessed' || m.type === 'your_correct'
+  ).length;
+
+  return (
+    <div className="flex flex-col h-screen bg-slate-900 overflow-hidden">
+      {/* Top bar */}
+      <GameHeader />
+
+      {/* ── DESKTOP layout (lg+): side-by-side ───────────────────────── */}
+      <div className="hidden lg:flex flex-1 min-h-0 overflow-hidden">
+        {/* Canvas + toolbar */}
+        <div className="flex-1 flex flex-col min-w-0 relative">
+          <div className="flex-1 relative p-2 min-h-0">
+            <Canvas tool={tool} color={color} brushSize={brushSize} />
+            <WordChooser />
+            <RoundEnd />
+            <GameEnd />
+          </div>
+          <DrawingTools
+            tool={tool} setTool={setTool}
+            color={color} setColor={setColor}
+            brushSize={brushSize} setBrushSize={setBrushSize}
+            onClear={handleClearCanvas}
+          />
+        </div>
+
+        {/* Right sidebar */}
+        <div className="w-72 flex flex-col border-l border-slate-700/60 bg-slate-800/50 min-h-0">
+          <div className="border-b border-slate-700/60" style={{ maxHeight: '45%', overflowY: 'auto' }}>
+            <PlayerList />
+          </div>
+          <div className="flex-1 min-h-0 flex flex-col">
+            <h3 className="text-xs font-display font-bold text-slate-400 uppercase tracking-widest px-3 pt-3 pb-1">
+              Chat &amp; Guesses
+            </h3>
+            <div className="flex-1 min-h-0 flex flex-col">
+              <ChatPanel />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── MOBILE layout (<lg): stacked ─────────────────────────────── */}
+      <div className="flex lg:hidden flex-col flex-1 min-h-0 overflow-hidden">
+
+        {/* Canvas — takes ~55% of remaining height */}
+        <div className="relative flex-shrink-0" style={{ height: '55%' }}>
+          <div className="absolute inset-0 p-1.5">
+            <Canvas tool={tool} color={color} brushSize={brushSize} />
+            <WordChooser />
+            <RoundEnd />
+            <GameEnd />
+          </div>
+        </div>
+
+        {/* Mobile drawing toolbar (only for drawer) */}
+        <DrawingTools
+          tool={tool} setTool={setTool}
+          color={color} setColor={setColor}
+          brushSize={brushSize} setBrushSize={setBrushSize}
+          onClear={handleClearCanvas}
+        />
+
+        {/* Tab bar */}
+        <div className="flex border-t border-b border-slate-700/60 bg-slate-800/80 flex-shrink-0">
+          {['chat', 'players'].map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setMobileTab(tab)}
+              className={`flex-1 py-2 text-xs font-display font-bold uppercase tracking-wider transition-colors
+                ${mobileTab === tab
+                  ? 'text-brand-300 border-b-2 border-brand-400 bg-brand-500/10'
+                  : 'text-slate-400 hover:text-slate-200'
+                }`}
+            >
+              {tab === 'chat' ? '💬 Chat' : '👥 Players'}
+            </button>
+          ))}
+        </div>
+
+        {/* Tab content — fills remaining space */}
+        <div className="flex-1 min-h-0 overflow-hidden">
+          {mobileTab === 'chat' ? (
+            <div className="h-full flex flex-col">
+              <ChatPanel />
+            </div>
+          ) : (
+            <div className="h-full overflow-y-auto">
+              <PlayerList />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

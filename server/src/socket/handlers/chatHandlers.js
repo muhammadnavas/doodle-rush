@@ -1,0 +1,81 @@
+/**
+ * chatHandlers — Socket.IO handlers for chat messages and guess submission.
+ *
+ * The server validates all guesses.
+ * Correct guesses trigger point awards.
+ * The word is never revealed to non-drawers through chat events.
+ */
+
+const gameManager = require('../../engine/GameManager');
+const logger = require('../../utils/logger');
+
+const MAX_MESSAGE_LENGTH = 200;
+
+/**
+ * @param {import('socket.io').Socket} socket
+ * @param {import('socket.io').Server} io
+ */
+function registerChatHandlers(socket, io) {
+  // ── Submit Guess / Chat Message ──────────────────────────────────────────────
+  socket.on('submit_guess', ({ roomCode, message } = {}) => {
+    try {
+      if (!message || typeof message !== 'string') return;
+
+      const clean = message.trim().slice(0, MAX_MESSAGE_LENGTH);
+      if (!clean) return;
+
+      const room = gameManager.getRoom(roomCode);
+      if (!room) return;
+
+      const player = room.players.get(socket.id);
+      if (!player) return;
+
+      const isDrawer =
+        room.currentRound && room.currentRound.drawerId === socket.id;
+
+      // Drawer cannot guess their own word
+      if (isDrawer) {
+        socket.emit('chat_message', {
+          type: 'system',
+          message: "You're drawing — you can't guess!",
+        });
+        return;
+      }
+
+      // Check if already guessed
+      if (room.currentRound && room.currentRound.guessedPlayers.has(socket.id)) {
+        // Allow chatting after guessing but mark as post-guess
+        io.to(roomCode).emit('chat_message', {
+          type: 'chat',
+          playerId: socket.id,
+          nickname: player.nickname,
+          message: clean,
+          postGuess: true,
+        });
+        return;
+      }
+
+      // Try to process as a guess
+      const result = room.processGuess(socket.id, clean);
+
+      if (result.correct) {
+        // Don't broadcast the actual message (it would reveal the word)
+        // Instead broadcast the "guessed" notification (already done in GameRoom)
+        return;
+      }
+
+      // Not correct — broadcast as normal chat
+      io.to(roomCode).emit('chat_message', {
+        type: 'chat',
+        playerId: socket.id,
+        nickname: player.nickname,
+        message: clean,
+        postGuess: false,
+      });
+    } catch (err) {
+      logger.error('SUBMIT_GUESS', 'Error processing guess', err);
+    }
+  });
+}
+
+module.exports = { registerChatHandlers };

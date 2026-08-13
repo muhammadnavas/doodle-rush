@@ -1,0 +1,82 @@
+/**
+ * drawHandlers — Socket.IO handlers for canvas drawing operations.
+ *
+ * Only the current drawer can send draw events.
+ * The server validates permission before relaying.
+ * Drawing history is stored server-side for late-join sync.
+ */
+
+const gameManager = require('../../engine/GameManager');
+const logger = require('../../utils/logger');
+
+/**
+ * @param {import('socket.io').Socket} socket
+ * @param {import('socket.io').Server} io
+ */
+function registerDrawHandlers(socket, io) {
+  // ── Draw Start (pen down) ────────────────────────────────────────────────────
+  socket.on('draw_start', ({ roomCode, x, y, color, size, tool } = {}) => {
+    try {
+      const room = gameManager.getRoom(roomCode);
+      if (!room) return;
+
+      const event = { type: 'draw_start', x, y, color, size, tool, ts: Date.now() };
+      room.relayDrawEvent(socket.id, event);
+    } catch (err) {
+      logger.error('DRAW_START', 'Error relaying draw_start', err);
+    }
+  });
+
+  // ── Draw Move (pen drag) ─────────────────────────────────────────────────────
+  socket.on('draw_move', ({ roomCode, x, y } = {}) => {
+    try {
+      const room = gameManager.getRoom(roomCode);
+      if (!room) return;
+
+      const event = { type: 'draw_move', x, y, ts: Date.now() };
+      room.relayDrawEvent(socket.id, event);
+    } catch (err) {
+      logger.error('DRAW_MOVE', 'Error relaying draw_move', err);
+    }
+  });
+
+  // ── Draw End (pen up) ────────────────────────────────────────────────────────
+  socket.on('draw_end', ({ roomCode } = {}) => {
+    try {
+      const room = gameManager.getRoom(roomCode);
+      if (!room) return;
+
+      const event = { type: 'draw_end', ts: Date.now() };
+      room.relayDrawEvent(socket.id, event);
+    } catch (err) {
+      logger.error('DRAW_END', 'Error relaying draw_end', err);
+    }
+  });
+
+  // ── Clear Canvas ─────────────────────────────────────────────────────────────
+  socket.on('clear_canvas', ({ roomCode } = {}) => {
+    try {
+      const room = gameManager.getRoom(roomCode);
+      if (!room) return;
+      room.clearCanvas(socket.id);
+    } catch (err) {
+      logger.error('CLEAR_CANVAS', 'Error clearing canvas', err);
+    }
+  });
+
+  // ── Request Canvas State (for reconnect / new joiner) ───────────────────────
+  socket.on('request_canvas_state', ({ roomCode } = {}) => {
+    try {
+      const room = gameManager.getRoom(roomCode);
+      if (!room || !room.currentRound) return;
+
+      socket.emit('canvas_state', {
+        history: room.currentRound.drawingHistory,
+      });
+    } catch (err) {
+      logger.error('CANVAS_STATE', 'Error sending canvas state', err);
+    }
+  });
+}
+
+module.exports = { registerDrawHandlers };
