@@ -26,6 +26,40 @@ export default function GamePage() {
   // Mobile tab state: 'players' | 'chat'
   const [mobileTab, setMobileTab] = useState('chat');
 
+  const [viewportHeight, setViewportHeight] = useState('100vh');
+
+  // Handle dynamic viewport height and scroll locking on mobile
+  useEffect(() => {
+    // Snap window scroll back to 0 to prevent mobile keyboard from scrolling the page
+    const handleScroll = () => {
+      if (window.scrollY !== 0) {
+        window.scrollTo(0, 0);
+      }
+    };
+    window.addEventListener('scroll', handleScroll);
+
+    if (!window.visualViewport) {
+      setViewportHeight('100dvh');
+      return () => {
+        window.removeEventListener('scroll', handleScroll);
+      };
+    }
+
+    const handleResize = () => {
+      setViewportHeight(`${window.visualViewport.height}px`);
+    };
+
+    window.visualViewport.addEventListener('resize', handleResize);
+    window.visualViewport.addEventListener('scroll', handleResize);
+    handleResize();
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.visualViewport.removeEventListener('resize', handleResize);
+      window.visualViewport.removeEventListener('scroll', handleResize);
+    };
+  }, []);
+
   // Redirect if no room
   useEffect(() => {
     if (!state.roomCode) {
@@ -51,7 +85,10 @@ export default function GamePage() {
   ).length;
 
   return (
-    <div className="flex flex-col h-dvh bg-slate-900 overflow-hidden">
+    <div
+      className="flex flex-col bg-slate-900 overflow-hidden"
+      style={{ height: viewportHeight }}
+    >
       {/* Top bar */}
       <GameHeader />
 

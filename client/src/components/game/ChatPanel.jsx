@@ -76,7 +76,7 @@ export default function ChatPanel() {
               placeholder={canType ? 'Type your guess…' : 'Chat…'}
               maxLength={100}
               className="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/20
-                         text-white placeholder-white/40 text-sm font-body
+                         text-white placeholder-white/40 text-base lg:text-sm font-body
                          focus:outline-none focus:border-brand-400 transition-colors"
               aria-label="Message input"
               id="chat-input"
