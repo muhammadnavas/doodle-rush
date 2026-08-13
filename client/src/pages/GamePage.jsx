@@ -51,7 +51,7 @@ export default function GamePage() {
   ).length;
 
   return (
-    <div className="flex flex-col h-screen bg-slate-900 overflow-hidden">
+    <div className="flex flex-col h-dvh bg-slate-900 overflow-hidden">
       {/* Top bar */}
       <GameHeader />
 
