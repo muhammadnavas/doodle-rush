@@ -1,8 +1,13 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import { useSocketContext } from '../context/SocketContext';
 import { CLIENT_EVENTS } from '../constants/events';
+
+const MAX_PLAYERS_OPTIONS = [4, 6, 8, 10];
+const ROUND_OPTIONS = [2, 3, 4, 5];
+const TIME_OPTIONS = [30, 40, 50, 60, 80, 100, 120];
+const DIFFICULTY_OPTIONS = ['easy', 'medium', 'hard', 'all'];
 
 export default function LobbyPage() {
   const { roomCode } = useParams();
@@ -13,6 +18,30 @@ export default function LobbyPage() {
   const isHost = state.mySocketId === state.hostSocketId;
   const connectedCount = state.players.filter((p) => p.connected).length;
   const canStart = isHost && connectedCount >= 2;
+
+  // Local editable settings (host only)
+  const [maxPlayers, setMaxPlayers] = useState(state.settings?.maxPlayers ?? 8);
+  const [rounds, setRounds] = useState(state.settings?.rounds ?? 3);
+  const [drawTime, setDrawTime] = useState(state.settings?.drawTimeSeconds ?? 50);
+  const [difficulty, setDifficulty] = useState(state.settings?.difficulty ?? 'medium');
+
+  // Sync local settings when server pushes an update
+  useEffect(() => {
+    if (!state.settings) return;
+    setMaxPlayers(state.settings.maxPlayers);
+    setRounds(state.settings.rounds);
+    setDrawTime(state.settings.drawTimeSeconds);
+    setDifficulty(state.settings.difficulty);
+  }, [state.settings]);
+
+  // Emit setting change to server (host only)
+  const emitSettings = (patch) => {
+    if (!socket || !state.roomCode || !isHost) return;
+    socket.emit(CLIENT_EVENTS.UPDATE_SETTINGS, {
+      roomCode: state.roomCode,
+      settings: { maxPlayers, rounds, drawTimeSeconds: drawTime, difficulty, ...patch },
+    });
+  };
 
   // Navigate to game once it starts
   useEffect(() => {
@@ -33,167 +62,190 @@ export default function LobbyPage() {
     socket.emit(CLIENT_EVENTS.START_GAME, { roomCode: state.roomCode });
   };
 
-  const handleCopyCode = () => {
-    navigator.clipboard.writeText(roomCode)
-      .then(() => {
-        if (addToast) addToast('Room code copied!', 'success');
-      })
-      .catch(() => {});
-  };
-
   const handleCopyLink = () => {
     const inviteLink = `${window.location.origin}/lobby/${roomCode}`;
     navigator.clipboard.writeText(inviteLink)
-      .then(() => {
-        if (addToast) addToast('Invite link copied!', 'success');
-      })
+      .then(() => { if (addToast) addToast('Invite link copied!', 'success'); })
       .catch(() => {});
   };
 
-  return (
-    <div className="h-dvh w-screen bg-slate-900 text-slate-100 flex flex-col p-3 overflow-hidden select-none relative">
-      {/* Background Blobs */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-32 -right-32 w-80 h-80 bg-brand-600/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-32 -left-32 w-80 h-80 bg-accent-500/10 rounded-full blur-3xl" />
-      </div>
+  // Shared select class
+  const selectCls = `w-full bg-slate-700/80 border border-slate-600/60 text-white text-xs
+    rounded-lg px-2 py-1.5 font-body focus:outline-none focus:border-brand-400
+    transition-colors ${isHost ? 'cursor-pointer hover:border-slate-500' : 'opacity-60 cursor-default'}`;
 
-      {/* Header Bar */}
-      <header className="flex items-center justify-between py-2 px-3 border-b border-slate-700/60 flex-shrink-0 z-10">
-        <h1 className="text-xl sm:text-2xl font-display font-[900] bg-gradient-to-r from-brand-400 to-accent-500 bg-clip-text text-transparent">
+  const SETTINGS = [
+    {
+      label: 'Players',
+      value: maxPlayers,
+      options: MAX_PLAYERS_OPTIONS.map((n) => ({ v: n, l: `${n}` })),
+      onChange: (v) => { setMaxPlayers(+v); emitSettings({ maxPlayers: +v }); },
+    },
+    {
+      label: 'Draw Time',
+      value: drawTime,
+      options: TIME_OPTIONS.map((n) => ({ v: n, l: `${n}s` })),
+      onChange: (v) => { setDrawTime(+v); emitSettings({ drawTimeSeconds: +v }); },
+    },
+    {
+      label: 'Rounds',
+      value: rounds,
+      options: ROUND_OPTIONS.map((n) => ({ v: n, l: `${n}` })),
+      onChange: (v) => { setRounds(+v); emitSettings({ rounds: +v }); },
+    },
+    {
+      label: 'Difficulty',
+      value: difficulty,
+      options: DIFFICULTY_OPTIONS.map((d) => ({ v: d, l: d.charAt(0).toUpperCase() + d.slice(1) })),
+      onChange: (v) => { setDifficulty(v); emitSettings({ difficulty: v }); },
+    },
+  ];
+
+  return (
+    <div className="h-dvh w-screen bg-slate-900 text-slate-100 flex flex-col overflow-hidden select-none">
+
+      {/* ── Header ───────────────────────────────────────────────── */}
+      <header className="flex items-center justify-between px-3 py-2 bg-slate-800/90 border-b border-slate-700/60 flex-shrink-0">
+        <h1 className="text-lg font-display font-[900] bg-gradient-to-r from-brand-400 to-accent-500 bg-clip-text text-transparent">
           DoodleRush
         </h1>
-        <div className="text-xs sm:text-sm text-slate-400 font-body flex items-center gap-1.5 animate-pulse">
-          <span className="inline-block w-2.5 h-2.5 bg-emerald-500 rounded-full"></span>
-          Waiting for players…
-        </div>
+        {/* Room code pill */}
+        <button
+          onClick={() => {
+            navigator.clipboard.writeText(roomCode).then(() => {
+              if (addToast) addToast('Room code copied!', 'success');
+            }).catch(() => {});
+          }}
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15
+                     border border-white/15 transition-colors text-xs font-display font-bold tracking-wider"
+          title="Click to copy room code"
+          id="copy-room-code-header-btn"
+        >
+          <span className="text-slate-400">Code:</span>
+          <span className="text-white">{roomCode}</span>
+          <span className="text-slate-400">📋</span>
+        </button>
       </header>
 
-      {/* Main Content Area */}
-      <main className="flex-grow flex flex-col md:grid md:grid-cols-12 gap-3 py-3 min-h-0 z-10">
-        {/* Settings/Info Panel (takes less height on mobile, 5 cols on desktop) */}
-        <div className="flex flex-col gap-3 md:col-span-5 flex-shrink-0 md:flex-shrink">
-          {/* Room Code Card */}
-          <div className="glass-panel p-4 flex flex-col gap-3">
-            <h2 className="text-[10px] font-display font-bold text-slate-400 uppercase tracking-widest">
-              Room Code
-            </h2>
-            <div className="flex items-center gap-2">
-              <span className="text-2xl md:text-3xl font-display font-[900] text-white tracking-widest bg-white/5 px-3 md:px-4 py-1 md:py-1.5 rounded-xl border border-white/10 select-all">
-                {roomCode}
-              </span>
-              <div className="flex gap-1.5">
-                <button
-                  onClick={handleCopyCode}
-                  className="btn-ghost text-xs px-2.5 py-1.5"
-                  title="Copy code"
-                >
-                  📋 Code
-                </button>
-                <button
-                  onClick={handleCopyLink}
-                  className="btn-ghost text-xs px-2.5 py-1.5"
-                  title="Copy Link"
-                >
-                  🔗 Link
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Settings Card */}
-          {state.settings && (
-            <div className="glass-panel p-4 flex flex-col gap-2.5">
-              <h2 className="text-[10px] font-display font-bold text-slate-400 uppercase tracking-widest">
-                Settings
-              </h2>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                {[
-                  ['Players Limit', state.settings.maxPlayers],
-                  ['Rounds count', state.settings.rounds],
-                  ['Draw Time', `${state.settings.drawTimeSeconds}s`],
-                  ['Difficulty', state.settings.difficulty],
-                ].map(([label, value]) => (
-                  <div key={label} className="flex justify-between items-center px-2 py-1.5 bg-white/5 rounded-lg border border-white/5">
-                    <span className="text-slate-400 font-body">{label}</span>
-                    <span className="text-white font-display font-bold capitalize">{value}</span>
-                  </div>
+      {/* ── Settings panel (Skribbl-style compact grid) ──────────── */}
+      <div className="bg-slate-800/70 border-b border-slate-700/60 px-3 py-2.5 flex-shrink-0">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-2 mb-2.5">
+          {SETTINGS.map(({ label, value, options, onChange }) => (
+            <div key={label} className="flex items-center gap-2">
+              <span className="text-slate-400 text-xs font-body w-16 flex-shrink-0">{label}</span>
+              <select
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+                disabled={!isHost}
+                className={selectCls}
+              >
+                {options.map(({ v, l }) => (
+                  <option key={v} value={v} className="bg-slate-800">{l}</option>
                 ))}
-              </div>
+              </select>
+            </div>
+          ))}
+        </div>
+
+        {/* Start + Invite buttons */}
+        <div className="flex gap-2">
+          {isHost ? (
+            <button
+              onClick={handleStartGame}
+              disabled={!canStart}
+              className="flex-1 btn-primary py-2 text-sm"
+              id="start-game-btn"
+            >
+              {connectedCount < 2 ? `⏳ Need 2+ players` : '🚀 Start!'}
+            </button>
+          ) : (
+            <div className="flex-1 text-center text-slate-400 text-xs font-body py-2
+                            bg-white/5 rounded-xl border border-white/10 animate-pulse">
+              👑 Waiting for host…
             </div>
           )}
+          <button
+            onClick={handleCopyLink}
+            className="btn-ghost text-xs px-3 py-2"
+            id="invite-btn"
+          >
+            🔗 Invite
+          </button>
+        </div>
+      </div>
 
-          {/* Host Action Button */}
-          <div className="flex-shrink-0">
-            {isHost ? (
-              <button
-                onClick={handleStartGame}
-                disabled={!canStart}
-                className="btn-primary w-full py-3 text-base shadow-md"
+      {/* ── Player list (scrollable, fills remaining space) ──────── */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2">
+        <p className="text-[10px] font-display font-bold text-slate-500 uppercase tracking-widest mb-2">
+          Players — {connectedCount} / {state.settings?.maxPlayers ?? '?'}
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+          {state.players.map((player, idx) => {
+            const isMe = player.socketId === state.mySocketId;
+            const isPlayerHost = player.socketId === state.hostSocketId;
+            return (
+              <div
+                key={player.socketId}
+                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border transition-all
+                  ${isMe
+                    ? 'bg-brand-500/10 border-brand-500/40'
+                    : 'bg-white/5 border-white/8'
+                  }`}
+                style={{ animationDelay: `${idx * 0.05}s` }}
               >
-                {connectedCount < 2
-                  ? `⏳ Need 2+ players (${connectedCount}/2)`
-                  : '🚀 Start Game!'}
-              </button>
-            ) : (
-              <div className="text-center text-slate-400 text-xs font-body py-3 bg-white/5 rounded-xl border border-white/10 animate-pulse">
-                👑 Waiting for host to start…
-              </div>
-            )}
-          </div>
-        </div>
+                {/* Rank / number */}
+                <span className="text-xs text-slate-500 font-display font-bold w-4 text-center flex-shrink-0">
+                  {idx + 1}
+                </span>
 
-        {/* Players Panel (takes remaining space on mobile, 7 cols on desktop) */}
-        <div className="flex-1 min-h-0 md:col-span-7 flex flex-col">
-          <div className="glass-panel p-4 flex flex-col h-full min-h-0">
-            <h2 className="text-[10px] font-display font-bold text-slate-400 uppercase tracking-widest mb-3 flex-shrink-0">
-              Players ({connectedCount}/{state.settings?.maxPlayers ?? '?'})
-            </h2>
-
-            {/* Scrollable Player List Grid */}
-            <div className="flex-grow overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1">
-              {state.players.map((player, idx) => {
-                const isMe = player.socketId === state.mySocketId;
-                const isPlayerHost = player.socketId === state.hostSocketId;
-
-                return (
-                  <div
-                    key={player.socketId}
-                    className={`player-card flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all duration-300
-                      ${isMe ? 'border-brand-500/50 bg-brand-500/10' : ''}`}
-                    style={{ animationDelay: `${idx * 0.05}s` }}
-                  >
-                    <div
-                      className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-display font-bold flex-shrink-0"
-                      style={{ backgroundColor: stringToColor(player.nickname) }}
-                    >
-                      {player.nickname.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className={`font-display text-sm font-bold truncate ${isMe ? 'text-brand-300' : 'text-white'}`}>
-                        {player.nickname}
-                      </p>
-                    </div>
-                    {isPlayerHost && (
-                      <span className="text-[10px] px-1.5 py-0.5 bg-amber-400/20 text-amber-300 rounded border border-amber-400/20 font-display flex-shrink-0">
-                        👑 Host
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-
-              {/* Empty slots placeholders */}
-              {Array.from({ length: Math.max(0, (state.settings?.maxPlayers ?? 8) - state.players.length) }).map((_, i) => (
-                <div key={`empty-${i}`} className="player-card opacity-20 border-dashed border-white/20 flex items-center gap-2.5 px-3 py-2 rounded-xl">
-                  <div className="w-8 h-8 rounded-full bg-white/5 border border-dashed border-white/10 flex-shrink-0" />
-                  <span className="text-slate-500 font-body text-xs">Empty Slot</span>
+                {/* Avatar */}
+                <div
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-display font-bold flex-shrink-0"
+                  style={{ backgroundColor: stringToColor(player.nickname) }}
+                >
+                  {player.nickname.charAt(0).toUpperCase()}
                 </div>
-              ))}
+
+                {/* Name */}
+                <span className={`flex-1 text-xs font-display font-bold truncate
+                  ${isMe ? 'text-brand-300' : 'text-white'}`}>
+                  {player.nickname}
+                  {isMe && <span className="ml-1 text-[10px] text-brand-400/70">(you)</span>}
+                </span>
+
+                {/* Badges */}
+                <div className="flex items-center gap-1 flex-shrink-0">
+                  {isPlayerHost && (
+                    <span className="text-[9px] px-1 py-0.5 bg-amber-400/20 text-amber-300
+                                     rounded border border-amber-400/20 font-display">
+                      👑
+                    </span>
+                  )}
+                  {!player.connected && (
+                    <span className="text-[9px] px-1 py-0.5 bg-red-500/20 text-red-400
+                                     rounded border border-red-500/20">
+                      ⚡
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Empty slots */}
+          {Array.from({ length: Math.max(0, (state.settings?.maxPlayers ?? 8) - state.players.length) }).map((_, i) => (
+            <div key={`empty-${i}`} className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg
+                                                border border-dashed border-white/10 opacity-30">
+              <span className="text-xs text-slate-500 font-display w-4 text-center flex-shrink-0">
+                {state.players.length + i + 1}
+              </span>
+              <div className="w-7 h-7 rounded-full bg-white/5 border border-dashed border-white/10 flex-shrink-0" />
+              <span className="text-slate-600 font-body text-xs">Waiting…</span>
             </div>
-          </div>
+          ))}
         </div>
-      </main>
+      </div>
     </div>
   );
 }
