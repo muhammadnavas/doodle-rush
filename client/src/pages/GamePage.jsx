@@ -133,8 +133,8 @@ export default function GamePage() {
       {/* ── MOBILE layout (<lg): stacked ─────────────────────────────── */}
       <div className="flex lg:hidden flex-col flex-1 min-h-0 overflow-hidden">
 
-        {/* Canvas — takes ~55% of remaining height */}
-        <div className="relative flex-shrink-0" style={{ height: '55%' }}>
+        {/* Canvas — fixed vw-based height so the keyboard opening doesn't squish it */}
+        <div className="relative flex-shrink-0" style={{ height: 'clamp(160px, 60vw, 260px)' }}>
           <div className="absolute inset-0 p-1.5">
             <Canvas tool={tool} color={color} brushSize={brushSize} onUndo={undoRef} />
             <WordChooser />
