@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import { useSocketContext } from '../context/SocketContext';
@@ -22,6 +22,9 @@ export default function GamePage() {
   const [tool, setTool] = useState('brush');
   const [color, setColor] = useState('#111827');
   const [brushSize, setBrushSize] = useState(6);
+
+  // Ref to expose handleUndo from Canvas up to GamePage
+  const undoRef = useRef(null);
 
   // Mobile tab state: 'players' | 'chat'
   const [mobileTab, setMobileTab] = useState('chat');
@@ -97,7 +100,7 @@ export default function GamePage() {
         {/* Canvas + toolbar */}
         <div className="flex-1 flex flex-col min-w-0 relative">
           <div className="flex-1 relative p-2 min-h-0">
-            <Canvas tool={tool} color={color} brushSize={brushSize} />
+            <Canvas tool={tool} color={color} brushSize={brushSize} onUndo={undoRef} />
             <WordChooser />
             <RoundEnd />
             <GameEnd />
@@ -107,6 +110,7 @@ export default function GamePage() {
             color={color} setColor={setColor}
             brushSize={brushSize} setBrushSize={setBrushSize}
             onClear={handleClearCanvas}
+            onUndo={() => undoRef.current?.()}
           />
         </div>
 
@@ -132,7 +136,7 @@ export default function GamePage() {
         {/* Canvas — takes ~55% of remaining height */}
         <div className="relative flex-shrink-0" style={{ height: '55%' }}>
           <div className="absolute inset-0 p-1.5">
-            <Canvas tool={tool} color={color} brushSize={brushSize} />
+            <Canvas tool={tool} color={color} brushSize={brushSize} onUndo={undoRef} />
             <WordChooser />
             <RoundEnd />
             <GameEnd />
@@ -145,6 +149,7 @@ export default function GamePage() {
           color={color} setColor={setColor}
           brushSize={brushSize} setBrushSize={setBrushSize}
           onClear={handleClearCanvas}
+          onUndo={() => undoRef.current?.()}
         />
 
         {/* Tab bar */}

@@ -13,11 +13,13 @@ export const CLIENT_EVENTS = {
 
   START_GAME: 'start_game',
   SELECT_WORD: 'select_word',
+  RESTART_GAME: 'restart_game',
   REQUEST_TIMER_SYNC: 'request_timer_sync',
 
   DRAW_START: 'draw_start',
   DRAW_MOVE: 'draw_move',
   DRAW_END: 'draw_end',
+  UNDO_STROKE: 'undo_stroke',
   CLEAR_CANVAS: 'clear_canvas',
   REQUEST_CANVAS_STATE: 'request_canvas_state',
 
@@ -34,6 +36,7 @@ export const SERVER_EVENTS = {
   SETTINGS_UPDATED: 'settings_updated',
 
   GAME_STARTED: 'game_started',
+  GAME_RESTARTED: 'game_restarted',
   DRAWER_SELECTED: 'drawer_selected',
   WORD_CHOICES: 'word_choices',
   WAITING_FOR_WORD: 'waiting_for_word',

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useEffect } from 'react';
 import { useCanvas } from '../../hooks/useCanvas';
 import { useGame } from '../../context/GameContext';
 
@@ -9,7 +9,7 @@ import { useGame } from '../../context/GameContext';
  * and drawing ops are emitted to the server.
  * Otherwise, the canvas is read-only and shows remote drawing events.
  */
-export default function Canvas({ tool, color, brushSize }) {
+export default function Canvas({ tool, color, brushSize, onUndo }) {
   const { state } = useGame();
   const canvasRef = useRef(null);
 
@@ -17,7 +17,7 @@ export default function Canvas({ tool, color, brushSize }) {
   const isDrawingPhase = state.gameState === 'DRAWING';
   const canDraw = isDrawer && isDrawingPhase;
 
-  const { onPointerDown, onPointerMove, onPointerUp, handleClear } = useCanvas({
+  const { onPointerDown, onPointerMove, onPointerUp, handleClear, handleUndo } = useCanvas({
     canvasRef,
     isDrawer: canDraw,
     roomCode: state.roomCode,
@@ -26,6 +26,24 @@ export default function Canvas({ tool, color, brushSize }) {
     color,
     brushSize,
   });
+
+  // Expose handleUndo up to parent (GamePage) for toolbar button
+  useEffect(() => {
+    if (onUndo) onUndo.current = handleUndo;
+  }, [handleUndo, onUndo]);
+
+  // Ctrl+Z / Cmd+Z keyboard shortcut for undo
+  useEffect(() => {
+    if (!canDraw) return;
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        handleUndo();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [canDraw, handleUndo]);
 
   return (
     <div className="relative w-full h-full bg-[#FFFBF0] rounded-xl overflow-hidden select-none">

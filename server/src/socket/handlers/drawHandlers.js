@@ -64,6 +64,39 @@ function registerDrawHandlers(socket, io) {
     }
   });
 
+  // ── Undo Last Stroke ───────────────────────────────────────────────────
+  socket.on('undo_stroke', ({ roomCode } = {}) => {
+    try {
+      const room = gameManager.getRoom(roomCode);
+      if (!room || !room.currentRound) return;
+      if (room.currentRound.drawerId !== socket.id) return;
+
+      const history = room.currentRound.drawingHistory;
+
+      // Find the last 'draw_start' index — everything from there to end is the last stroke
+      let lastStartIdx = -1;
+      for (let i = history.length - 1; i >= 0; i--) {
+        if (history[i].type === 'draw_start') {
+          lastStartIdx = i;
+          break;
+        }
+      }
+
+      if (lastStartIdx !== -1) {
+        // Trim everything from that stroke onward
+        room.currentRound.drawingHistory = history.slice(0, lastStartIdx);
+      }
+
+      // Broadcast updated canvas state to everyone in the room
+      io.to(roomCode).emit('canvas_state', {
+        history: room.currentRound.drawingHistory,
+        isUndo: true,
+      });
+    } catch (err) {
+      logger.error('UNDO_STROKE', 'Error undoing stroke', err);
+    }
+  });
+
   // ── Request Canvas State (for reconnect / new joiner) ───────────────────────
   socket.on('request_canvas_state', ({ roomCode } = {}) => {
     try {

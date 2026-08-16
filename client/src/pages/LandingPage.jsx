@@ -16,10 +16,17 @@ export default function LandingPage() {
   const { state, dispatch } = useGame();
 
   const [nickname, setNickname] = useState('');
+  const [savedNickname, setSavedNickname] = useState(() => localStorage.getItem('doodlerush_nickname') || '');
   const [roomCode, setRoomCode] = useState('');
   const [mode, setMode] = useState(null); // 'create' | 'join'
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  // Auto-fill nickname from localStorage on mount
+  useEffect(() => {
+    const stored = localStorage.getItem('doodlerush_nickname');
+    if (stored) setNickname(stored);
+  }, []);
 
   // Advanced settings (only for create)
   const [maxPlayers, setMaxPlayers] = useState(8);
@@ -69,6 +76,8 @@ export default function LandingPage() {
 
     setError('');
     setLoading(true);
+    localStorage.setItem('doodlerush_nickname', nickname.trim());
+    setSavedNickname(nickname.trim());
 
     socket.emit(CLIENT_EVENTS.CREATE_ROOM, {
       nickname: nickname.trim(),
@@ -87,11 +96,20 @@ export default function LandingPage() {
 
     setError('');
     setLoading(true);
+    localStorage.setItem('doodlerush_nickname', nickname.trim());
+    setSavedNickname(nickname.trim());
 
     socket.emit(CLIENT_EVENTS.JOIN_ROOM, {
       nickname: nickname.trim(),
       roomCode: roomCode.trim().toUpperCase(),
     });
+  };
+
+  const handleClearNickname = () => {
+    setNickname('');
+    setSavedNickname('');
+    localStorage.removeItem('doodlerush_nickname');
+    setError('');
   };
 
   return (
@@ -106,7 +124,7 @@ export default function LandingPage() {
       <div className="relative z-10 w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8 animate-fade-in">
-          <h1 className="text-6xl font-display font-900 bg-gradient-to-r from-brand-400 via-accent-400 to-brand-300 bg-clip-text text-transparent mb-2">
+          <h1 className="text-5xl md:text-6xl font-display font-900 bg-gradient-to-r from-brand-400 via-accent-400 to-brand-300 bg-clip-text text-transparent mb-2">
             DoodleRush
           </h1>
           <p className="text-slate-400 text-lg font-body tracking-wide">
@@ -120,23 +138,44 @@ export default function LandingPage() {
         </div>
 
         {/* Main card */}
-        <div className="glass-panel p-6 animate-slide-up">
+        <div className="glass-panel p-4 md:p-6 animate-slide-up">
           {/* Nickname input */}
           <div className="mb-4">
             <label className="block text-xs font-display font-bold text-slate-400 uppercase tracking-widest mb-2">
               Your Nickname
             </label>
-            <input
-              type="text"
-              value={nickname}
-              onChange={(e) => { setNickname(e.target.value); setError(''); }}
-              placeholder="Enter your name…"
-              maxLength={20}
-              className="input-field"
-              id="nickname-input"
-              aria-label="Nickname"
-              onKeyDown={(e) => e.key === 'Enter' && mode === 'join' && handleJoin()}
-            />
+
+            {savedNickname && nickname === savedNickname ? (
+              /* Saved-name chip — shown when the stored name is currently active */
+              <div className="flex items-center gap-2">
+                <div className="flex-1 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-brand-500/10 border border-brand-500/40">
+                  <span className="text-lg">👤</span>
+                  <span className="font-display font-bold text-white truncate">{nickname}</span>
+                </div>
+                <button
+                  onClick={handleClearNickname}
+                  className="btn-ghost text-xs px-3 py-3 flex-shrink-0"
+                  title="Use a different name"
+                  id="change-nickname-btn"
+                >
+                  ✏ Change
+                </button>
+              </div>
+            ) : (
+              /* Free-text input — shown when no saved name or user clicked Change */
+              <input
+                type="text"
+                value={nickname}
+                onChange={(e) => { setNickname(e.target.value); setError(''); }}
+                placeholder="Enter your name…"
+                maxLength={20}
+                className="input-field"
+                id="nickname-input"
+                aria-label="Nickname"
+                autoFocus
+                onKeyDown={(e) => e.key === 'Enter' && mode === 'join' && handleJoin()}
+              />
+            )}
           </div>
 
           {/* Mode selector */}
@@ -144,7 +183,7 @@ export default function LandingPage() {
             <div className="flex flex-col gap-3">
               <button
                 onClick={() => setMode('create')}
-                className="btn-primary w-full py-4 text-lg"
+                className="btn-primary w-full py-3 md:py-4 text-base md:text-lg"
                 id="create-room-btn"
                 disabled={!isConnected}
               >
@@ -152,7 +191,7 @@ export default function LandingPage() {
               </button>
               <button
                 onClick={() => setMode('join')}
-                className="btn-ghost w-full py-4 text-lg"
+                className="btn-ghost w-full py-3 md:py-4 text-base md:text-lg"
                 id="join-room-btn"
                 disabled={!isConnected}
               >
@@ -241,7 +280,7 @@ export default function LandingPage() {
                   onChange={(e) => { setRoomCode(e.target.value.toUpperCase()); setError(''); }}
                   placeholder="e.g. AB7KQ"
                   maxLength={5}
-                  className="input-field text-center text-2xl font-display font-bold tracking-widest uppercase"
+                  className="input-field text-center text-xl md:text-2xl font-display font-bold tracking-widest uppercase"
                   id="room-code-input"
                   aria-label="Room code"
                   onKeyDown={(e) => e.key === 'Enter' && handleJoin()}

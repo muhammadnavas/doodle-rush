@@ -111,6 +111,7 @@ class GameRoom {
    * @returns {{ success: boolean, error?: string, sessionId?: string, player?: object }}
    */
   join(socketId, nickname) {
+    // Allow joining after game end only when a restart is pending (lobby state)
     if (this.gameState === GAME_STATES.GAME_END) {
       return { success: false, error: 'Game has already ended' };
     }
@@ -557,6 +558,46 @@ class GameRoom {
     });
 
     this._emit('game_ended', { players: sorted });
+  }
+
+  /**
+   * Reset the room back to LOBBY state for a new game.
+   * Keeps all current players but resets scores, queues and game data.
+   * Optionally merges new settings provided by the host.
+   * @param {string} requestingSocketId
+   * @param {object} [newSettings]
+   * @returns {string|null} error message, or null on success
+   */
+  restartGame(requestingSocketId, newSettings = {}) {
+    if (requestingSocketId !== this.hostSocketId) return 'Only the host can restart the game';
+    if (this.gameState !== GAME_STATES.GAME_END) return 'Game has not ended yet';
+
+    // Merge new settings if provided
+    if (newSettings && typeof newSettings === 'object') {
+      this.settings = { ...this.settings, ...newSettings };
+    }
+
+    // Reset scores for all players
+    for (const player of this.players.values()) {
+      player.score = 0;
+    }
+
+    // Reset game state
+    this.gameState = GAME_STATES.LOBBY;
+    this.currentRound = null;
+    this.currentRoundIndex = 0;
+    this.drawerQueue = [];
+    this.drawerQueueIndex = 0;
+    this.usedWords = new Set();
+    clearTimeout(this._transitionTimer);
+
+    logger.info('GAME_RESTARTED', `Room ${this.roomCode} reset to lobby`);
+
+    this._emit('game_restarted', {
+      room: this.getPublicState(),
+    });
+
+    return null;
   }
 
   // ─────────────────────────────────────────────

@@ -63,6 +63,25 @@ function registerGameHandlers(socket, io) {
       logger.error('TIMER_SYNC', 'Error syncing timer', err);
     }
   });
+
+  // ── Restart Game ─────────────────────────────────────────────────────────────
+  socket.on('restart_game', ({ roomCode, settings } = {}) => {
+    try {
+      const room = gameManager.getRoom(roomCode);
+      if (!room) {
+        socket.emit('error', { message: 'Room not found' });
+        return;
+      }
+
+      const error = room.restartGame(socket.id, settings || {});
+      if (error) {
+        socket.emit('error', { message: error });
+      }
+    } catch (err) {
+      logger.error('RESTART_GAME', 'Error restarting game', err);
+      socket.emit('error', { message: 'Failed to restart game' });
+    }
+  });
 }
 
 module.exports = { registerGameHandlers };

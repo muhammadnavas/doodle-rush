@@ -90,12 +90,23 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
       clearCanvas(ctxRef.current, canvasRef.current);
     };
 
+    // Handles both reconnect canvas sync AND undo redraws (isUndo flag)
+    const onCanvasState = (data) => {
+      if (!ctxRef.current || !canvasRef.current) return;
+      clearCanvas(ctxRef.current, canvasRef.current);
+      if (data.history && data.history.length > 0) {
+        replayOps(ctxRef.current, data.history);
+      }
+    };
+
     socket.on(SERVER_EVENTS.DRAW_EVENT, onDrawEvent);
     socket.on(SERVER_EVENTS.CANVAS_CLEARED, onCanvasCleared);
+    socket.on(SERVER_EVENTS.CANVAS_STATE, onCanvasState);
 
     return () => {
       socket.off(SERVER_EVENTS.DRAW_EVENT, onDrawEvent);
       socket.off(SERVER_EVENTS.CANVAS_CLEARED, onCanvasCleared);
+      socket.off(SERVER_EVENTS.CANVAS_STATE, onCanvasState);
     };
   }, [socket, canvasRef]);
 
@@ -105,6 +116,12 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
     clearCanvas(ctxRef.current, canvasRef.current);
     socket.emit(CLIENT_EVENTS.CLEAR_CANVAS, { roomCode });
   }, [isDrawer, socket, roomCode, canvasRef]);
+
+  // ── Undo last stroke and notify server ───────────────────────────────
+  const handleUndo = useCallback(() => {
+    if (!isDrawer || !socket || !roomCode) return;
+    socket.emit(CLIENT_EVENTS.UNDO_STROKE, { roomCode });
+  }, [isDrawer, socket, roomCode]);
 
   // ── Pointer event helpers ─────────────────────────────────────────────────
   const getPoint = (e, canvas) => {
@@ -176,7 +193,7 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
     [isDrawer, socket, roomCode]
   );
 
-  return { onPointerDown, onPointerMove, onPointerUp, handleClear };
+  return { onPointerDown, onPointerMove, onPointerUp, handleClear, handleUndo };
 }
 
 // ── Canvas operation application ──────────────────────────────────────────────

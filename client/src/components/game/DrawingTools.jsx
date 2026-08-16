@@ -15,7 +15,7 @@ const TOOLS = [
 ];
 
 export default function DrawingTools({
-  tool, setTool, color, setColor, brushSize, setBrushSize, onClear,
+  tool, setTool, color, setColor, brushSize, setBrushSize, onClear, onUndo,
 }) {
   const { state } = useGame();
   const isDrawer       = state.mySocketId === state.drawerId;
@@ -95,6 +95,16 @@ export default function DrawingTools({
       </div>
 
       <div className="h-5 w-px bg-white/20 flex-shrink-0" />
+
+      {/* ── Undo ── */}
+      <button
+        onClick={onUndo}
+        className="tool-btn text-sm w-9 h-9 sm:w-10 sm:h-10 flex-shrink-0"
+        aria-label="Undo last stroke (Ctrl+Z)"
+        title="Undo (Ctrl+Z)"
+      >
+        ↩
+      </button>
 
       {/* ── Clear ── */}
       <button

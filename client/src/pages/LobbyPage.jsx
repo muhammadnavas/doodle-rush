@@ -79,7 +79,7 @@ export default function LobbyPage() {
               Room Code
             </h2>
             <div className="flex items-center gap-2">
-              <span className="text-3xl font-display font-[900] text-white tracking-widest bg-white/5 px-4 py-1.5 rounded-xl border border-white/10 select-all">
+              <span className="text-2xl md:text-3xl font-display font-[900] text-white tracking-widest bg-white/5 px-3 md:px-4 py-1 md:py-1.5 rounded-xl border border-white/10 select-all">
                 {roomCode}
               </span>
               <div className="flex gap-1.5">
