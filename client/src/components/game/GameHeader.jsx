@@ -14,13 +14,13 @@ export default function GameHeader() {
   const strokeOffset  = CIRCUMFERENCE * (1 - fraction);
 
   return (
-    <header className="flex items-center justify-between gap-2 px-3 py-1.5
+    <header className="flex items-center justify-between gap-2 px-3 py-1
                        bg-slate-800/90 border-b border-slate-700/60 backdrop-blur-md
-                       min-h-[48px]">
+                       min-h-[44px]">
 
       {/* Logo — hidden on xs, visible from sm */}
-      <div className="hidden sm:flex items-center min-w-[110px] flex-shrink-0">
-        <span className="text-lg font-display font-[900] bg-gradient-to-r from-brand-400 to-accent-500
+      <div className="hidden sm:flex items-center min-w-[90px] flex-shrink-0">
+        <span className="text-base font-display font-[900] bg-gradient-to-r from-brand-400 to-accent-500
                          bg-clip-text text-transparent whitespace-nowrap">
           DoodleRush
         </span>
@@ -31,15 +31,15 @@ export default function GameHeader() {
 
         {state.gameState === 'DRAWING' && (
           <>
-            {/* Word display — smaller on mobile */}
-            <div className="font-display font-bold tracking-[0.25em] sm:tracking-[0.35em]
-                            text-base sm:text-2xl text-white/90 leading-tight truncate max-w-full">
+            {/* Word display */}
+            <div className="font-display font-bold tracking-[0.18em] sm:tracking-[0.28em]
+                            text-sm sm:text-xl text-white/90 leading-tight truncate max-w-full">
               {isDrawer
                 ? <span className="text-emerald-300">{state.currentWord}</span>
                 : <span>{state.hint ?? state.maskedWord ?? '_ _ _'}</span>
               }
             </div>
-            <div className="text-[10px] sm:text-xs text-slate-400 font-body leading-tight">
+            <div className="text-[9px] sm:text-xs text-slate-400 font-body leading-tight">
               {/* Show round on xs, more detail from sm */}
               <span className="hidden sm:inline">Round {state.roundIndex}/{state.totalRounds} · </span>
               {isDrawer
@@ -73,20 +73,20 @@ export default function GameHeader() {
         {(state.gameState === 'DRAWING' || state.gameState === 'CHOOSING_WORD') && (
           <div className="relative flex items-center justify-center">
             {/* Smaller ring on mobile */}
-            <svg width="44" height="44" className="-rotate-90 sm:w-[50px] sm:h-[50px]">
-              <circle cx="22" cy="22" r={RADIUS} fill="transparent" stroke="#334155" strokeWidth="3.5"/>
+            <svg width="38" height="38" className="-rotate-90 sm:w-[46px] sm:h-[46px]">
+              <circle cx="19" cy="19" r={RADIUS - 3} fill="transparent" stroke="#334155" strokeWidth="3"/>
               <circle
-                cx="22" cy="22" r={RADIUS}
+                cx="19" cy="19" r={RADIUS - 3}
                 fill="transparent"
                 stroke={isDanger ? '#ef4444' : isWarning ? '#f59e0b' : '#a855f7'}
-                strokeWidth="3.5"
-                strokeDasharray={CIRCUMFERENCE}
-                strokeDashoffset={strokeOffset}
+                strokeWidth="3"
+                strokeDasharray={2 * Math.PI * (RADIUS - 3)}
+                strokeDashoffset={2 * Math.PI * (RADIUS - 3) * (1 - fraction)}
                 className="timer-ring"
                 strokeLinecap="round"
               />
             </svg>
-            <span className={`absolute text-xs sm:text-sm font-display font-bold
+            <span className={`absolute text-[11px] sm:text-sm font-display font-bold
               ${isDanger ? 'text-red-400 animate-pulse-fast' : isWarning ? 'text-amber-400' : 'text-white'}`}>
               {isExpired ? '0' : secondsLeft}
             </span>

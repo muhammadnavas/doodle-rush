@@ -10,8 +10,8 @@ export default function PlayerList() {
   const sorted = [...state.players].sort((a, b) => b.score - a.score);
 
   return (
-    <div className="flex flex-col gap-1 p-3 overflow-y-auto">
-      <h3 className="text-xs font-display font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">
+    <div className="flex flex-col gap-0.5 p-2 overflow-y-auto">
+      <h3 className="text-[10px] font-display font-bold text-slate-400 uppercase tracking-widest mb-1 px-1">
         Players ({state.players.filter((p) => p.connected).length}/{state.settings?.maxPlayers ?? '?'})
       </h3>
 
@@ -31,7 +31,7 @@ export default function PlayerList() {
         return (
           <div
             key={player.socketId}
-            className={`player-card transition-all duration-300 animate-slide-up
+            className={`player-card transition-all duration-300 animate-slide-up !py-1.5 !px-2 !gap-1.5
               ${isMe ? 'border-brand-500/50 bg-brand-500/10' : ''}
               ${isDrawer ? 'border-amber-400/50 bg-amber-400/10' : ''}
               ${!isConnected ? 'opacity-40' : ''}
@@ -39,13 +39,13 @@ export default function PlayerList() {
             `}
           >
             {/* Rank */}
-            <span className="text-xs text-slate-500 w-4 text-center font-mono">
+            <span className="text-[10px] text-slate-500 w-3 text-center font-mono flex-shrink-0">
               {idx + 1}
             </span>
 
             {/* Avatar circle */}
             <div
-              className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-display font-bold flex-shrink-0"
+              className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-display font-bold flex-shrink-0"
               style={{ backgroundColor: stringToColor(player.nickname) }}
             >
               {player.nickname.charAt(0).toUpperCase()}
@@ -54,27 +54,27 @@ export default function PlayerList() {
             {/* Info */}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1 flex-wrap">
-                <span className={`text-sm font-display font-bold truncate ${isMe ? 'text-brand-300' : 'text-white'}`}>
+                <span className={`text-xs font-display font-bold truncate ${isMe ? 'text-brand-300' : 'text-white'}`}>
                   {player.nickname}
                 </span>
                 {isHost && (
-                  <span className="text-xs bg-amber-400/20 text-amber-300 rounded px-1 py-0.5 border border-amber-400/30">
+                  <span className="text-[9px] bg-amber-400/20 text-amber-300 rounded px-0.5 border border-amber-400/30">
                     👑
                   </span>
                 )}
                 {isDrawer && state.gameState !== 'LOBBY' && (
-                  <span className="text-xs bg-purple-400/20 text-purple-300 rounded px-1 py-0.5 border border-purple-400/30">
+                  <span className="text-[9px] bg-purple-400/20 text-purple-300 rounded px-0.5 border border-purple-400/30">
                     🎨
                   </span>
                 )}
                 {hasGuessed && (
-                  <span className="text-xs text-emerald-400">✓</span>
+                  <span className="text-[10px] text-emerald-400">✓</span>
                 )}
               </div>
             </div>
 
             {/* Score */}
-            <span className="text-sm font-display font-bold text-white tabular-nums">
+            <span className="text-xs font-display font-bold text-white tabular-nums">
               {player.score}
             </span>
           </div>

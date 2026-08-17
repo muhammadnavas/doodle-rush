@@ -18,28 +18,28 @@ export default function WordChooser() {
 
   return (
     <div className="absolute inset-0 flex items-center justify-center z-20
-                    bg-slate-900/80 backdrop-blur-sm rounded-xl p-3">
-      <div className="glass-panel p-5 sm:p-8 w-full max-w-sm animate-pop-in text-center">
-        <div className="text-3xl sm:text-4xl mb-2">📝</div>
-        <h2 className="text-xl sm:text-2xl font-display font-bold text-white mb-1">
+                    bg-slate-900/80 backdrop-blur-sm rounded-xl p-2">
+      <div className="glass-panel p-4 w-full max-w-xs animate-pop-in text-center">
+        <div className="text-2xl mb-1">📝</div>
+        <h2 className="text-base font-display font-bold text-white mb-0.5">
           Choose a word!
         </h2>
-        <p className="text-slate-400 text-xs sm:text-sm mb-5 font-body">
+        <p className="text-slate-400 text-[11px] mb-3 font-body">
           Pick the word you want to draw
         </p>
 
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2">
           {state.wordChoices.map((word) => (
             <button
               key={word}
               onClick={() => handleChoose(word)}
               id={`word-choice-${word}`}
-              className="w-full py-3 sm:py-4 rounded-xl font-display font-bold
-                         text-lg sm:text-xl text-white
+              className="w-full py-2 rounded-lg font-display font-bold
+                         text-sm text-white
                          bg-gradient-to-r from-brand-600 to-brand-500
                          hover:from-brand-500 hover:to-brand-400
-                         border border-brand-400/30 shadow-lg shadow-brand-500/20
-                         transition-all duration-150 active:scale-95 hover:scale-105"
+                         border border-brand-400/30 shadow-md shadow-brand-500/20
+                         transition-all duration-150 active:scale-95 hover:scale-[1.02]"
             >
               {word}
             </button>
