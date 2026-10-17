@@ -21,12 +21,10 @@ export default function PlayerList() {
         const isHost = player.socketId === state.hostSocketId;
         const isConnected = player.connected;
 
-        // Determine if this player has guessed this round
+        // Keep guessed status separate from the bounded chat history.
         const hasGuessed =
           state.gameState === 'DRAWING' &&
-          state.chatMessages.some(
-            (m) => m.type === 'guessed' && m.playerId === player.socketId
-          );
+          state.guessedPlayerIds.includes(player.socketId);
 
         return (
           <div
