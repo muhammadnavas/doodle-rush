@@ -205,6 +205,7 @@ function reducer(state, action) {
       return {
         ...state,
         gameState: 'GAME_END',
+        players: action.payload.players,
         finalResults: action.payload.players,
       };
 
