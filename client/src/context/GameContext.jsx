@@ -30,6 +30,7 @@ const initialState = {
   hostSocketId: null,
   settings: null,
   gameState: 'LOBBY',   // mirrors server GAME_STATES
+  hasGuessedThisRound: false,
 
   // Round
   drawerId: null,
@@ -105,6 +106,7 @@ function reducer(state, action) {
         players: action.payload.players,
         settings: action.payload.settings,
         gameState: 'CHOOSING_WORD',
+        hasGuessedThisRound: false,
         chatMessages: [],
         lastRoundResult: null,
         finalResults: null,
@@ -122,6 +124,8 @@ function reducer(state, action) {
         wordChoices: null,
         hint: null,
         gameState: 'CHOOSING_WORD',
+        hasGuessedThisRound: false,
+        lastRoundResult: null,
         canvasHistory: [],
       };
 
@@ -132,6 +136,8 @@ function reducer(state, action) {
       return {
         ...state,
         gameState: 'DRAWING',
+        hasGuessedThisRound: false,
+        lastRoundResult: null,
         maskedWord: action.payload.maskedWord,
         currentWord: action.payload.currentWord ?? null,
         roundStartTime: action.payload.roundStartTime,
@@ -169,6 +175,13 @@ function reducer(state, action) {
       return {
         ...state,
         chatMessages: [...state.chatMessages.slice(-199), action.payload],
+      };
+
+    case 'YOUR_GUESS_CORRECT':
+      return {
+        ...state,
+        hasGuessedThisRound: true,
+        chatMessages: [...state.chatMessages.slice(-199), { type: 'your_correct', ...action.payload }],
       };
 
     case 'HOST_CHANGED':
@@ -311,10 +324,7 @@ export function GameProvider({ children }) {
         }),
 
       [SERVER_EVENTS.YOUR_GUESS_CORRECT]: (data) =>
-        dispatch({
-          type: 'CHAT_MSG',
-          payload: { type: 'your_correct', points: data.points, word: data.word },
-        }),
+        dispatch({ type: 'YOUR_GUESS_CORRECT', payload: { points: data.points, word: data.word } }),
 
       [SERVER_EVENTS.CHAT_MESSAGE]: (data) =>
         dispatch({ type: 'CHAT_MSG', payload: { type: 'chat', ...data } }),
