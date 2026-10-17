@@ -78,6 +78,9 @@ export default function GameEnd() {
 }
 
 function spawnConfetti() {
+  // GameEnd is mounted in both responsive layouts; avoid spawning the effect twice.
+  if (document.querySelector('.confetti-piece')) return;
+
   const colors = ['#d946ef', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#ec4899'];
   for (let i = 0; i < 80; i++) {
     const el = document.createElement('div');
