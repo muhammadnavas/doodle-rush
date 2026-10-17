@@ -19,6 +19,8 @@ function registerDrawHandlers(socket, io) {
   socket.on('draw_start', ({ roomCode, x, y, color, size, tool } = {}) => {
     if (!allowEvent(socket, 'drawing', 80, 1000)) return;
     try {
+      if (!isValidPoint(x, y) || typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color) ||
+          !Number.isFinite(size) || size < 1 || size > 50 || !['brush', 'eraser'].includes(tool)) return;
       const room = gameManager.getRoom(roomCode);
       if (!room) return;
 
@@ -33,6 +35,7 @@ function registerDrawHandlers(socket, io) {
   socket.on('draw_move', ({ roomCode, x, y } = {}) => {
     if (!allowEvent(socket, 'drawing', 80, 1000)) return;
     try {
+      if (!isValidPoint(x, y)) return;
       const room = gameManager.getRoom(roomCode);
       if (!room) return;
 
@@ -117,6 +120,10 @@ function registerDrawHandlers(socket, io) {
       logger.error('CANVAS_STATE', 'Error sending canvas state', err);
     }
   });
+}
+
+function isValidPoint(x, y) {
+  return Number.isFinite(x) && Number.isFinite(y) && x >= 0 && x <= 1 && y >= 0 && y <= 1;
 }
 
 module.exports = { registerDrawHandlers };
