@@ -209,6 +209,7 @@ function reducer(state, action) {
         settings: room.settings,
         gameState: room.gameState,
         sessionId,
+        hasGuessedThisRound: Boolean(roundState?.guessedPlayers?.includes(state.mySocketId)),
         maskedWord: roundState?.maskedWord ?? null,
         currentWord: roundState?.currentWord ?? null,
         wordChoices: roundState?.wordChoices ?? null,
