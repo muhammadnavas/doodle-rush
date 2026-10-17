@@ -99,6 +99,9 @@ export default function LandingPage() {
     localStorage.setItem('doodlerush_nickname', nickname.trim());
     setSavedNickname(nickname.trim());
 
+    // resetGame clears local identity but keeps the socket connected.
+    // Restore the current socket ID before joining another room.
+    dispatch({ type: 'SET_MY_ID', payload: socket.id });
     socket.emit(CLIENT_EVENTS.JOIN_ROOM, {
       nickname: nickname.trim(),
       roomCode: roomCode.trim().toUpperCase(),
