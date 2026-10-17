@@ -208,6 +208,7 @@ function reducer(state, action) {
         hostSocketId: room.hostSocketId,
         settings: room.settings,
         gameState: room.gameState,
+        finalResults: room.gameState === 'GAME_END' ? [...room.players].sort((a, b) => b.score - a.score) : null,
         sessionId,
         hasGuessedThisRound: Boolean(roundState?.guessedPlayers?.includes(state.mySocketId)),
         maskedWord: roundState?.maskedWord ?? null,
