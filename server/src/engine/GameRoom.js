@@ -141,6 +141,11 @@ class GameRoom {
     const sessionId = this._makeSessionId();
     const player = this._addPlayer(socketId, nickname, sessionId);
 
+    // If the previous host is disconnected or missing, do not make a new
+    // connected player wait for the disconnect grace timer to gain authority.
+    const currentHost = this.players.get(this.hostSocketId);
+    if (!currentHost || !currentHost.connected) this._migrateHost();
+
     logger.info('PLAYER_JOINED', `${nickname} joined room ${this.roomCode}`, { socketId });
     return { success: true, sessionId, player };
   }
