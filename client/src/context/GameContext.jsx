@@ -7,8 +7,9 @@ const SESSION_ROOM_KEY = 'doodlerush_room_code';
 const SESSION_TOKEN_KEY = 'doodlerush_session_id';
 
 function persistSession(data) {
-  if (data?.roomCode && data?.sessionId) {
-    localStorage.setItem(SESSION_ROOM_KEY, data.roomCode);
+  const roomCode = data?.roomCode || data?.room?.roomCode;
+  if (roomCode && data?.sessionId) {
+    localStorage.setItem(SESSION_ROOM_KEY, roomCode);
     localStorage.setItem(SESSION_TOKEN_KEY, data.sessionId);
   }
 }
