@@ -23,6 +23,9 @@ class GameManager {
 
     /** Cleanup interval for stale rooms */
     this._cleanupInterval = setInterval(() => this._cleanupEmptyRooms(), 60_000);
+    // The maintenance timer should not keep test processes or a shutting-down
+    // server alive by itself.
+    this._cleanupInterval.unref();
   }
 
   /**
