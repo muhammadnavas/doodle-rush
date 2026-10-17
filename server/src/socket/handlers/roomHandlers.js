@@ -5,6 +5,7 @@
 const gameManager = require('../../engine/GameManager');
 const { GAME_STATES } = require('../../engine/GameRoom');
 const logger = require('../../utils/logger');
+const { allowEvent } = require('../../utils/rateLimit');
 
 /**
  * Register room-related socket event handlers.
@@ -14,6 +15,7 @@ const logger = require('../../utils/logger');
 function registerRoomHandlers(socket, io) {
   // ── Create Room ──────────────────────────────────────────────────────────────
   socket.on('create_room', ({ nickname, settings } = {}) => {
+    if (!allowEvent(socket, 'createRoom', 3, 60_000)) return;
     try {
       if (!nickname || typeof nickname !== 'string' || nickname.trim().length === 0) {
         socket.emit('error', { message: 'Nickname is required' });
@@ -40,6 +42,7 @@ function registerRoomHandlers(socket, io) {
 
   // ── Join Room ────────────────────────────────────────────────────────────────
   socket.on('join_room', ({ roomCode, nickname } = {}) => {
+    if (!allowEvent(socket, 'joinRoom', 10, 60_000)) return;
     try {
       if (!nickname || typeof nickname !== 'string' || nickname.trim().length === 0) {
         socket.emit('error', { message: 'Nickname is required' });
@@ -125,6 +128,7 @@ function registerRoomHandlers(socket, io) {
 
   // ── Reconnect Player ─────────────────────────────────────────────────────────
   socket.on('reconnect_player', ({ roomCode, sessionId } = {}) => {
+    if (!allowEvent(socket, 'reconnectPlayer', 10, 60_000)) return;
     try {
       if (!roomCode || !sessionId) {
         socket.emit('error', { message: 'Cannot reconnect: missing data' });
@@ -184,6 +188,7 @@ function registerRoomHandlers(socket, io) {
 
   // ── Update Settings (host only) ──────────────────────────────────────────────
   socket.on('update_settings', ({ roomCode, settings } = {}) => {
+    if (!allowEvent(socket, 'updateSettings', 10, 10_000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
       if (!room) return;
