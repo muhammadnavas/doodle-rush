@@ -278,8 +278,8 @@ export default function LandingPage() {
                   type="text"
                   value={roomCode}
                   onChange={(e) => { setRoomCode(e.target.value.toUpperCase()); setError(''); }}
-                  placeholder="e.g. AB7KQ"
-                  maxLength={5}
+                  placeholder="e.g. AB7KQ2M"
+                  maxLength={7}
                   className="input-field text-center text-xl md:text-2xl font-display font-bold tracking-widest uppercase"
                   id="room-code-input"
                   aria-label="Room code"

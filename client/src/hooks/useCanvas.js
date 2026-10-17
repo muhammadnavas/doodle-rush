@@ -50,14 +50,26 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
       const parent = canvas.parentElement;
       if (!parent) return;
       const { width, height } = parent.getBoundingClientRect();
-      // Save current image
-      const imageData = ctxRef.current?.getImageData(0, 0, canvas.width, canvas.height);
-      canvas.width = Math.floor(width);
-      canvas.height = Math.floor(height);
+      // Snapshot before resizing: assigning canvas.width/height clears the bitmap.
+      // Draw the snapshot back scaled to the new dimensions so strokes stay aligned.
+      const previousWidth = canvas.width;
+      const previousHeight = canvas.height;
+      const snapshot = document.createElement('canvas');
+      snapshot.width = Math.max(1, previousWidth);
+      snapshot.height = Math.max(1, previousHeight);
+      const snapshotContext = snapshot.getContext('2d');
+      if (snapshotContext && previousWidth > 0 && previousHeight > 0) {
+        snapshotContext.drawImage(canvas, 0, 0);
+      }
+
+      canvas.width = Math.max(1, Math.floor(width));
+      canvas.height = Math.max(1, Math.floor(height));
       if (ctxRef.current) {
         ctxRef.current.lineCap = 'round';
         ctxRef.current.lineJoin = 'round';
-        if (imageData) ctxRef.current.putImageData(imageData, 0, 0);
+        if (previousWidth > 0 && previousHeight > 0) {
+          ctxRef.current.drawImage(snapshot, 0, 0, canvas.width, canvas.height);
+        }
       }
     };
 

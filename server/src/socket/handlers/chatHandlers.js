@@ -8,6 +8,7 @@
 
 const gameManager = require('../../engine/GameManager');
 const logger = require('../../utils/logger');
+const { allowEvent } = require('../../utils/rateLimit');
 
 const MAX_MESSAGE_LENGTH = 200;
 
@@ -17,11 +18,17 @@ const MAX_MESSAGE_LENGTH = 200;
  */
 function registerChatHandlers(socket, io) {
   // ── Submit Guess / Chat Message ──────────────────────────────────────────────
-  socket.on('submit_guess', ({ roomCode, message } = {}) => {
+  socket.on('submit_guess', (payload = {}) => {
+    const { roomCode, message } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+    if (!allowEvent(socket, 'chat', 8, 5000)) return;
     try {
-      if (!message || typeof message !== 'string') return;
+      if (typeof roomCode !== 'string' || roomCode.length > 12) return;
+      if (typeof message !== 'string' || message.length > MAX_MESSAGE_LENGTH) {
+        socket.emit('error', { message: `Messages must be ${MAX_MESSAGE_LENGTH} characters or fewer` });
+        return;
+      }
 
-      const clean = message.trim().slice(0, MAX_MESSAGE_LENGTH);
+      const clean = message.trim();
       if (!clean) return;
 
       const room = gameManager.getRoom(roomCode);

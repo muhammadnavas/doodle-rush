@@ -48,6 +48,8 @@ const io = new Server(httpServer, {
     methods: ['GET', 'POST'],
     credentials: true,
   },
+  // Keep individual event payloads small; drawing/chat operations need only a few KB.
+  maxHttpBufferSize: 64 * 1024,
   // Reconnection handled at application level with session IDs
   pingTimeout: 60_000,
   pingInterval: 25_000,

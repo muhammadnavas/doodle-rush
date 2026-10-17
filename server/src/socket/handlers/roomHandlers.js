@@ -5,6 +5,8 @@
 const gameManager = require('../../engine/GameManager');
 const { GAME_STATES } = require('../../engine/GameRoom');
 const logger = require('../../utils/logger');
+const { allowEvent } = require('../../utils/rateLimit');
+const { validateSettings, isValidRoomCode, isValidNickname } = require('../../utils/validation');
 
 /**
  * Register room-related socket event handlers.
@@ -13,15 +15,22 @@ const logger = require('../../utils/logger');
  */
 function registerRoomHandlers(socket, io) {
   // ── Create Room ──────────────────────────────────────────────────────────────
-  socket.on('create_room', ({ nickname, settings } = {}) => {
+  socket.on('create_room', (payload = {}) => {
+    const { nickname, settings } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+    if (!allowEvent(socket, 'createRoom', 3, 60_000)) return;
     try {
-      if (!nickname || typeof nickname !== 'string' || nickname.trim().length === 0) {
+      if (!isValidNickname(nickname)) {
         socket.emit('error', { message: 'Nickname is required' });
         return;
       }
 
-      const cleanNickname = nickname.trim().slice(0, 20);
-      const room = gameManager.createRoom(socket.id, cleanNickname, settings || {}, io);
+      const cleanNickname = nickname.trim();
+      const settingsValidation = validateSettings(settings);
+      if (!settingsValidation.success) {
+        socket.emit('error', { message: settingsValidation.error });
+        return;
+      }
+      const room = gameManager.createRoom(socket.id, cleanNickname, settingsValidation.settings, io);
 
       socket.join(room.roomCode);
 
@@ -39,18 +48,20 @@ function registerRoomHandlers(socket, io) {
   });
 
   // ── Join Room ────────────────────────────────────────────────────────────────
-  socket.on('join_room', ({ roomCode, nickname } = {}) => {
+  socket.on('join_room', (payload = {}) => {
+    const { roomCode, nickname } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+    if (!allowEvent(socket, 'joinRoom', 10, 60_000)) return;
     try {
-      if (!nickname || typeof nickname !== 'string' || nickname.trim().length === 0) {
+      if (!isValidNickname(nickname)) {
         socket.emit('error', { message: 'Nickname is required' });
         return;
       }
-      if (!roomCode || typeof roomCode !== 'string') {
+      if (!isValidRoomCode(roomCode)) {
         socket.emit('error', { message: 'Room code is required' });
         return;
       }
 
-      const cleanNickname = nickname.trim().slice(0, 20);
+      const cleanNickname = nickname.trim();
       const cleanCode = roomCode.trim().toUpperCase();
 
       const room = gameManager.getRoom(cleanCode);
@@ -87,7 +98,6 @@ function registerRoomHandlers(socket, io) {
           nickname: cleanNickname,
           score: 0,
           connected: true,
-          sessionId: result.sessionId,
         },
         players: room.getPublicPlayers(),
       });
@@ -100,7 +110,9 @@ function registerRoomHandlers(socket, io) {
   });
 
   // ── Leave Room ───────────────────────────────────────────────────────────────
-  socket.on('leave_room', ({ roomCode } = {}) => {
+  socket.on('leave_room', (payload = {}) => {
+    const { roomCode } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+    if (!allowEvent(socket, 'leaveRoom', 5, 10_000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
       if (!room) return;
@@ -125,9 +137,11 @@ function registerRoomHandlers(socket, io) {
   });
 
   // ── Reconnect Player ─────────────────────────────────────────────────────────
-  socket.on('reconnect_player', ({ roomCode, sessionId } = {}) => {
+  socket.on('reconnect_player', (payload = {}) => {
+    const { roomCode, sessionId } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+    if (!allowEvent(socket, 'reconnectPlayer', 10, 60_000)) return;
     try {
-      if (!roomCode || !sessionId) {
+      if (!isValidRoomCode(roomCode) || typeof sessionId !== 'string' || sessionId.length < 16 || sessionId.length > 128) {
         socket.emit('error', { message: 'Cannot reconnect: missing data' });
         return;
       }
@@ -149,7 +163,7 @@ function registerRoomHandlers(socket, io) {
       // Send full current state to the reconnecting player
       const statePayload = {
         room: room.getPublicState(),
-        sessionId,
+        sessionId: result.sessionId,
       };
 
       // If there's an active round and drawing history, include it for canvas sync
@@ -157,7 +171,7 @@ function registerRoomHandlers(socket, io) {
         statePayload.canvasHistory = room.currentRound.drawingHistory;
       }
 
-      // Send round state (safe — no word exposed)
+      // Send role-appropriate round state; only the drawer receives the current word.
       if (room.currentRound) {
         const isDrawer = room.currentRound.drawerId === socket.id;
         statePayload.roundState = isDrawer
@@ -168,8 +182,9 @@ function registerRoomHandlers(socket, io) {
       socket.emit('reconnected', statePayload);
 
       // Notify others
+      // Never broadcast the internal player object: it contains the private session token.
       socket.to(room.roomCode).emit('player_joined', {
-        player: result.player,
+        player: room.getPublicPlayers().find((player) => player.socketId === socket.id),
         players: room.getPublicPlayers(),
       });
 
@@ -183,7 +198,9 @@ function registerRoomHandlers(socket, io) {
   });
 
   // ── Update Settings (host only) ──────────────────────────────────────────────
-  socket.on('update_settings', ({ roomCode, settings } = {}) => {
+  socket.on('update_settings', (payload = {}) => {
+    const { roomCode, settings } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+    if (!allowEvent(socket, 'updateSettings', 10, 10_000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
       if (!room) return;
@@ -191,8 +208,20 @@ function registerRoomHandlers(socket, io) {
         socket.emit('error', { message: 'Only the host can change settings' });
         return;
       }
-      room.updateSettings(settings);
-      io.to(roomCode).emit('settings_updated', { settings: room.settings });
+      const settingsValidation = validateSettings(settings, room.settings);
+      if (!settingsValidation.success) {
+        socket.emit('error', { message: settingsValidation.error });
+        return;
+      }
+      if (settingsValidation.settings.maxPlayers < room.players.size) {
+        socket.emit('error', { message: 'Max players cannot be lower than the current number of players' });
+        return;
+      }
+      if (!room.updateSettings(settingsValidation.settings)) {
+        socket.emit('error', { message: 'Settings can only be changed while the game is in the lobby' });
+        return;
+      }
+      io.to(room.roomCode).emit('settings_updated', { settings: room.settings });
     } catch (err) {
       logger.error('UPDATE_SETTINGS', 'Error updating settings', err);
     }

@@ -8,6 +8,7 @@
 
 const gameManager = require('../../engine/GameManager');
 const logger = require('../../utils/logger');
+const { allowEvent } = require('../../utils/rateLimit');
 
 /**
  * @param {import('socket.io').Socket} socket
@@ -15,8 +16,12 @@ const logger = require('../../utils/logger');
  */
 function registerDrawHandlers(socket, io) {
   // ── Draw Start (pen down) ────────────────────────────────────────────────────
-  socket.on('draw_start', ({ roomCode, x, y, color, size, tool } = {}) => {
+  socket.on('draw_start', (payload = {}) => {
+    const { roomCode, x, y, color, size, tool } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+    if (!allowEvent(socket, 'drawing', 80, 1000)) return;
     try {
+      if (!isValidPoint(x, y) || typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color) ||
+          !Number.isFinite(size) || size < 1 || size > 50 || !['brush', 'eraser'].includes(tool)) return;
       const room = gameManager.getRoom(roomCode);
       if (!room) return;
 
@@ -28,8 +33,11 @@ function registerDrawHandlers(socket, io) {
   });
 
   // ── Draw Move (pen drag) ─────────────────────────────────────────────────────
-  socket.on('draw_move', ({ roomCode, x, y } = {}) => {
+  socket.on('draw_move', (payload = {}) => {
+    const { roomCode, x, y } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+    if (!allowEvent(socket, 'drawing', 80, 1000)) return;
     try {
+      if (!isValidPoint(x, y)) return;
       const room = gameManager.getRoom(roomCode);
       if (!room) return;
 
@@ -41,7 +49,9 @@ function registerDrawHandlers(socket, io) {
   });
 
   // ── Draw End (pen up) ────────────────────────────────────────────────────────
-  socket.on('draw_end', ({ roomCode } = {}) => {
+  socket.on('draw_end', (payload = {}) => {
+    const { roomCode } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+    if (!allowEvent(socket, 'drawing', 80, 1000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
       if (!room) return;
@@ -54,7 +64,9 @@ function registerDrawHandlers(socket, io) {
   });
 
   // ── Clear Canvas ─────────────────────────────────────────────────────────────
-  socket.on('clear_canvas', ({ roomCode } = {}) => {
+  socket.on('clear_canvas', (payload = {}) => {
+    const { roomCode } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+    if (!allowEvent(socket, 'canvasControl', 5, 1000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
       if (!room) return;
@@ -65,10 +77,12 @@ function registerDrawHandlers(socket, io) {
   });
 
   // ── Undo Last Stroke ───────────────────────────────────────────────────
-  socket.on('undo_stroke', ({ roomCode } = {}) => {
+  socket.on('undo_stroke', (payload = {}) => {
+    const { roomCode } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+    if (!allowEvent(socket, 'canvasControl', 5, 1000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
-      if (!room || !room.currentRound) return;
+      if (!room || !room.currentRound || room.gameState !== 'DRAWING') return;
       if (room.currentRound.drawerId !== socket.id) return;
 
       const history = room.currentRound.drawingHistory;
@@ -88,7 +102,7 @@ function registerDrawHandlers(socket, io) {
       }
 
       // Broadcast updated canvas state to everyone in the room
-      io.to(roomCode).emit('canvas_state', {
+      io.to(room.roomCode).emit('canvas_state', {
         history: room.currentRound.drawingHistory,
         isUndo: true,
       });
@@ -98,10 +112,12 @@ function registerDrawHandlers(socket, io) {
   });
 
   // ── Request Canvas State (for reconnect / new joiner) ───────────────────────
-  socket.on('request_canvas_state', ({ roomCode } = {}) => {
+  socket.on('request_canvas_state', (payload = {}) => {
+    const { roomCode } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+    if (!allowEvent(socket, 'canvasState', 5, 10_000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
-      if (!room || !room.currentRound) return;
+      if (!room || !room.currentRound || !room.players.has(socket.id)) return;
 
       socket.emit('canvas_state', {
         history: room.currentRound.drawingHistory,
@@ -110,6 +126,10 @@ function registerDrawHandlers(socket, io) {
       logger.error('CANVAS_STATE', 'Error sending canvas state', err);
     }
   });
+}
+
+function isValidPoint(x, y) {
+  return Number.isFinite(x) && Number.isFinite(y) && x >= 0 && x <= 1 && y >= 0 && y <= 1;
 }
 
 module.exports = { registerDrawHandlers };

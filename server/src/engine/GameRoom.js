@@ -7,8 +7,10 @@
  * The server owns all state. Clients only receive safe public snapshots.
  */
 
+const crypto = require('crypto');
 const { GameRound, ROUND_STATES } = require('./GameRound');
 const logger = require('../utils/logger');
+const { validateSettings } = require('../utils/validation');
 
 const GAME_STATES = {
   LOBBY: 'LOBBY',
@@ -42,7 +44,9 @@ class GameRoom {
     this.hostSocketId = hostSocketId;
     this.createdAt = Date.now();
 
-    this.settings = { ...DEFAULT_SETTINGS, ...settings };
+    const validatedSettings = validateSettings(settings, DEFAULT_SETTINGS);
+    if (!validatedSettings.success) throw new Error(validatedSettings.error);
+    this.settings = validatedSettings.settings;
 
     /**
      * Active players map: socketId → player object
@@ -80,7 +84,8 @@ class GameRoom {
   // ─────────────────────────────────────────────
 
   _makeSessionId() {
-    return Math.random().toString(36).slice(2) + Date.now().toString(36);
+    // Session IDs are bearer credentials: use cryptographically secure randomness.
+    return crypto.randomBytes(32).toString('hex');
   }
 
   /**
@@ -111,9 +116,8 @@ class GameRoom {
    * @returns {{ success: boolean, error?: string, sessionId?: string, player?: object }}
    */
   join(socketId, nickname) {
-    // Allow joining after game end only when a restart is pending (lobby state)
-    if (this.gameState === GAME_STATES.GAME_END) {
-      return { success: false, error: 'Game has already ended' };
+    if (this.gameState !== GAME_STATES.LOBBY) {
+      return { success: false, error: 'Game is already in progress or has ended' };
     }
 
     // Clean up old disconnected entry with the same nickname to allow rejoining
@@ -137,11 +141,6 @@ class GameRoom {
     const sessionId = this._makeSessionId();
     const player = this._addPlayer(socketId, nickname, sessionId);
 
-    // If joining mid-game, put the player in the drawer queue so they get a turn in future rounds
-    if (this.gameState !== GAME_STATES.LOBBY) {
-      this.drawerQueue.push(socketId);
-    }
-
     logger.info('PLAYER_JOINED', `${nickname} joined room ${this.roomCode}`, { socketId });
     return { success: true, sessionId, player };
   }
@@ -162,15 +161,7 @@ class GameRoom {
       this._migrateHost();
     }
 
-    // Handle drawer disconnect mid-round
-    if (
-      this.currentRound &&
-      this.currentRound.drawerId === socketId &&
-      (this.gameState === GAME_STATES.DRAWING || this.gameState === GAME_STATES.CHOOSING_WORD)
-    ) {
-      logger.warn('ROUND', 'Drawer disconnected — ending round early', { socketId });
-      this._endRound('drawer_disconnected');
-    }
+    // Keep the current turn alive during the reconnect grace period.
   }
 
   /**
@@ -184,13 +175,18 @@ class GameRoom {
     this.players.delete(socketId);
     logger.info('PLAYER_LEFT', `${player.nickname} removed from ${this.roomCode}`);
 
-    // Remove from drawer queue
-    this.drawerQueue = this.drawerQueue.filter((id) => id !== socketId);
+    // Keep the turn queue fixed while a game is running; missing players are skipped.
+    if (this.gameState === GAME_STATES.LOBBY || this.gameState === GAME_STATES.GAME_END) {
+      this.drawerQueue = this.drawerQueue.filter((id) => id !== socketId);
+    }
+    if (this.currentRound) {
+      this.currentRound.playerIds = this.currentRound.playerIds.filter((id) => id !== socketId);
+    }
 
     // If room is now empty, flag for cleanup
     if (this.players.size === 0) return;
 
-    // If too few connected players remain during game, end it
+    // If too few connected players remain during game, end it.
     const connected = this.connectedPlayers();
     if (
       this.gameState !== GAME_STATES.LOBBY &&
@@ -199,6 +195,26 @@ class GameRoom {
     ) {
       logger.warn('GAME', 'Too few players — ending game', { roomCode: this.roomCode });
       this._endGame();
+      return;
+    }
+
+    // Only end the drawer's turn after their reconnect grace period has expired.
+    if (
+      this.currentRound &&
+      this.currentRound.drawerId === socketId &&
+      (this.gameState === GAME_STATES.DRAWING || this.gameState === GAME_STATES.CHOOSING_WORD)
+    ) {
+      logger.warn('ROUND', 'Drawer did not reconnect — ending round', { socketId });
+      this._endRound('drawer_disconnected');
+      return;
+    }
+
+    if (
+      this.currentRound &&
+      this.gameState === GAME_STATES.DRAWING &&
+      this.currentRound.allGuessed()
+    ) {
+      this._endRound('all_guessed');
     }
   }
 
@@ -206,7 +222,7 @@ class GameRoom {
    * Reconnect a returning player by sessionId.
    * @param {string} newSocketId
    * @param {string} sessionId
-   * @returns {{ success: boolean, player?: object, error?: string }}
+   * @returns {{ success: boolean, player?: object, sessionId?: string, error?: string }}
    */
   reconnect(newSocketId, sessionId) {
     const oldSocketId = this.sessions.get(sessionId);
@@ -215,12 +231,17 @@ class GameRoom {
     const player = this.players.get(oldSocketId);
     if (!player) return { success: false, error: 'Player not found' };
 
-    // Move player entry to new socket ID
+    // Rotate the bearer token after use so an old token cannot be replayed.
+    const nextSessionId = this._makeSessionId();
+    this.sessions.delete(sessionId);
+    player.sessionId = nextSessionId;
+
+    // Move player entry to new socket ID.
     player.socketId = newSocketId;
     player.connected = true;
     this.players.delete(oldSocketId);
     this.players.set(newSocketId, player);
-    this.sessions.set(sessionId, newSocketId);
+    this.sessions.set(nextSessionId, newSocketId);
 
     // If this was the host
     if (this.hostSocketId === oldSocketId) {
@@ -236,17 +257,31 @@ class GameRoom {
       this.currentRound.drawerId = newSocketId;
     }
 
-    // Update current round's playerIds
+    // Update all round references so reconnecting cannot guess twice or lose points.
     if (this.currentRound) {
       const pi = this.currentRound.playerIds.indexOf(oldSocketId);
       if (pi !== -1) this.currentRound.playerIds[pi] = newSocketId;
+
+      if (this.currentRound.guessedPlayers.delete(oldSocketId)) {
+        this.currentRound.guessedPlayers.add(newSocketId);
+      }
+
+      if (this.currentRound.roundScores.has(oldSocketId)) {
+        const score = this.currentRound.roundScores.get(oldSocketId);
+        this.currentRound.roundScores.delete(oldSocketId);
+        this.currentRound.roundScores.set(newSocketId, score);
+      }
+
+      for (const guessEntry of this.currentRound.guessLog) {
+        if (guessEntry.playerId === oldSocketId) guessEntry.playerId = newSocketId;
+      }
     }
 
     logger.info('PLAYER_RECONNECTED', `${player.nickname} reconnected to ${this.roomCode}`, {
       newSocketId,
     });
 
-    return { success: true, player };
+    return { success: true, player, sessionId: nextSessionId };
   }
 
   _migrateHost() {
@@ -268,7 +303,9 @@ class GameRoom {
 
   updateSettings(settings) {
     if (this.gameState !== GAME_STATES.LOBBY) return false;
-    this.settings = { ...this.settings, ...settings };
+    const validated = validateSettings(settings, this.settings);
+    if (!validated.success || validated.settings.maxPlayers < this.players.size) return false;
+    this.settings = validated.settings;
     return true;
   }
 
@@ -287,8 +324,12 @@ class GameRoom {
     const connected = this.connectedPlayers();
     if (connected.length < MIN_PLAYERS) return `Need at least ${MIN_PLAYERS} players to start`;
 
-    // Build drawer order: shuffle connected players
-    this.drawerQueue = connected.map((p) => p.socketId).sort(() => Math.random() - 0.5);
+    // Build a uniformly shuffled drawer order using cryptographic randomness.
+    this.drawerQueue = connected.map((player) => player.socketId);
+    for (let i = this.drawerQueue.length - 1; i > 0; i -= 1) {
+      const j = crypto.randomInt(i + 1);
+      [this.drawerQueue[i], this.drawerQueue[j]] = [this.drawerQueue[j], this.drawerQueue[i]];
+    }
     this.drawerQueueIndex = 0;
     this.currentRoundIndex = 0;
     this.usedWords = new Set();
@@ -317,28 +358,29 @@ class GameRoom {
       return;
     }
 
+    // Capture the round number before advancing the queue indexes.
+    const roundDisplayIndex = this.currentRoundIndex + 1;
     const drawerId = this.drawerQueue[this.drawerQueueIndex % this.drawerQueue.length];
 
-    // Advance indices
+    // Advance indices for the next turn.
     this.drawerQueueIndex++;
     if (this.drawerQueueIndex >= this.drawerQueue.length) {
       this.drawerQueueIndex = 0;
       this.currentRoundIndex++;
     }
 
-    // Skip disconnected drawer
+    // Skip disconnected drawer.
     const drawer = this.players.get(drawerId);
     if (!drawer || !drawer.connected) {
       this._startNextTurn();
       return;
     }
 
-    this._startTurn(drawerId);
+    this._startTurn(drawerId, roundDisplayIndex);
   }
 
-  _startTurn(drawerId) {
-    const playerIds = [...this.players.keys()];
-    const roundDisplayIndex = this.currentRoundIndex + 1;
+  _startTurn(drawerId, roundDisplayIndex = this.currentRoundIndex + 1) {
+    const playerIds = this.connectedPlayers().map((player) => player.socketId);
 
     this.currentRound = new GameRound({
       drawerId,
@@ -485,13 +527,13 @@ class GameRoom {
     if (this.gameState !== GAME_STATES.DRAWING) return false;
     if (socketId !== this.currentRound.drawerId) return false;
 
-    this.currentRound.addDrawOp(event);
+    if (!this.currentRound.addDrawOp(event)) return false;
     this._emitExcept(socketId, 'draw_event', event);
     return true;
   }
 
   clearCanvas(socketId) {
-    if (!this.currentRound) return false;
+    if (!this.currentRound || this.gameState !== GAME_STATES.DRAWING) return false;
     if (socketId !== this.currentRound.drawerId) return false;
     this.currentRound.clearDrawHistory();
     this._emit('canvas_cleared', {});
@@ -572,10 +614,13 @@ class GameRoom {
     if (requestingSocketId !== this.hostSocketId) return 'Only the host can restart the game';
     if (this.gameState !== GAME_STATES.GAME_END) return 'Game has not ended yet';
 
-    // Merge new settings if provided
-    if (newSettings && typeof newSettings === 'object') {
-      this.settings = { ...this.settings, ...newSettings };
+    // Validate settings before changing any game state.
+    const validatedSettings = validateSettings(newSettings, this.settings);
+    if (!validatedSettings.success) return validatedSettings.error;
+    if (validatedSettings.settings.maxPlayers < this.players.size) {
+      return 'Max players cannot be lower than the current number of players';
     }
+    this.settings = validatedSettings.settings;
 
     // Reset scores for all players
     for (const player of this.players.values()) {
@@ -614,7 +659,6 @@ class GameRoom {
       nickname: p.nickname,
       score: p.score,
       connected: p.connected,
-      sessionId: p.sessionId,
     }));
   }
 
@@ -630,7 +674,8 @@ class GameRoom {
   }
 
   isEmpty() {
-    return this.players.size === 0 || this.connectedPlayers().length === 0;
+    // Disconnected players still own a session during the reconnect grace period.
+    return this.players.size === 0;
   }
 
   cleanup() {
