@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  server-tests:
+  server-quality:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,12 +16,15 @@ jobs:
           node-version: 20
       - name: Install server dependencies
         working-directory: server
-        run: npm install
+        run: npm ci
+      - name: Run server lint
+        working-directory: server
+        run: npm run lint
       - name: Run server regression tests
         working-directory: server
         run: npm test
 
-  client-build:
+  client-quality:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +33,10 @@ jobs:
           node-version: 20
       - name: Install client dependencies
         working-directory: client
-        run: npm install
+        run: npm ci
+      - name: Run client lint
+        working-directory: client
+        run: npm run lint
       - name: Build client
         working-directory: client
         run: npm run build
