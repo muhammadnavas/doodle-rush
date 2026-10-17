@@ -155,6 +155,8 @@ function reducer(state, action) {
         drawerNickname: action.payload.drawerNickname,
         roundIndex: action.payload.roundIndex,
         totalRounds: action.payload.totalRounds,
+        roundStartTime: action.payload.chooseStartTime ?? null,
+        roundEndTime: action.payload.chooseEndTime ?? null,
         maskedWord: null,
         currentWord: null,
         wordChoices: null,
