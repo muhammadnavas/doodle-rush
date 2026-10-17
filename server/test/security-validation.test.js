@@ -47,6 +47,50 @@ test('a socket cannot create or join multiple rooms', () => {
   gameManager.deleteRoom(roomCode);
 });
 
+
+test('reconnecting with a rotated session evicts the previous live socket', () => {
+  const handlers = new Map();
+  const emitted = [];
+  let disconnected = false;
+  const previousSocket = {
+    connected: true,
+    disconnect(force) {
+      assert.equal(force, true);
+      disconnected = true;
+      this.connected = false;
+    },
+  };
+  const sockets = new Map([['old-socket', previousSocket]]);
+  const io = {
+    sockets: { sockets },
+    to() {
+      return {
+        emit() {},
+        except() { return this; },
+      };
+    },
+  };
+  const socket = {
+    id: 'new-socket',
+    data: {},
+    on(event, handler) { handlers.set(event, handler); },
+    emit(event, payload) { emitted.push({ event, payload }); },
+    join() {},
+    to() { return { emit() {} }; },
+  };
+
+  const room = gameManager.createRoom('old-socket', 'Host', {}, io);
+  const oldSessionId = room.players.get('old-socket').sessionId;
+  registerRoomHandlers(socket, io);
+  handlers.get('reconnect_player')({ roomCode: room.roomCode, sessionId: oldSessionId });
+
+  assert.equal(disconnected, true);
+  assert.equal(room.players.has('old-socket'), false);
+  assert.equal(room.players.has('new-socket'), true);
+  assert.ok(emitted.some((entry) => entry.event === 'reconnected'));
+  gameManager.deleteRoom(room.roomCode);
+});
+
 test('session IDs are cryptographically random and never included in public player snapshots', () => {
   const room = new GameRoom('AB7KQ2M', 'socket-host', 'Host', {});
   const originalSessionId = room.players.get('socket-host').sessionId;
