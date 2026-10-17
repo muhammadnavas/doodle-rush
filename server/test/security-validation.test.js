@@ -22,6 +22,26 @@ test('session IDs are cryptographically random and never included in public play
   room.cleanup();
 });
 
+test('reconnect preserves a correct guess and its score', () => {
+  const room = new GameRoom('AB7KQ2M', 'socket-host', 'Host', {});
+  const oldSessionId = room.players.get('socket-host').sessionId;
+  room.currentRound = {
+    drawerId: 'socket-drawer',
+    playerIds: ['socket-host', 'socket-drawer'],
+    guessedPlayers: new Set(['socket-host']),
+    roundScores: new Map([['socket-host', 500]]),
+    guessLog: [{ playerId: 'socket-host', guess: 'tree', correct: true }],
+  };
+
+  const result = room.reconnect('socket-new', oldSessionId);
+  assert.equal(result.success, true);
+  assert.equal(room.currentRound.guessedPlayers.has('socket-new'), true);
+  assert.equal(room.currentRound.guessedPlayers.has('socket-host'), false);
+  assert.equal(room.currentRound.roundScores.get('socket-new'), 500);
+  assert.equal(room.currentRound.guessLog[0].playerId, 'socket-new');
+  room.cleanup();
+});
+
 test('room settings validation rejects unsafe values and accepts valid settings', () => {
   assert.equal(validateSettings({ maxPlayers: 99 }).success, false);
   assert.equal(validateSettings({ rounds: 0 }).success, false);
