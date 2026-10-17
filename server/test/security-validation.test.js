@@ -45,7 +45,15 @@ test('a socket cannot create or join multiple rooms', () => {
     entry.event === 'error' && entry.payload.message.includes('already in a room')
   ));
 
+  const secondRoom = gameManager.createRoom('other-host', 'Other Host', {}, io);
+  handlers.get('join_room')({ roomCode: secondRoom.roomCode, nickname: 'Guest' });
+  assert.equal(secondRoom.players.has(socket.id), false);
+  assert.ok(emitted.some((entry) =>
+    entry.event === 'error' && entry.payload.message.includes('already in a room')
+  ));
+
   gameManager.deleteRoom(roomCode);
+  gameManager.deleteRoom(secondRoom.roomCode);
 });
 
 
