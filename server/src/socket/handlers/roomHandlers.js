@@ -209,6 +209,7 @@ function registerRoomHandlers(socket, io) {
       socket.to(room.roomCode).emit('player_joined', {
         player: room.getPublicPlayers().find((player) => player.socketId === socket.id),
         players: room.getPublicPlayers(),
+        guessedPlayers: room.currentRound ? [...room.currentRound.guessedPlayers] : [],
       });
 
       logger.info('PLAYER_RECONNECTED', `Player reconnected to ${roomCode}`, {
