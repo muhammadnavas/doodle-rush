@@ -17,12 +17,7 @@ export default function ChatPanel() {
 
   const isDrawer = state.mySocketId === state.drawerId;
   const myPlayer = state.players.find((p) => p.socketId === state.mySocketId);
-  const hasGuessed =
-    state.gameState === 'DRAWING' &&
-    state.lastRoundResult == null &&
-    state.chatMessages.some(
-      (m) => m.type === 'your_correct'
-    );
+  const hasGuessed = state.gameState === 'DRAWING' && state.hasGuessedThisRound;
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
