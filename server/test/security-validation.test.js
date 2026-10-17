@@ -79,6 +79,7 @@ test('generated room codes are seven characters from the unambiguous alphabet', 
 test('room code and nickname validation reject malformed values', () => {
   assert.equal(isValidRoomCode('AB7KQ2M'), true);
   assert.equal(isValidRoomCode('bad code'), false);
+  assert.equal(isValidRoomCode('AB0KQ2M'), false);
   assert.equal(isValidRoomCode(12345), false);
   assert.equal(isValidNickname('Navas'), true);
   assert.equal(isValidNickname('   '), false);
