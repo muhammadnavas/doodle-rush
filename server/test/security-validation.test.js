@@ -319,6 +319,27 @@ test('every drawer in the same cycle receives the same round number', () => {
 
 
 
+
+test('revealed hint is retained in public state for reconnects', async () => {
+  const round = new GameRound({
+    drawerId: 'drawer',
+    playerIds: ['drawer', 'guesser'],
+    drawTimeMs: 1_000,
+    difficulty: 'easy',
+    customWords: [],
+    excludeWords: [],
+    roundIndex: 1,
+    totalRounds: 1,
+  });
+  assert.equal(round.selectWord(round.wordChoices[0]), true);
+  round.startDrawTimer(() => {}, () => {});
+  await new Promise((resolve) => setTimeout(resolve, 450));
+
+  assert.equal(typeof round.hint, 'string');
+  assert.equal(round.getPublicState().hint, round.hint);
+  round.cleanup();
+});
+
 test('word-selection phase exposes a server-authoritative countdown', () => {
   const round = new GameRound({
     drawerId: 'drawer',
