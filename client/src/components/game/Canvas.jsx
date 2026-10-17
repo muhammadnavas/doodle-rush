@@ -36,6 +36,12 @@ export default function Canvas({ tool, color, brushSize, onUndo }) {
   useEffect(() => {
     if (!canDraw) return;
     const onKey = (e) => {
+      const target = e.target;
+      const isTextEntry =
+        target instanceof HTMLElement &&
+        (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+      if (isTextEntry) return;
+
       if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
         e.preventDefault();
         handleUndo();
