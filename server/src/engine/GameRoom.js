@@ -222,12 +222,17 @@ class GameRoom {
     const player = this.players.get(oldSocketId);
     if (!player) return { success: false, error: 'Player not found' };
 
-    // Move player entry to new socket ID
+    // Rotate the bearer token after use so an old token cannot be replayed.
+    const nextSessionId = this._makeSessionId();
+    this.sessions.delete(sessionId);
+    player.sessionId = nextSessionId;
+
+    // Move player entry to new socket ID.
     player.socketId = newSocketId;
     player.connected = true;
     this.players.delete(oldSocketId);
     this.players.set(newSocketId, player);
-    this.sessions.set(sessionId, newSocketId);
+    this.sessions.set(nextSessionId, newSocketId);
 
     // If this was the host
     if (this.hostSocketId === oldSocketId) {
@@ -253,7 +258,7 @@ class GameRoom {
       newSocketId,
     });
 
-    return { success: true, player };
+    return { success: true, player, sessionId: nextSessionId };
   }
 
   _migrateHost() {
