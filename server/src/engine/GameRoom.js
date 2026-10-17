@@ -657,7 +657,8 @@ class GameRoom {
   }
 
   isEmpty() {
-    return this.players.size === 0 || this.connectedPlayers().length === 0;
+    // Disconnected players still own a session during the reconnect grace period.
+    return this.players.size === 0;
   }
 
   cleanup() {
