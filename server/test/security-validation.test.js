@@ -85,6 +85,26 @@ test('room code and nickname validation reject malformed values', () => {
   assert.equal(isValidNickname('a'.repeat(21)), false);
 });
 
+test('every drawer in the same cycle receives the same round number', () => {
+  const room = new GameRoom('AB7KQ2M', 'socket-host', 'Host', {});
+  room.join('socket-guest', 'Guest');
+  room.io = {
+    to() {
+      return {
+        emit() {},
+        except() { return this; },
+      };
+    },
+  };
+
+  assert.equal(room.startGame('socket-host'), null);
+  assert.equal(room.currentRound.roundIndex, 1);
+  room.currentRound.cleanup();
+  room._startNextTurn();
+  assert.equal(room.currentRound.roundIndex, 1);
+  room.cleanup();
+});
+
 test('drawing and guess histories have hard per-round limits', () => {
   const round = new GameRound({
     drawerId: 'drawer',
