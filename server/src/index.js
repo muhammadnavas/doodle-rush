@@ -74,8 +74,10 @@ function gracefulShutdown(signal, exitCode = 0) {
 
   logger.info('SERVER', `Received ${signal} — shutting down`);
   gameManager.shutdown();
-  httpServer.close(() => {
-    logger.info('SERVER', 'HTTP server closed');
+  // Close Socket.IO first so active WebSocket connections cannot hold the
+  // HTTP server open until the forced-exit timeout.
+  io.close(() => {
+    logger.info('SERVER', 'Socket.IO and HTTP server closed');
     process.exit(exitCode);
   });
   const forceExitTimer = setTimeout(() => process.exit(1), 10_000);
