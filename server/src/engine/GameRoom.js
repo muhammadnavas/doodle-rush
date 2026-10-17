@@ -167,15 +167,7 @@ class GameRoom {
       this._migrateHost();
     }
 
-    // Handle drawer disconnect mid-round
-    if (
-      this.currentRound &&
-      this.currentRound.drawerId === socketId &&
-      (this.gameState === GAME_STATES.DRAWING || this.gameState === GAME_STATES.CHOOSING_WORD)
-    ) {
-      logger.warn('ROUND', 'Drawer disconnected — ending round early', { socketId });
-      this._endRound('drawer_disconnected');
-    }
+    // Keep the current turn alive during the reconnect grace period.
   }
 
   /**
@@ -195,7 +187,7 @@ class GameRoom {
     // If room is now empty, flag for cleanup
     if (this.players.size === 0) return;
 
-    // If too few connected players remain during game, end it
+    // If too few connected players remain during game, end it.
     const connected = this.connectedPlayers();
     if (
       this.gameState !== GAME_STATES.LOBBY &&
@@ -204,6 +196,17 @@ class GameRoom {
     ) {
       logger.warn('GAME', 'Too few players — ending game', { roomCode: this.roomCode });
       this._endGame();
+      return;
+    }
+
+    // Only end the drawer's turn after their reconnect grace period has expired.
+    if (
+      this.currentRound &&
+      this.currentRound.drawerId === socketId &&
+      (this.gameState === GAME_STATES.DRAWING || this.gameState === GAME_STATES.CHOOSING_WORD)
+    ) {
+      logger.warn('ROUND', 'Drawer did not reconnect — ending round', { socketId });
+      this._endRound('drawer_disconnected');
     }
   }
 
