@@ -50,7 +50,7 @@ function registerRoomHandlers(socket, io) {
   socket.on('join_room', ({ roomCode, nickname } = {}) => {
     if (!allowEvent(socket, 'joinRoom', 10, 60_000)) return;
     try {
-      if (!nickname || typeof nickname !== 'string' || nickname.trim().length === 0) {
+      if (!isValidNickname(nickname)) {
         socket.emit('error', { message: 'Nickname is required' });
         return;
       }
