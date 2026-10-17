@@ -71,13 +71,27 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
           ctxRef.current.drawImage(snapshot, 0, 0, canvas.width, canvas.height);
         }
       }
+
+      // GamePage keeps separate responsive canvases mounted. The hidden drawer
+      // canvas cannot receive the drawer's own relayed strokes, so resync from
+      // server history when it becomes visible after having a 1x1 bitmap.
+      if (
+        previousWidth <= 1 &&
+        previousHeight <= 1 &&
+        width > 1 &&
+        height > 1 &&
+        socket &&
+        roomCode
+      ) {
+        socket.emit(CLIENT_EVENTS.REQUEST_CANVAS_STATE, { roomCode });
+      }
     };
 
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(canvas.parentElement);
     return () => ro.disconnect();
-  }, [canvasRef]);
+  }, [canvasRef, socket, roomCode]);
 
   // ── Replay canvas history (on load / reconnect) ──────────────────────────
   useEffect(() => {
