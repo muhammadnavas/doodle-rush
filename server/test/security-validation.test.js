@@ -22,6 +22,15 @@ test('session IDs are cryptographically random and never included in public play
   room.cleanup();
 });
 
+test('disconnected players keep their room during the reconnect grace period', () => {
+  const room = new GameRoom('AB7KQ2M', 'socket-host', 'Host', {});
+  room.disconnect('socket-host');
+  assert.equal(room.isEmpty(), false);
+  room.removePlayer('socket-host');
+  assert.equal(room.isEmpty(), true);
+  room.cleanup();
+});
+
 test('reconnect preserves a correct guess and its score', () => {
   const room = new GameRoom('AB7KQ2M', 'socket-host', 'Host', {});
   const oldSessionId = room.players.get('socket-host').sessionId;
