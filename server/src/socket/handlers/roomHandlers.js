@@ -109,6 +109,7 @@ function registerRoomHandlers(socket, io) {
 
   // ── Leave Room ───────────────────────────────────────────────────────────────
   socket.on('leave_room', ({ roomCode } = {}) => {
+    if (!allowEvent(socket, 'leaveRoom', 5, 10_000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
       if (!room) return;
