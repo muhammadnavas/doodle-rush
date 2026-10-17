@@ -233,6 +233,32 @@ test('every drawer in the same cycle receives the same round number', () => {
   room.cleanup();
 });
 
+
+test('players outside the active turn cannot guess or score', () => {
+  const round = new GameRound({
+    drawerId: 'drawer',
+    playerIds: ['drawer', 'eligible-guesser'],
+    drawTimeMs: 50_000,
+    difficulty: 'easy',
+    customWords: ['sun', 'cat', 'dog'],
+    excludeWords: [],
+    roundIndex: 1,
+    totalRounds: 1,
+  });
+  const word = round.wordChoices[0];
+  assert.equal(round.selectWord(word), true);
+
+  const result = round.processGuess('late-or-removed-player', word);
+  assert.deepEqual(result, { correct: false, alreadyGuessed: false, points: 0 });
+  assert.equal(round.guessedPlayers.has('late-or-removed-player'), false);
+  assert.equal(round.roundScores.has('late-or-removed-player'), false);
+
+  const eligibleResult = round.processGuess('eligible-guesser', word);
+  assert.equal(eligibleResult.correct, true);
+  assert.equal(round.guessedPlayers.has('eligible-guesser'), true);
+  round.cleanup();
+});
+
 test('drawing and guess histories have hard per-round limits', () => {
   const round = new GameRound({
     drawerId: 'drawer',
