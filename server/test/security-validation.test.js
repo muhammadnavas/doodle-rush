@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const { GameRoom } = require('../src/engine/GameRoom');
 const { validateSettings, isValidRoomCode, isValidNickname } = require('../src/utils/validation');
 const { allowEvent } = require('../src/utils/rateLimit');
+const { generateRoomCode } = require('../src/utils/roomCode');
 
 test('session IDs are cryptographically random and never included in public player snapshots', () => {
   const room = new GameRoom('AB7KQ2M', 'socket-host', 'Host', {});
@@ -67,6 +68,11 @@ test('room settings validation rejects unsafe values and accepts valid settings'
   });
   assert.equal(result.success, true);
   assert.deepEqual(result.settings.customWords, ['tree', 'rocket']);
+});
+
+test('generated room codes are seven characters from the unambiguous alphabet', () => {
+  const code = generateRoomCode();
+  assert.match(code, /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{7}$/);
 });
 
 test('room code and nickname validation reject malformed values', () => {
