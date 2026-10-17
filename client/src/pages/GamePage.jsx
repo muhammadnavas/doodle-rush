@@ -25,6 +25,8 @@ export default function GamePage() {
 
   // Ref to expose handleUndo from Canvas up to GamePage
   const undoRef = useRef(null);
+  // Distinguish a direct deep link from leaving an already joined game.
+  const hadRoomRef = useRef(false);
 
   // Mobile tab state: 'players' | 'chat'
   const [mobileTab, setMobileTab] = useState('chat');
@@ -63,11 +65,18 @@ export default function GamePage() {
     };
   }, []);
 
-  // Redirect if no room
+  // Preserve the room code for direct deep links, but don't re-prefill a room
+  // after resetGame() intentionally clears the state while leaving a game.
   useEffect(() => {
-    if (!state.roomCode) {
-      navigate('/', { state: { joinRoomCode: roomCode } });
+    if (state.roomCode) {
+      if (state.roomCode === roomCode) hadRoomRef.current = true;
+      return;
     }
+
+    navigate('/', {
+      replace: true,
+      state: hadRoomRef.current ? undefined : { joinRoomCode: roomCode },
+    });
   }, [state.roomCode, roomCode, navigate]);
 
   // Auto-switch to chat tab when someone guesses
