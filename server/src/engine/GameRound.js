@@ -206,6 +206,12 @@ class GameRound {
       return { correct: false, alreadyGuessed: false, points: 0 };
     }
 
+    // Only players present when this turn began (minus anyone removed later)
+    // are eligible to guess and score in this round.
+    if (!this.playerIds.includes(playerId)) {
+      return { correct: false, alreadyGuessed: false, points: 0 };
+    }
+
     if (playerId === this.drawerId) {
       return { correct: false, alreadyGuessed: false, points: 0 };
     }
