@@ -492,7 +492,7 @@ class GameRoom {
     if (this.gameState !== GAME_STATES.DRAWING) return false;
     if (socketId !== this.currentRound.drawerId) return false;
 
-    this.currentRound.addDrawOp(event);
+    if (!this.currentRound.addDrawOp(event)) return false;
     this._emitExcept(socketId, 'draw_event', event);
     return true;
   }
