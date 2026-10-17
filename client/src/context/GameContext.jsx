@@ -228,11 +228,15 @@ export function GameProvider({ children }) {
     if (!socket) return;
     const onConnect = () => {
       dispatch({ type: 'SET_MY_ID', payload: socket.id });
-      const roomCode = localStorage.getItem(SESSION_ROOM_KEY);
-      const sessionId = localStorage.getItem(SESSION_TOKEN_KEY);
-      if (roomCode && sessionId) {
-        socket.emit(CLIENT_EVENTS.RECONNECT_PLAYER, { roomCode, sessionId });
-      }
+      // Defer one tick so the room-event listeners below are registered first.
+      setTimeout(() => {
+        if (!socket.connected) return;
+        const roomCode = localStorage.getItem(SESSION_ROOM_KEY);
+        const sessionId = localStorage.getItem(SESSION_TOKEN_KEY);
+        if (roomCode && sessionId) {
+          socket.emit(CLIENT_EVENTS.RECONNECT_PLAYER, { roomCode, sessionId });
+        }
+      }, 0);
     };
     socket.on('connect', onConnect);
     if (socket.connected) onConnect();
