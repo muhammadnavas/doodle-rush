@@ -56,7 +56,8 @@ class GameManager {
    * @returns {GameRoom|undefined}
    */
   getRoom(code) {
-    return this.rooms.get(code?.toUpperCase());
+    if (typeof code !== 'string') return undefined;
+    return this.rooms.get(code.trim().toUpperCase());
   }
 
   /**
