@@ -248,10 +248,24 @@ class GameRoom {
       this.currentRound.drawerId = newSocketId;
     }
 
-    // Update current round's playerIds
+    // Update all round references so reconnecting cannot guess twice or lose points.
     if (this.currentRound) {
       const pi = this.currentRound.playerIds.indexOf(oldSocketId);
       if (pi !== -1) this.currentRound.playerIds[pi] = newSocketId;
+
+      if (this.currentRound.guessedPlayers.delete(oldSocketId)) {
+        this.currentRound.guessedPlayers.add(newSocketId);
+      }
+
+      if (this.currentRound.roundScores.has(oldSocketId)) {
+        const score = this.currentRound.roundScores.get(oldSocketId);
+        this.currentRound.roundScores.delete(oldSocketId);
+        this.currentRound.roundScores.set(newSocketId, score);
+      }
+
+      for (const guessEntry of this.currentRound.guessLog) {
+        if (guessEntry.playerId === oldSocketId) guessEntry.playerId = newSocketId;
+      }
     }
 
     logger.info('PLAYER_RECONNECTED', `${player.nickname} reconnected to ${this.roomCode}`, {
