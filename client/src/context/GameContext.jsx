@@ -91,7 +91,11 @@ function reducer(state, action) {
     }
 
     case 'PLAYER_JOINED':
-      return { ...state, players: action.payload.players };
+      return {
+        ...state,
+        players: action.payload.players,
+        guessedPlayerIds: action.payload.guessedPlayers ?? state.guessedPlayerIds,
+      };
 
     case 'PLAYER_LEFT':
       return {
