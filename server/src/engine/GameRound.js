@@ -66,6 +66,10 @@ class GameRound {
     /** @type {number|null} When drawing should end (epoch ms) */
     this.roundEndTime = null;
 
+    /** @type {number|null} Word-selection phase timestamps (epoch ms). */
+    this.chooseStartTime = null;
+    this.chooseEndTime = null;
+
     /**
      * Set of playerIds who have already guessed correctly.
      * @type {Set<string>}
@@ -112,6 +116,8 @@ class GameRound {
    */
   startChoosing(onTimeout) {
     this.state = ROUND_STATES.CHOOSING_WORD;
+    this.chooseStartTime = Date.now();
+    this.chooseEndTime = this.chooseStartTime + WORD_CHOOSE_TIMEOUT_MS;
     this._chooseTimer = setTimeout(() => {
       if (this.state === ROUND_STATES.CHOOSING_WORD) {
         logger.warn('ROUND', 'Drawer timed out choosing word — auto-selecting', {
@@ -121,7 +127,7 @@ class GameRound {
         this.selectWord(this.wordChoices[0]);
         if (onTimeout) onTimeout(this.wordChoices[0]);
       }
-    }, WORD_CHOOSE_TIMEOUT_MS);
+    }, Math.max(0, this.chooseEndTime - Date.now()));
   }
 
   /**
@@ -327,8 +333,8 @@ class GameRound {
       state: this.state,
       drawerId: this.drawerId,
       maskedWord: this.maskedWord,
-      roundStartTime: this.roundStartTime,
-      roundEndTime: this.roundEndTime,
+      roundStartTime: this.roundStartTime ?? this.chooseStartTime,
+      roundEndTime: this.roundEndTime ?? this.chooseEndTime,
       roundIndex: this.roundIndex,
       totalRounds: this.totalRounds,
       guessedPlayers: [...this.guessedPlayers],
