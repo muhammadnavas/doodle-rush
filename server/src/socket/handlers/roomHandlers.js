@@ -164,6 +164,10 @@ function registerRoomHandlers(socket, io) {
         return;
       }
 
+      // Capture the previous socket before the session registry is rotated.
+      // If that connection is still alive, evict it so a reused/stolen token
+      // cannot leave two sockets subscribed to the same player's room traffic.
+      const previousSocketId = room.sessions.get(sessionId);
       const result = room.reconnect(socket.id, sessionId);
       if (!result.success) {
         socket.emit('error', { message: result.error || 'Reconnection failed' });
@@ -171,6 +175,13 @@ function registerRoomHandlers(socket, io) {
       }
 
       socket.join(room.roomCode);
+
+      if (previousSocketId && previousSocketId !== socket.id) {
+        const previousSocket = io.sockets?.sockets?.get(previousSocketId);
+        if (previousSocket && previousSocket.connected) {
+          previousSocket.disconnect(true);
+        }
+      }
 
       // Send full current state to the reconnecting player
       const statePayload = {
