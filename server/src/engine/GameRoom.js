@@ -304,7 +304,7 @@ class GameRoom {
   updateSettings(settings) {
     if (this.gameState !== GAME_STATES.LOBBY) return false;
     const validated = validateSettings(settings, this.settings);
-    if (!validated.success) return false;
+    if (!validated.success || validated.settings.maxPlayers < this.players.size) return false;
     this.settings = validated.settings;
     return true;
   }
@@ -613,6 +613,9 @@ class GameRoom {
     // Validate settings before changing any game state.
     const validatedSettings = validateSettings(newSettings, this.settings);
     if (!validatedSettings.success) return validatedSettings.error;
+    if (validatedSettings.settings.maxPlayers < this.players.size) {
+      return 'Max players cannot be lower than the current number of players';
+    }
     this.settings = validatedSettings.settings;
 
     // Reset scores for all players
