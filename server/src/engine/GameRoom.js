@@ -116,9 +116,8 @@ class GameRoom {
    * @returns {{ success: boolean, error?: string, sessionId?: string, player?: object }}
    */
   join(socketId, nickname) {
-    // Allow joining after game end only when a restart is pending (lobby state)
-    if (this.gameState === GAME_STATES.GAME_END) {
-      return { success: false, error: 'Game has already ended' };
+    if (this.gameState !== GAME_STATES.LOBBY) {
+      return { success: false, error: 'Game is already in progress or has ended' };
     }
 
     // Clean up old disconnected entry with the same nickname to allow rejoining
@@ -141,11 +140,6 @@ class GameRoom {
 
     const sessionId = this._makeSessionId();
     const player = this._addPlayer(socketId, nickname, sessionId);
-
-    // If joining mid-game, put the player in the drawer queue so they get a turn in future rounds
-    if (this.gameState !== GAME_STATES.LOBBY) {
-      this.drawerQueue.push(socketId);
-    }
 
     logger.info('PLAYER_JOINED', `${nickname} joined room ${this.roomCode}`, { socketId });
     return { success: true, sessionId, player };
@@ -181,8 +175,13 @@ class GameRoom {
     this.players.delete(socketId);
     logger.info('PLAYER_LEFT', `${player.nickname} removed from ${this.roomCode}`);
 
-    // Remove from drawer queue
-    this.drawerQueue = this.drawerQueue.filter((id) => id !== socketId);
+    // Keep the turn queue fixed while a game is running; missing players are skipped.
+    if (this.gameState === GAME_STATES.LOBBY || this.gameState === GAME_STATES.GAME_END) {
+      this.drawerQueue = this.drawerQueue.filter((id) => id !== socketId);
+    }
+    if (this.currentRound) {
+      this.currentRound.playerIds = this.currentRound.playerIds.filter((id) => id !== socketId);
+    }
 
     // If room is now empty, flag for cleanup
     if (this.players.size === 0) return;
@@ -347,7 +346,7 @@ class GameRoom {
   }
 
   _startTurn(drawerId) {
-    const playerIds = [...this.players.keys()];
+    const playerIds = this.connectedPlayers().map((player) => player.socketId);
     const roundDisplayIndex = this.currentRoundIndex + 1;
 
     this.currentRound = new GameRound({
