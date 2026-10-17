@@ -9,14 +9,14 @@ const SESSION_TOKEN_KEY = 'doodlerush_session_id';
 function persistSession(data) {
   const roomCode = data?.roomCode || data?.room?.roomCode;
   if (roomCode && data?.sessionId) {
-    localStorage.setItem(SESSION_ROOM_KEY, roomCode);
-    localStorage.setItem(SESSION_TOKEN_KEY, data.sessionId);
+    sessionStorage.setItem(SESSION_ROOM_KEY, roomCode);
+    sessionStorage.setItem(SESSION_TOKEN_KEY, data.sessionId);
   }
 }
 
 function clearStoredSession() {
-  localStorage.removeItem(SESSION_ROOM_KEY);
-  localStorage.removeItem(SESSION_TOKEN_KEY);
+  sessionStorage.removeItem(SESSION_ROOM_KEY);
+  sessionStorage.removeItem(SESSION_TOKEN_KEY);
 }
 
 const initialState = {
@@ -246,8 +246,8 @@ export function GameProvider({ children }) {
       // Defer one tick so the room-event listeners below are registered first.
       setTimeout(() => {
         if (!socket.connected) return;
-        const roomCode = localStorage.getItem(SESSION_ROOM_KEY);
-        const sessionId = localStorage.getItem(SESSION_TOKEN_KEY);
+        const roomCode = sessionStorage.getItem(SESSION_ROOM_KEY);
+        const sessionId = sessionStorage.getItem(SESSION_TOKEN_KEY);
         if (roomCode && sessionId) {
           socket.emit(CLIENT_EVENTS.RECONNECT_PLAYER, { roomCode, sessionId });
         }
