@@ -87,7 +87,6 @@ function registerRoomHandlers(socket, io) {
           nickname: cleanNickname,
           score: 0,
           connected: true,
-          sessionId: result.sessionId,
         },
         players: room.getPublicPlayers(),
       });
@@ -168,8 +167,9 @@ function registerRoomHandlers(socket, io) {
       socket.emit('reconnected', statePayload);
 
       // Notify others
+      // Never broadcast the internal player object: it contains the private session token.
       socket.to(room.roomCode).emit('player_joined', {
-        player: result.player,
+        player: room.getPublicPlayers().find((player) => player.socketId === socket.id),
         players: room.getPublicPlayers(),
       });
 
