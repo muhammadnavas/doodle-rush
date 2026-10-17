@@ -113,6 +113,33 @@ function reducer(state, action) {
         finalResults: null,
       };
 
+    case 'GAME_RESTARTED': {
+      const { room } = action.payload;
+      return {
+        ...state,
+        roomCode: room.roomCode,
+        players: room.players,
+        hostSocketId: room.hostSocketId,
+        settings: room.settings,
+        gameState: room.gameState,
+        hasGuessedThisRound: false,
+        drawerId: null,
+        drawerNickname: null,
+        maskedWord: null,
+        currentWord: null,
+        wordChoices: null,
+        roundIndex: 0,
+        totalRounds: 0,
+        roundStartTime: null,
+        roundEndTime: null,
+        hint: null,
+        chatMessages: [],
+        canvasHistory: [],
+        lastRoundResult: null,
+        finalResults: null,
+      };
+    }
+
     case 'DRAWER_SELECTED':
       return {
         ...state,
@@ -306,6 +333,7 @@ export function GameProvider({ children }) {
       },
 
       [SERVER_EVENTS.GAME_STARTED]: (data) => dispatch({ type: 'GAME_STARTED', payload: data }),
+      [SERVER_EVENTS.GAME_RESTARTED]: (data) => dispatch({ type: 'GAME_RESTARTED', payload: data }),
       [SERVER_EVENTS.DRAWER_SELECTED]: (data) => dispatch({ type: 'DRAWER_SELECTED', payload: data }),
       [SERVER_EVENTS.WORD_CHOICES]: (data) => dispatch({ type: 'WORD_CHOICES', payload: data }),
       [SERVER_EVENTS.WAITING_FOR_WORD]: () => {}, // handled via drawer_selected state
