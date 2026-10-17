@@ -128,6 +128,17 @@ test('host leaving voluntarily migrates authority to a remaining player', () => 
   room.cleanup();
 });
 
+
+test('a connected joiner becomes host when the previous host is disconnected', () => {
+  const room = new GameRoom('AB7KQ2M', 'socket-host', 'Host', {});
+  room.disconnect('socket-host');
+
+  const result = room.join('socket-guest', 'Guest');
+  assert.equal(result.success, true);
+  assert.equal(room.hostSocketId, 'socket-guest');
+  room.cleanup();
+});
+
 test('host disconnect with all other players temporarily offline preserves a reconnectable host', () => {
   const room = new GameRoom('AB7KQ2M', 'socket-host', 'Host', {});
   room.join('socket-guest', 'Guest');
