@@ -100,6 +100,7 @@ test('a socket cannot create or join multiple rooms', () => {
 test('reconnecting with a rotated session evicts the previous live socket', () => {
   const handlers = new Map();
   const emitted = [];
+  const broadcasts = [];
   let disconnected = false;
   const previousSocket = {
     connected: true,
@@ -125,11 +126,23 @@ test('reconnecting with a rotated session evicts the previous live socket', () =
     on(event, handler) { handlers.set(event, handler); },
     emit(event, payload) { emitted.push({ event, payload }); },
     join() {},
-    to() { return { emit() {} }; },
+    to() { return { emit(event, payload) { broadcasts.push({ event, payload }); } }; },
   };
 
   const room = gameManager.createRoom('old-socket', 'Host', {}, io);
   const oldSessionId = room.players.get('old-socket').sessionId;
+  room.currentRound = new GameRound({
+    drawerId: 'other-drawer',
+    playerIds: ['old-socket', 'other-drawer'],
+    drawTimeMs: 50_000,
+    difficulty: 'easy',
+    customWords: [],
+    excludeWords: [],
+    roundIndex: 1,
+    totalRounds: 1,
+  });
+  room.currentRound.guessedPlayers.add('old-socket');
+  room.gameState = 'DRAWING';
   registerRoomHandlers(socket, io);
   handlers.get('reconnect_player')({ roomCode: room.roomCode, sessionId: oldSessionId });
 
@@ -137,6 +150,9 @@ test('reconnecting with a rotated session evicts the previous live socket', () =
   assert.equal(room.players.has('old-socket'), false);
   assert.equal(room.players.has('new-socket'), true);
   assert.ok(emitted.some((entry) => entry.event === 'reconnected'));
+  const rejoinedBroadcast = broadcasts.find((entry) => entry.event === 'player_joined');
+  assert.ok(rejoinedBroadcast);
+  assert.deepEqual(rejoinedBroadcast.payload.guessedPlayers, ['new-socket']);
   gameManager.deleteRoom(room.roomCode);
 });
 
