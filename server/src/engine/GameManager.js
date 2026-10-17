@@ -13,6 +13,7 @@ const logger = require('../utils/logger');
 
 /** How long to keep an empty room before deleting it (ms) */
 const EMPTY_ROOM_TTL_MS = 30_000;
+const MAX_ACTIVE_ROOMS = 500;
 
 class GameManager {
   constructor() {
@@ -33,6 +34,9 @@ class GameManager {
    * @returns {GameRoom}
    */
   createRoom(hostSocketId, hostNickname, settings, io) {
+    if (this.rooms.size >= MAX_ACTIVE_ROOMS) {
+      throw new Error('Server is at room capacity. Please try again later.');
+    }
     const existingCodes = new Set(this.rooms.keys());
     const code = generateUniqueRoomCode(existingCodes);
 
