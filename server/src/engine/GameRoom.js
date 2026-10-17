@@ -7,6 +7,7 @@
  * The server owns all state. Clients only receive safe public snapshots.
  */
 
+const crypto = require('crypto');
 const { GameRound, ROUND_STATES } = require('./GameRound');
 const logger = require('../utils/logger');
 
@@ -80,7 +81,8 @@ class GameRoom {
   // ─────────────────────────────────────────────
 
   _makeSessionId() {
-    return Math.random().toString(36).slice(2) + Date.now().toString(36);
+    // Session IDs are bearer credentials: use cryptographically secure randomness.
+    return crypto.randomBytes(32).toString('hex');
   }
 
   /**
@@ -614,7 +616,6 @@ class GameRoom {
       nickname: p.nickname,
       score: p.score,
       connected: p.connected,
-      sessionId: p.sessionId,
     }));
   }
 
