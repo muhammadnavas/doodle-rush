@@ -16,7 +16,7 @@ export default function ChatPanel() {
   const bottomRef = useRef(null);
 
   const isDrawer = state.mySocketId === state.drawerId;
-  const myPlayer = state.players.find((p) => p.socketId === state.mySocketId);
+  const isActiveTurn = state.gameState === 'CHOOSING_WORD' || state.gameState === 'DRAWING';
   const hasGuessed = state.gameState === 'DRAWING' && state.hasGuessedThisRound;
 
   // Auto-scroll to bottom when new messages arrive
@@ -54,7 +54,7 @@ export default function ChatPanel() {
 
       {/* Input */}
       <div className="px-3 py-2 border-t border-slate-700/60">
-        {isDrawer && state.gameState === 'DRAWING' ? (
+        {isDrawer && isActiveTurn ? (
           <p className="text-center text-xs text-slate-500 font-body py-1">
             You're drawing — watch others guess!
           </p>
