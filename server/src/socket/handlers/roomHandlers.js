@@ -213,6 +213,10 @@ function registerRoomHandlers(socket, io) {
         socket.emit('error', { message: settingsValidation.error });
         return;
       }
+      if (settingsValidation.settings.maxPlayers < room.players.size) {
+        socket.emit('error', { message: 'Max players cannot be lower than the current number of players' });
+        return;
+      }
       if (!room.updateSettings(settingsValidation.settings)) {
         socket.emit('error', { message: 'Settings can only be changed while the game is in the lobby' });
         return;
