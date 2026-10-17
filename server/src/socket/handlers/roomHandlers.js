@@ -171,7 +171,7 @@ function registerRoomHandlers(socket, io) {
         statePayload.canvasHistory = room.currentRound.drawingHistory;
       }
 
-      // Send round state (safe — no word exposed)
+      // Send role-appropriate round state; only the drawer receives the current word.
       if (room.currentRound) {
         const isDrawer = room.currentRound.drawerId === socket.id;
         statePayload.roundState = isDrawer
