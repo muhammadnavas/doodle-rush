@@ -18,7 +18,8 @@ const MAX_MESSAGE_LENGTH = 200;
  */
 function registerChatHandlers(socket, io) {
   // ── Submit Guess / Chat Message ──────────────────────────────────────────────
-  socket.on('submit_guess', ({ roomCode, message } = {}) => {
+  socket.on('submit_guess', (payload = {}) => {
+    const { roomCode, message } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
     if (!allowEvent(socket, 'chat', 8, 5000)) return;
     try {
       if (typeof roomCode !== 'string' || roomCode.length > 12) return;
