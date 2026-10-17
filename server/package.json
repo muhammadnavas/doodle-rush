@@ -1,13 +1,13 @@
 {
   "name": "doodlerush-server",
   "version": "1.0.0",
-  "description": "DoodleRush game server",
+  "description": "DoodleRush server",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "test": "node --test",
-    "lint": "eslint src/"
+    "lint": "npx --yes eslint@9.35.0 src/"
   },
   "dependencies": {
     "cors": "^2.8.5",
