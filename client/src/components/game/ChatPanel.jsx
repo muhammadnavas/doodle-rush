@@ -56,7 +56,9 @@ export default function ChatPanel() {
       <div className="px-3 py-2 border-t border-slate-700/60">
         {isDrawer && isActiveTurn ? (
           <p className="text-center text-xs text-slate-500 font-body py-1">
-            You're drawing — watch others guess!
+            {state.gameState === 'CHOOSING_WORD'
+              ? 'Choose a word first — chat is disabled during your turn.'
+              : "You're drawing — watch others guess!"}
           </p>
         ) : hasGuessed ? (
           <p className="text-center text-xs text-emerald-400 font-body py-1">
