@@ -324,8 +324,12 @@ class GameRoom {
     const connected = this.connectedPlayers();
     if (connected.length < MIN_PLAYERS) return `Need at least ${MIN_PLAYERS} players to start`;
 
-    // Build drawer order: shuffle connected players
-    this.drawerQueue = connected.map((p) => p.socketId).sort(() => Math.random() - 0.5);
+    // Build a uniformly shuffled drawer order using cryptographic randomness.
+    this.drawerQueue = connected.map((player) => player.socketId);
+    for (let i = this.drawerQueue.length - 1; i > 0; i -= 1) {
+      const j = crypto.randomInt(i + 1);
+      [this.drawerQueue[i], this.drawerQueue[j]] = [this.drawerQueue[j], this.drawerQueue[i]];
+    }
     this.drawerQueueIndex = 0;
     this.currentRoundIndex = 0;
     this.usedWords = new Set();
