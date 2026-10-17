@@ -117,6 +117,14 @@ export default function LandingPage() {
 
   return (
     <div className="landing-shell min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      <div className="landing-room-scene" aria-hidden="true">
+        <div className="room-window"><span /><span /><span /><span /></div>
+        <div className="room-shelf"><i /><i /><i /><i /><i /></div>
+        <div className="room-lamp"><i /></div>
+        <div className="room-plant"><i /><i /><i /><b /></div>
+        <div className="room-desk"><span /></div>
+        <div className="room-floor" />
+      </div>
       {/* Animated background blobs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-brand-600/20 rounded-full blur-3xl animate-pulse" />
