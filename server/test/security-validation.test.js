@@ -31,6 +31,7 @@ test('reconnect preserves a correct guess and its score', () => {
     guessedPlayers: new Set(['socket-host']),
     roundScores: new Map([['socket-host', 500]]),
     guessLog: [{ playerId: 'socket-host', guess: 'tree', correct: true }],
+    cleanup() {},
   };
 
   const result = room.reconnect('socket-new', oldSessionId);
