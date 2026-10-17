@@ -320,6 +320,25 @@ test('every drawer in the same cycle receives the same round number', () => {
 
 
 
+
+test('public round snapshots never expose the secret word', () => {
+  const round = new GameRound({
+    drawerId: 'drawer',
+    playerIds: ['drawer', 'guesser'],
+    drawTimeMs: 50_000,
+    difficulty: 'easy',
+    customWords: [],
+    excludeWords: [],
+    roundIndex: 1,
+    totalRounds: 1,
+  });
+  const word = round.wordChoices[0];
+  assert.equal(round.selectWord(word), true);
+  assert.equal(Object.hasOwn(round.getPublicState(), 'currentWord'), false);
+  assert.equal(round.getDrawerState().currentWord, word);
+  round.cleanup();
+});
+
 test('revealed hint is retained in public state for reconnects', async () => {
   const round = new GameRound({
     drawerId: 'drawer',
