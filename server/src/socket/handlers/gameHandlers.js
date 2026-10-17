@@ -4,6 +4,7 @@
 
 const gameManager = require('../../engine/GameManager');
 const logger = require('../../utils/logger');
+const { allowEvent } = require('../../utils/rateLimit');
 
 /**
  * @param {import('socket.io').Socket} socket
@@ -12,6 +13,7 @@ const logger = require('../../utils/logger');
 function registerGameHandlers(socket, io) {
   // ── Start Game ───────────────────────────────────────────────────────────────
   socket.on('start_game', ({ roomCode } = {}) => {
+    if (!allowEvent(socket, 'startGame', 5, 60_000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
       if (!room) {
@@ -31,6 +33,7 @@ function registerGameHandlers(socket, io) {
 
   // ── Select Word ──────────────────────────────────────────────────────────────
   socket.on('select_word', ({ roomCode, word } = {}) => {
+    if (!allowEvent(socket, 'selectWord', 10, 10_000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
       if (!room) {
@@ -50,9 +53,10 @@ function registerGameHandlers(socket, io) {
 
   // ── Timer sync request (client can request current timer) ────────────────────
   socket.on('request_timer_sync', ({ roomCode } = {}) => {
+    if (!allowEvent(socket, 'timerSync', 10, 10_000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
-      if (!room || !room.currentRound) return;
+      if (!room || !room.currentRound || !room.players.has(socket.id)) return;
 
       socket.emit('timer_sync', {
         roundStartTime: room.currentRound.roundStartTime,
@@ -66,6 +70,7 @@ function registerGameHandlers(socket, io) {
 
   // ── Restart Game ─────────────────────────────────────────────────────────────
   socket.on('restart_game', ({ roomCode, settings } = {}) => {
+    if (!allowEvent(socket, 'restartGame', 3, 60_000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
       if (!room) {
