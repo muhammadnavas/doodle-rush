@@ -318,6 +318,26 @@ test('every drawer in the same cycle receives the same round number', () => {
 });
 
 
+
+test('word-selection phase exposes a server-authoritative countdown', () => {
+  const round = new GameRound({
+    drawerId: 'drawer',
+    playerIds: ['drawer', 'guesser'],
+    drawTimeMs: 50_000,
+    difficulty: 'easy',
+    customWords: [],
+    excludeWords: [],
+    roundIndex: 1,
+    totalRounds: 1,
+  });
+
+  round.startChoosing(() => {});
+  assert.equal(round.chooseEndTime - round.chooseStartTime, 15_000);
+  assert.equal(round.getPublicState().roundStartTime, round.chooseStartTime);
+  assert.equal(round.getPublicState().roundEndTime, round.chooseEndTime);
+  round.cleanup();
+});
+
 test('players outside the active turn cannot guess or score', () => {
   const round = new GameRound({
     drawerId: 'drawer',
