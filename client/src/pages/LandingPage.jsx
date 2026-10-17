@@ -116,7 +116,7 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden">
+    <div className="landing-shell min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden">
       {/* Animated background blobs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -left-40 w-96 h-96 bg-brand-600/20 rounded-full blur-3xl animate-pulse" />
@@ -124,9 +124,9 @@ export default function LandingPage() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }} />
       </div>
 
-      <div className="relative z-10 w-full max-w-md">
+      <div className="landing-main relative z-10 w-full max-w-md">
         {/* Logo */}
-        <div className="text-center mb-8 animate-fade-in">
+        <div className="landing-branding text-center mb-8 animate-fade-in">
           <h1 className="text-5xl md:text-6xl font-display font-900 bg-gradient-to-r from-brand-400 via-accent-400 to-brand-300 bg-clip-text text-transparent mb-2">
             DoodleRush
           </h1>
@@ -141,7 +141,7 @@ export default function LandingPage() {
         </div>
 
         {/* Main card */}
-        <div className="glass-panel p-4 md:p-6 animate-slide-up">
+        <div className="landing-card glass-panel p-4 md:p-6 animate-slide-up">
           {/* Nickname input */}
           <div className="mb-4">
             <label className="block text-xs font-display font-bold text-slate-400 uppercase tracking-widest mb-2">
@@ -310,7 +310,7 @@ export default function LandingPage() {
         </div>
 
         {/* Feature pills */}
-        <div className="flex flex-wrap justify-center gap-2 mt-6 animate-fade-in">
+        <div className="landing-features flex flex-wrap justify-center gap-2 mt-6 animate-fade-in">
           {['Real-time multiplayer', 'Server-authoritative', 'Draw & Guess', 'Up to 10 players'].map((f) => (
             <span key={f} className="text-xs px-3 py-1 bg-white/5 border border-white/10 rounded-full text-slate-400 font-body">
               {f}
