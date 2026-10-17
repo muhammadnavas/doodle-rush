@@ -8,6 +8,7 @@
 
 const gameManager = require('../../engine/GameManager');
 const logger = require('../../utils/logger');
+const { allowEvent } = require('../../utils/rateLimit');
 
 const MAX_MESSAGE_LENGTH = 200;
 
@@ -18,7 +19,9 @@ const MAX_MESSAGE_LENGTH = 200;
 function registerChatHandlers(socket, io) {
   // ── Submit Guess / Chat Message ──────────────────────────────────────────────
   socket.on('submit_guess', ({ roomCode, message } = {}) => {
+    if (!allowEvent(socket, 'chat', 8, 5000)) return;
     try {
+      if (typeof roomCode !== 'string' || roomCode.length > 12) return;
       if (!message || typeof message !== 'string') return;
 
       const clean = message.trim().slice(0, MAX_MESSAGE_LENGTH);
