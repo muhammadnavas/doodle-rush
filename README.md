@@ -179,7 +179,11 @@ Drawer:
 
 ## Security
 
-- Server validates all events (room membership, drawer role, word validity)
+- Session tokens are cryptographically random, rotated on reconnect, and sent only to their owner
+- Server validates room settings, player input, drawing payloads, and word selection
+- Room, game, drawing, and chat events are rate-limited server-side
+- Socket.IO payloads and per-round drawing/guess histories are bounded
+- Canvas and timer state requests require room membership
 - Word never included in any payload sent to non-drawers
 - Scores only computed server-side
 - Timer only trusted from server timestamps
@@ -196,6 +200,10 @@ cd client && npm run build
 
 ### Serve with Express (add to server)
 Serve the `client/dist` folder as static files from Express, or deploy client to Vercel/Netlify and server to Railway/Render.
+
+### Scaling limitation
+
+Active rooms and player sessions are held in the server process's memory. Run one persistent Socket.IO backend instance for now; a server restart clears active rooms, and multiple backend instances will not share room state. Horizontal scaling requires a shared room-state store and a compatible Socket.IO adapter.
 
 ---
 
