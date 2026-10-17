@@ -175,6 +175,10 @@ class GameRoom {
     this.players.delete(socketId);
     logger.info('PLAYER_LEFT', `${player.nickname} removed from ${this.roomCode}`);
 
+    // A host may leave intentionally, not only disconnect. Move authority to
+    // another room member so the room never points at a removed socket.
+    if (socketId === this.hostSocketId) this._migrateHost();
+
     // Keep the turn queue fixed while a game is running; missing players are skipped.
     if (this.gameState === GAME_STATES.LOBBY || this.gameState === GAME_STATES.GAME_END) {
       this.drawerQueue = this.drawerQueue.filter((id) => id !== socketId);
@@ -285,9 +289,12 @@ class GameRoom {
   }
 
   _migrateHost() {
-    const nextHost = [...this.players.values()].find(
-      (p) => p.socketId !== this.hostSocketId && p.connected
+    const candidates = [...this.players.values()].filter(
+      (p) => p.socketId !== this.hostSocketId
     );
+    // Prefer an online host, but retain a valid host identity if everyone else
+    // is temporarily disconnected so that their reconnect can restore authority.
+    const nextHost = candidates.find((p) => p.connected) || candidates[0];
     if (nextHost) {
       this.hostSocketId = nextHost.socketId;
       logger.info('HOST_CHANGED', `Host migrated to ${nextHost.nickname}`, {
