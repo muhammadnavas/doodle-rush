@@ -104,6 +104,8 @@ class GameRound {
 
     /** Whether hint has been revealed */
     this._hintRevealed = false;
+    /** Current public hint, retained so reconnecting players can restore it. */
+    this.hint = null;
   }
 
   // ─────────────────────────────────────────────
@@ -179,8 +181,8 @@ class GameRound {
     this._hintTimer = setTimeout(() => {
       if (this.state === ROUND_STATES.DRAWING && !this._hintRevealed) {
         this._hintRevealed = true;
-        const hint = hintWord(this.currentWord, 0.35);
-        if (onHint) onHint(hint);
+        this.hint = hintWord(this.currentWord, 0.35);
+        if (onHint) onHint(this.hint);
       }
     }, hintDelay);
 
@@ -333,6 +335,7 @@ class GameRound {
       state: this.state,
       drawerId: this.drawerId,
       maskedWord: this.maskedWord,
+      hint: this.hint,
       roundStartTime: this.roundStartTime ?? this.chooseStartTime,
       roundEndTime: this.roundEndTime ?? this.chooseEndTime,
       roundIndex: this.roundIndex,
