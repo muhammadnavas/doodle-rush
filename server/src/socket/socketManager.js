@@ -60,6 +60,10 @@ function initSocketManager(io) {
       const timer = setTimeout(() => {
         disconnectTimers.delete(socket.id);
 
+        // A room may have been deleted and its code later reused; never let an
+        // old disconnect timer mutate or delete a different room instance.
+        if (gameManager.getRoom(room.roomCode) !== room) return;
+
         // Check if they've already reconnected (different socketId)
         const stillDisconnected = room.players.get(socket.id)?.connected === false;
         if (stillDisconnected) {
