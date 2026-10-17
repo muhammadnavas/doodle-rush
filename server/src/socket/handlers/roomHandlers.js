@@ -15,7 +15,8 @@ const { validateSettings, isValidRoomCode, isValidNickname } = require('../../ut
  */
 function registerRoomHandlers(socket, io) {
   // ── Create Room ──────────────────────────────────────────────────────────────
-  socket.on('create_room', ({ nickname, settings } = {}) => {
+  socket.on('create_room', (payload = {}) => {
+    const { nickname, settings } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
     if (!allowEvent(socket, 'createRoom', 3, 60_000)) return;
     try {
       if (!isValidNickname(nickname)) {
@@ -47,7 +48,8 @@ function registerRoomHandlers(socket, io) {
   });
 
   // ── Join Room ────────────────────────────────────────────────────────────────
-  socket.on('join_room', ({ roomCode, nickname } = {}) => {
+  socket.on('join_room', (payload = {}) => {
+    const { roomCode, nickname } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
     if (!allowEvent(socket, 'joinRoom', 10, 60_000)) return;
     try {
       if (!isValidNickname(nickname)) {
@@ -108,7 +110,8 @@ function registerRoomHandlers(socket, io) {
   });
 
   // ── Leave Room ───────────────────────────────────────────────────────────────
-  socket.on('leave_room', ({ roomCode } = {}) => {
+  socket.on('leave_room', (payload = {}) => {
+    const { roomCode } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
     if (!allowEvent(socket, 'leaveRoom', 5, 10_000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
@@ -134,7 +137,8 @@ function registerRoomHandlers(socket, io) {
   });
 
   // ── Reconnect Player ─────────────────────────────────────────────────────────
-  socket.on('reconnect_player', ({ roomCode, sessionId } = {}) => {
+  socket.on('reconnect_player', (payload = {}) => {
+    const { roomCode, sessionId } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
     if (!allowEvent(socket, 'reconnectPlayer', 10, 60_000)) return;
     try {
       if (!isValidRoomCode(roomCode) || typeof sessionId !== 'string' || sessionId.length < 16 || sessionId.length > 128) {
@@ -194,7 +198,8 @@ function registerRoomHandlers(socket, io) {
   });
 
   // ── Update Settings (host only) ──────────────────────────────────────────────
-  socket.on('update_settings', ({ roomCode, settings } = {}) => {
+  socket.on('update_settings', (payload = {}) => {
+    const { roomCode, settings } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
     if (!allowEvent(socket, 'updateSettings', 10, 10_000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
