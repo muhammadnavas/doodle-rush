@@ -273,6 +273,10 @@ test('players outside the active turn cannot guess or score', () => {
   assert.equal(round.guessedPlayers.has('late-or-removed-player'), false);
   assert.equal(round.roundScores.has('late-or-removed-player'), false);
 
+  assert.deepEqual(
+    round.processGuess('eligible-guesser', { guess: word }),
+    { correct: false, alreadyGuessed: false, points: 0 }
+  );
   const eligibleResult = round.processGuess('eligible-guesser', word);
   assert.equal(eligibleResult.correct, true);
   assert.equal(round.guessedPlayers.has('eligible-guesser'), true);
