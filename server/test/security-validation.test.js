@@ -9,7 +9,40 @@ const { allowEvent } = require('../src/utils/rateLimit');
 const { generateRoomCode } = require('../src/utils/roomCode');
 const gameManager = require('../src/engine/GameManager');
 const { registerRoomHandlers } = require('../src/socket/handlers/roomHandlers');
+const { registerChatHandlers } = require('../src/socket/handlers/chatHandlers');
 
+
+
+test('drawer can send chat during the round-end intermission', () => {
+  const handlers = new Map();
+  const socketEmitted = [];
+  const roomEmitted = [];
+  const io = {
+    to(roomCode) {
+      return { emit(event, payload) { roomEmitted.push({ roomCode, event, payload }); } };
+    },
+  };
+  const socket = {
+    id: 'socket-drawer',
+    data: {},
+    on(event, handler) { handlers.set(event, handler); },
+    emit(event, payload) { socketEmitted.push({ event, payload }); },
+  };
+  const room = gameManager.createRoom('socket-drawer', 'Drawer', {}, io);
+  room.gameState = 'ROUND_END';
+  room.currentRound = { drawerId: 'socket-drawer' };
+
+  registerChatHandlers(socket, io);
+  handlers.get('submit_guess')({ roomCode: room.roomCode, message: 'Good round!' });
+
+  assert.ok(roomEmitted.some((entry) =>
+    entry.event === 'chat_message' && entry.payload.message === 'Good round!'
+  ));
+  assert.equal(socketEmitted.some((entry) =>
+    entry.event === 'chat_message' && entry.payload.type === 'system'
+  ), false);
+  gameManager.deleteRoom(room.roomCode);
+});
 
 test('a socket cannot create or join multiple rooms', () => {
   const handlers = new Map();
