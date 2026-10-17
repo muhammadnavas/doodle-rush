@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const { GameRoom } = require('../src/engine/GameRoom');
+const { GameRound } = require('../src/engine/GameRound');
 const { validateSettings, isValidRoomCode, isValidNickname } = require('../src/utils/validation');
 const { allowEvent } = require('../src/utils/rateLimit');
 const { generateRoomCode } = require('../src/utils/roomCode');
@@ -82,6 +83,30 @@ test('room code and nickname validation reject malformed values', () => {
   assert.equal(isValidNickname('Navas'), true);
   assert.equal(isValidNickname('   '), false);
   assert.equal(isValidNickname('a'.repeat(21)), false);
+});
+
+test('drawing and guess histories have hard per-round limits', () => {
+  const round = new GameRound({
+    drawerId: 'drawer',
+    playerIds: ['drawer', 'guesser'],
+    drawTimeMs: 50_000,
+    difficulty: 'easy',
+    customWords: ['sun', 'cat', 'dog'],
+    excludeWords: [],
+    roundIndex: 1,
+    totalRounds: 1,
+  });
+
+  for (let i = 0; i < 15_000; i += 1) {
+    assert.equal(round.addDrawOp({ type: 'draw_move' }), true);
+  }
+  assert.equal(round.addDrawOp({ type: 'draw_move' }), false);
+  assert.equal(round.drawingHistory.length, 15_000);
+
+  assert.equal(round.selectWord(round.wordChoices[0]), true);
+  for (let i = 0; i < 600; i += 1) round.processGuess('guesser', 'definitely-wrong');
+  assert.equal(round.guessLog.length, 500);
+  round.cleanup();
 });
 
 test('rate limiter blocks excess events and emits only one warning per window', () => {
