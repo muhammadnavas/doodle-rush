@@ -8,6 +8,7 @@
 
 const gameManager = require('../../engine/GameManager');
 const logger = require('../../utils/logger');
+const { allowEvent } = require('../../utils/rateLimit');
 
 /**
  * @param {import('socket.io').Socket} socket
@@ -16,6 +17,7 @@ const logger = require('../../utils/logger');
 function registerDrawHandlers(socket, io) {
   // ── Draw Start (pen down) ────────────────────────────────────────────────────
   socket.on('draw_start', ({ roomCode, x, y, color, size, tool } = {}) => {
+    if (!allowEvent(socket, 'drawing', 80, 1000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
       if (!room) return;
@@ -29,6 +31,7 @@ function registerDrawHandlers(socket, io) {
 
   // ── Draw Move (pen drag) ─────────────────────────────────────────────────────
   socket.on('draw_move', ({ roomCode, x, y } = {}) => {
+    if (!allowEvent(socket, 'drawing', 80, 1000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
       if (!room) return;
@@ -42,6 +45,7 @@ function registerDrawHandlers(socket, io) {
 
   // ── Draw End (pen up) ────────────────────────────────────────────────────────
   socket.on('draw_end', ({ roomCode } = {}) => {
+    if (!allowEvent(socket, 'drawing', 80, 1000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
       if (!room) return;
@@ -55,6 +59,7 @@ function registerDrawHandlers(socket, io) {
 
   // ── Clear Canvas ─────────────────────────────────────────────────────────────
   socket.on('clear_canvas', ({ roomCode } = {}) => {
+    if (!allowEvent(socket, 'canvasControl', 5, 1000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
       if (!room) return;
@@ -66,6 +71,7 @@ function registerDrawHandlers(socket, io) {
 
   // ── Undo Last Stroke ───────────────────────────────────────────────────
   socket.on('undo_stroke', ({ roomCode } = {}) => {
+    if (!allowEvent(socket, 'canvasControl', 5, 1000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
       if (!room || !room.currentRound) return;
@@ -99,9 +105,10 @@ function registerDrawHandlers(socket, io) {
 
   // ── Request Canvas State (for reconnect / new joiner) ───────────────────────
   socket.on('request_canvas_state', ({ roomCode } = {}) => {
+    if (!allowEvent(socket, 'canvasState', 5, 10_000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
-      if (!room || !room.currentRound) return;
+      if (!room || !room.currentRound || !room.players.has(socket.id)) return;
 
       socket.emit('canvas_state', {
         history: room.currentRound.drawingHistory,
