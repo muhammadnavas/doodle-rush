@@ -222,7 +222,7 @@ class GameRoom {
    * Reconnect a returning player by sessionId.
    * @param {string} newSocketId
    * @param {string} sessionId
-   * @returns {{ success: boolean, player?: object, error?: string }}
+   * @returns {{ success: boolean, player?: object, sessionId?: string, error?: string }}
    */
   reconnect(newSocketId, sessionId) {
     const oldSocketId = this.sessions.get(sessionId);
