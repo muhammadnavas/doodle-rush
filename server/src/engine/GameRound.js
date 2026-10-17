@@ -25,6 +25,8 @@ const ROUND_STATES = {
 const WORD_CHOICE_COUNT = 3;
 const WORD_CHOOSE_TIMEOUT_MS = 15_000; // 15 seconds to pick a word
 const HINT_REVEAL_FRACTION = 0.4; // after 40% of time has passed
+const MAX_DRAW_OPS = 15_000;
+const MAX_GUESS_LOG = 500;
 
 class GameRound {
   /**
@@ -216,12 +218,9 @@ class GameRound {
     const normalizedWord = this.currentWord.trim().toLowerCase();
     const correct = normalizedGuess === normalizedWord;
 
-    this.guessLog.push({
-      playerId,
-      guess,
-      correct,
-      timestamp: Date.now(),
-    });
+    if (this.guessLog.length < MAX_GUESS_LOG) {
+      this.guessLog.push({ playerId, guess, correct, timestamp: Date.now() });
+    }
 
     if (correct) {
       this.guessedPlayers.add(playerId);
@@ -263,7 +262,9 @@ class GameRound {
    * @param {object} op
    */
   addDrawOp(op) {
+    if (this.drawingHistory.length >= MAX_DRAW_OPS) return false;
     this.drawingHistory.push(op);
+    return true;
   }
 
   clearDrawHistory() {
