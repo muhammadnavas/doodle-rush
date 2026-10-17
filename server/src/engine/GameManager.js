@@ -18,6 +18,7 @@ class GameManager {
   constructor() {
     /** @type {Map<string, GameRoom>} roomCode → GameRoom */
     this.rooms = new Map();
+    this._emptySince = new Map();
 
     /** Cleanup interval for stale rooms */
     this._cleanupInterval = setInterval(() => this._cleanupEmptyRooms(), 60_000);
@@ -63,6 +64,7 @@ class GameManager {
     if (room) {
       room.cleanup();
       this.rooms.delete(code);
+      this._emptySince.delete(code);
       logger.info('ROOM_DELETED', `Room ${code} deleted`);
     }
   }
@@ -71,8 +73,16 @@ class GameManager {
    * Remove empty rooms that have been abandoned.
    */
   _cleanupEmptyRooms() {
+    const now = Date.now();
     for (const [code, room] of this.rooms.entries()) {
-      if (room.isEmpty()) {
+      if (!room.isEmpty()) {
+        this._emptySince.delete(code);
+        continue;
+      }
+
+      const emptySince = this._emptySince.get(code) ?? now;
+      this._emptySince.set(code, emptySince);
+      if (now - emptySince >= EMPTY_ROOM_TTL_MS) {
         logger.info('ROOM_CLEANUP', `Removing empty room ${code}`);
         this.deleteRoom(code);
       }
@@ -101,6 +111,7 @@ class GameManager {
       room.cleanup();
     }
     this.rooms.clear();
+    this._emptySince.clear();
   }
 }
 
