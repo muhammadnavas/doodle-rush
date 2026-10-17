@@ -158,7 +158,7 @@ function registerRoomHandlers(socket, io) {
       // Send full current state to the reconnecting player
       const statePayload = {
         room: room.getPublicState(),
-        sessionId,
+        sessionId: result.sessionId,
       };
 
       // If there's an active round and drawing history, include it for canvas sync
