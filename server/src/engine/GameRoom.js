@@ -354,28 +354,29 @@ class GameRoom {
       return;
     }
 
+    // Capture the round number before advancing the queue indexes.
+    const roundDisplayIndex = this.currentRoundIndex + 1;
     const drawerId = this.drawerQueue[this.drawerQueueIndex % this.drawerQueue.length];
 
-    // Advance indices
+    // Advance indices for the next turn.
     this.drawerQueueIndex++;
     if (this.drawerQueueIndex >= this.drawerQueue.length) {
       this.drawerQueueIndex = 0;
       this.currentRoundIndex++;
     }
 
-    // Skip disconnected drawer
+    // Skip disconnected drawer.
     const drawer = this.players.get(drawerId);
     if (!drawer || !drawer.connected) {
       this._startNextTurn();
       return;
     }
 
-    this._startTurn(drawerId);
+    this._startTurn(drawerId, roundDisplayIndex);
   }
 
-  _startTurn(drawerId) {
+  _startTurn(drawerId, roundDisplayIndex = this.currentRoundIndex + 1) {
     const playerIds = this.connectedPlayers().map((player) => player.socketId);
-    const roundDisplayIndex = this.currentRoundIndex + 1;
 
     this.currentRound = new GameRound({
       drawerId,
