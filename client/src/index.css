@@ -316,3 +316,51 @@
  .room-plant { right:-13%;bottom:16%;transform:scale(.78); }
  .room-desk { width:92%;height:8%;bottom:12%;opacity:.28; }
 }
+
+
+/* Landing page polish pass: composed room scene, no competing neon blobs */
+.landing-shell {
+  background: #0a1220;
+  padding-left: clamp(18px, 4.5vw, 68px);
+  padding-right: clamp(18px, 4.5vw, 68px);
+}
+.landing-shell::before {
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(6,12,23,.97) 0%,rgba(7,14,26,.92) 48%,rgba(7,14,26,.66) 100%),
+    linear-gradient(180deg,transparent 58%,rgba(5,10,18,.7) 100%);
+}
+.landing-room-scene { opacity:.88; }
+.landing-room-scene::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg,rgba(7,13,24,.1) 0%,rgba(7,13,24,.06) 48%,rgba(7,13,24,.78) 100%);
+}
+.landing-main { position:relative; z-index:2; max-width:1320px; }
+.landing-branding h1 { text-shadow:0 3px 22px rgba(0,0,0,.25); }
+.landing-card { box-shadow:0 24px 64px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.045); }
+.landing-features { position:relative;z-index:2; }
+@media(max-width:640px) {
+  .landing-shell { padding-left:16px;padding-right:16px; }
+  .landing-room-scene { opacity:.42; }
+  .landing-room-scene::after { background:linear-gradient(180deg,rgba(7,13,24,.22),rgba(7,13,24,.56) 32%,rgba(7,13,24,.92) 70%,#080e18 100%); }
+  .room-window { top:3%;right:-32%;width:86%;height:18%;opacity:.3; }
+  .room-shelf { top:13%;right:-18%;width:72%;opacity:.28; }
+  .room-lamp { top:14%;right:2%;transform:scale(.58);opacity:.35; }
+  .room-plant,.room-desk { opacity:.12; }
+  .landing-main { padding-top:clamp(28px,6vh,48px);gap:20px; }
+  .landing-branding { margin-bottom:0; }
+  .landing-branding h1 { font-size:clamp(44px,12.5vw,64px);line-height:1.02; }
+  .landing-branding h1::after { max-width:320px; }
+  .landing-card { background:rgba(10,19,33,.96);backdrop-filter:blur(18px); }
+  .landing-features { border-top-color:rgba(205,216,235,.15); }
+}
+@media(min-width:641px) {
+  .landing-room-scene { opacity:.92; }
+  .landing-shell > .absolute.inset-0 { opacity:.025; }
+}
