@@ -505,7 +505,7 @@ class GameRoom {
   }
 
   clearCanvas(socketId) {
-    if (!this.currentRound) return false;
+    if (!this.currentRound || this.gameState !== GAME_STATES.DRAWING) return false;
     if (socketId !== this.currentRound.drawerId) return false;
     this.currentRound.clearDrawHistory();
     this._emit('canvas_cleared', {});
