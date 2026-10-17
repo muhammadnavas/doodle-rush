@@ -206,6 +206,15 @@ class GameRoom {
     ) {
       logger.warn('ROUND', 'Drawer did not reconnect — ending round', { socketId });
       this._endRound('drawer_disconnected');
+      return;
+    }
+
+    if (
+      this.currentRound &&
+      this.gameState === GAME_STATES.DRAWING &&
+      this.currentRound.allGuessed()
+    ) {
+      this._endRound('all_guessed');
     }
   }
 
