@@ -45,7 +45,7 @@ export default function LobbyPage() {
 
   // Navigate to game once it starts
   useEffect(() => {
-    if (state.gameState !== 'LOBBY' && state.gameState !== 'GAME_END') {
+    if (state.gameState !== 'LOBBY') {
       navigate(`/game/${roomCode}`);
     }
   }, [state.gameState, roomCode, navigate]);
