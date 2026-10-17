@@ -80,7 +80,8 @@ class GameManager {
   _cleanupEmptyRooms() {
     const now = Date.now();
     for (const [code, room] of this.rooms.entries()) {
-      if (!room.isEmpty()) {
+      // Treat a room with disconnected players as temporarily empty, not deleted immediately.
+      if (room.connectedPlayers().length > 0) {
         this._emptySince.delete(code);
         continue;
       }
