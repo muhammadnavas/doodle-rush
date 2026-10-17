@@ -10,6 +10,7 @@
 const crypto = require('crypto');
 const { GameRound, ROUND_STATES } = require('./GameRound');
 const logger = require('../utils/logger');
+const { validateSettings } = require('../utils/validation');
 
 const GAME_STATES = {
   LOBBY: 'LOBBY',
@@ -43,7 +44,9 @@ class GameRoom {
     this.hostSocketId = hostSocketId;
     this.createdAt = Date.now();
 
-    this.settings = { ...DEFAULT_SETTINGS, ...settings };
+    const validatedSettings = validateSettings(settings, DEFAULT_SETTINGS);
+    if (!validatedSettings.success) throw new Error(validatedSettings.error);
+    this.settings = validatedSettings.settings;
 
     /**
      * Active players map: socketId → player object
@@ -270,7 +273,9 @@ class GameRoom {
 
   updateSettings(settings) {
     if (this.gameState !== GAME_STATES.LOBBY) return false;
-    this.settings = { ...this.settings, ...settings };
+    const validated = validateSettings(settings, this.settings);
+    if (!validated.success) return false;
+    this.settings = validated.settings;
     return true;
   }
 
@@ -574,10 +579,10 @@ class GameRoom {
     if (requestingSocketId !== this.hostSocketId) return 'Only the host can restart the game';
     if (this.gameState !== GAME_STATES.GAME_END) return 'Game has not ended yet';
 
-    // Merge new settings if provided
-    if (newSettings && typeof newSettings === 'object') {
-      this.settings = { ...this.settings, ...newSettings };
-    }
+    // Validate settings before changing any game state.
+    const validatedSettings = validateSettings(newSettings, this.settings);
+    if (!validatedSettings.success) return validatedSettings.error;
+    this.settings = validatedSettings.settings;
 
     // Reset scores for all players
     for (const player of this.players.values()) {
