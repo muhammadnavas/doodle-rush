@@ -40,8 +40,12 @@ function registerChatHandlers(socket, io) {
       const isDrawer =
         room.currentRound && room.currentRound.drawerId === socket.id;
 
-      // Drawer cannot guess their own word
-      if (isDrawer) {
+      // The drawer cannot submit guesses during an active turn, but can chat
+      // during the round-end intermission.
+      if (
+        isDrawer &&
+        (room.gameState === 'CHOOSING_WORD' || room.gameState === 'DRAWING')
+      ) {
         socket.emit('chat_message', {
           type: 'system',
           message: "You're drawing — you can't guess!",
