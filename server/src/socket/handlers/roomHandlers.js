@@ -3,7 +3,6 @@
  */
 
 const gameManager = require('../../engine/GameManager');
-const { GAME_STATES } = require('../../engine/GameRoom');
 const logger = require('../../utils/logger');
 const { allowEvent } = require('../../utils/rateLimit');
 const { validateSettings, isValidRoomCode, isValidNickname } = require('../../utils/validation');
@@ -19,6 +18,10 @@ function registerRoomHandlers(socket, io) {
     const { nickname, settings } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
     if (!allowEvent(socket, 'createRoom', 3, 60_000)) return;
     try {
+      if (_findRoomForSocket(socket.id)) {
+        socket.emit('error', { message: 'You are already in a room. Leave it before creating another.' });
+        return;
+      }
       if (!isValidNickname(nickname)) {
         socket.emit('error', { message: 'Nickname is required' });
         return;
@@ -52,6 +55,10 @@ function registerRoomHandlers(socket, io) {
     const { roomCode, nickname } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
     if (!allowEvent(socket, 'joinRoom', 10, 60_000)) return;
     try {
+      if (_findRoomForSocket(socket.id)) {
+        socket.emit('error', { message: 'You are already in a room. Leave it before joining another.' });
+        return;
+      }
       if (!isValidNickname(nickname)) {
         socket.emit('error', { message: 'Nickname is required' });
         return;
@@ -118,6 +125,7 @@ function registerRoomHandlers(socket, io) {
       if (!room) return;
 
       const player = room.players.get(socket.id);
+      if (!player) return;
       socket.leave(room.roomCode);
       room.removePlayer(socket.id);
 
@@ -141,6 +149,10 @@ function registerRoomHandlers(socket, io) {
     const { roomCode, sessionId } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
     if (!allowEvent(socket, 'reconnectPlayer', 10, 60_000)) return;
     try {
+      if (_findRoomForSocket(socket.id)) {
+        socket.emit('error', { message: 'This connection is already in a room.' });
+        return;
+      }
       if (!isValidRoomCode(roomCode) || typeof sessionId !== 'string' || sessionId.length < 16 || sessionId.length > 128) {
         socket.emit('error', { message: 'Cannot reconnect: missing data' });
         return;
@@ -226,6 +238,13 @@ function registerRoomHandlers(socket, io) {
       logger.error('UPDATE_SETTINGS', 'Error updating settings', err);
     }
   });
+}
+
+function _findRoomForSocket(socketId) {
+  for (const room of gameManager.rooms.values()) {
+    if (room.players.has(socketId)) return room;
+  }
+  return undefined;
 }
 
 module.exports = { registerRoomHandlers };
