@@ -30,7 +30,7 @@ test('drawer can send chat during the round-end intermission', () => {
   };
   const room = gameManager.createRoom('socket-drawer', 'Drawer', {}, io);
   room.gameState = 'ROUND_END';
-  room.currentRound = { drawerId: 'socket-drawer' };
+  room.currentRound = { drawerId: 'socket-drawer', cleanup() {} };
 
   registerChatHandlers(socket, io);
   handlers.get('submit_guess')({ roomCode: room.roomCode, message: 'Good round!' });
