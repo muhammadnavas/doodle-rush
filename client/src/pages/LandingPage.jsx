@@ -58,7 +58,64 @@ export default function LandingPage() {
       setLoading(false);
     };
     socket.on(SERVER_EVENTS.ERROR, onError);
-  
+    return () => socket.off(SERVER_EVENTS.ERROR, onError);
+  }, [socket]);
+
+  const validateNickname = () => {
+    const n = nickname.trim();
+    if (!n) return 'Please enter a nickname';
+    if (n.length < 2) return 'Nickname must be at least 2 characters';
+    if (n.length > 20) return 'Nickname must be 20 characters or less';
+    return null;
+  };
+
+  const handleCreate = () => {
+    const err = validateNickname();
+    if (err) { setError(err); return; }
+    if (!isConnected) { setError('Not connected to server. Please wait…'); return; }
+
+    setError('');
+    setLoading(true);
+    localStorage.setItem('doodlerush_nickname', nickname.trim());
+    setSavedNickname(nickname.trim());
+
+    socket.emit(CLIENT_EVENTS.CREATE_ROOM, {
+      nickname: nickname.trim(),
+      settings: { maxPlayers, rounds, drawTimeSeconds: drawTime, difficulty, customWords: [] },
+    });
+
+    // Nickname stored for later use
+    dispatch({ type: 'SET_MY_ID', payload: socket.id });
+  };
+
+  const handleJoin = () => {
+    const err = validateNickname();
+    if (err) { setError(err); return; }
+    if (!roomCode.trim()) { setError('Please enter a room code'); return; }
+    if (!isConnected) { setError('Not connected to server. Please wait…'); return; }
+
+    setError('');
+    setLoading(true);
+    localStorage.setItem('doodlerush_nickname', nickname.trim());
+    setSavedNickname(nickname.trim());
+
+    // resetGame clears local identity but keeps the socket connected.
+    // Restore the current socket ID before joining another room.
+    dispatch({ type: 'SET_MY_ID', payload: socket.id });
+    socket.emit(CLIENT_EVENTS.JOIN_ROOM, {
+      nickname: nickname.trim(),
+      roomCode: roomCode.trim().toUpperCase(),
+    });
+  };
+
+  const handleClearNickname = () => {
+    setNickname('');
+    setSavedNickname('');
+    localStorage.removeItem('doodlerush_nickname');
+    setError('');
+  };
+
+
   return (
     <main className="dr-home">
       <div className="dr-room-art" aria-hidden="true"><div className="dr-room-window"><span/><span/></div><div className="dr-room-shelf"><i/><i/><i/><i/><i/></div><div className="dr-room-lamp"><i/></div><div className="dr-room-desk"><div className="dr-room-monitor">✦　✎</div></div><div className="dr-room-plant"><i/><i/><i/><b/></div><div className="dr-room-floor"/></div>
