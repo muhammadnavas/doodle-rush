@@ -24,6 +24,39 @@ test('session IDs are cryptographically random and never included in public play
   room.cleanup();
 });
 
+test('host leaving voluntarily migrates authority to a remaining player', () => {
+  const room = new GameRoom('AB7KQ2M', 'socket-host', 'Host', {});
+  room.join('socket-guest', 'Guest');
+  room.io = {
+    to() {
+      return {
+        emit() {},
+        except() { return this; },
+      };
+    },
+  };
+
+  room.removePlayer('socket-host');
+  assert.equal(room.hostSocketId, 'socket-guest');
+  assert.equal(room.startGame('socket-guest'), null);
+  room.cleanup();
+});
+
+test('host disconnect with all other players temporarily offline preserves a reconnectable host', () => {
+  const room = new GameRoom('AB7KQ2M', 'socket-host', 'Host', {});
+  room.join('socket-guest', 'Guest');
+  room.disconnect('socket-host');
+  room.disconnect('socket-guest');
+  assert.ok(['socket-host', 'socket-guest'].includes(room.hostSocketId));
+
+  const currentHost = room.hostSocketId;
+  const sessionId = room.players.get(currentHost).sessionId;
+  const result = room.reconnect('socket-restored', sessionId);
+  assert.equal(result.success, true);
+  assert.equal(room.hostSocketId, 'socket-restored');
+  room.cleanup();
+});
+
 test('disconnected players keep their room during the reconnect grace period', () => {
   const room = new GameRoom('AB7KQ2M', 'socket-host', 'Host', {});
   room.disconnect('socket-host');
