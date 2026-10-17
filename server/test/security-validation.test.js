@@ -6,6 +6,46 @@ const { GameRound } = require('../src/engine/GameRound');
 const { validateSettings, isValidRoomCode, isValidNickname } = require('../src/utils/validation');
 const { allowEvent } = require('../src/utils/rateLimit');
 const { generateRoomCode } = require('../src/utils/roomCode');
+const gameManager = require('../src/engine/GameManager');
+const { registerRoomHandlers } = require('../src/socket/handlers/roomHandlers');
+
+
+test('a socket cannot create or join multiple rooms', () => {
+  const handlers = new Map();
+  const emitted = [];
+  const socket = {
+    id: 'socket-multi-room',
+    data: {},
+    on(event, handler) { handlers.set(event, handler); },
+    emit(event, payload) { emitted.push({ event, payload }); },
+    join() {},
+    leave() {},
+    to() { return { emit() {} }; },
+  };
+  const io = {
+    to() {
+      return {
+        emit() {},
+        except() { return this; },
+      };
+    },
+  };
+
+  registerRoomHandlers(socket, io);
+  handlers.get('create_room')({ nickname: 'Host' });
+  const created = emitted.find((entry) => entry.event === 'room_created');
+  assert.ok(created);
+  const roomCode = created.payload.roomCode;
+  const roomCount = gameManager.rooms.size;
+
+  handlers.get('create_room')({ nickname: 'Second Room' });
+  assert.equal(gameManager.rooms.size, roomCount);
+  assert.ok(emitted.some((entry) =>
+    entry.event === 'error' && entry.payload.message.includes('already in a room')
+  ));
+
+  gameManager.deleteRoom(roomCode);
+});
 
 test('session IDs are cryptographically random and never included in public player snapshots', () => {
   const room = new GameRoom('AB7KQ2M', 'socket-host', 'Host', {});
