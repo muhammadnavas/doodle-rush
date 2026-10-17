@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 
 const { GameRoom } = require('../src/engine/GameRoom');
 const { GameRound } = require('../src/engine/GameRound');
+const { pickWords, WORDS } = require('../src/engine/WordBank');
 const { validateSettings, isValidRoomCode, isValidNickname } = require('../src/utils/validation');
 const { allowEvent } = require('../src/utils/rateLimit');
 const { generateRoomCode } = require('../src/utils/roomCode');
@@ -187,6 +188,14 @@ test('room settings validation rejects unsafe values and accepts valid settings'
   });
   assert.equal(result.success, true);
   assert.deepEqual(result.settings.customWords, ['tree', 'rocket']);
+});
+
+
+test('word choices are unique when custom words overlap the built-in bank', () => {
+  const words = pickWords(WORDS.easy.length + 1, 'easy', ['cat'], []);
+  const normalized = words.map((word) => word.toLocaleLowerCase());
+  assert.equal(new Set(normalized).size, words.length);
+  assert.equal(words.some((word) => word.toLocaleLowerCase() === 'cat'), true);
 });
 
 test('generated room codes are seven characters from the unambiguous alphabet', () => {
