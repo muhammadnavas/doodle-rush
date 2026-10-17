@@ -386,9 +386,12 @@ export function GameProvider({ children }) {
   }, []);
 
   const resetGame = useCallback(() => {
+    if (socket && state.roomCode) {
+      socket.emit(CLIENT_EVENTS.LEAVE_ROOM, { roomCode: state.roomCode });
+    }
     clearStoredSession();
     dispatch({ type: 'RESET' });
-  }, []);
+  }, [socket, state.roomCode]);
 
   return (
     <GameContext.Provider value={{ state, dispatch, addToast, removeToast, resetGame }}>
