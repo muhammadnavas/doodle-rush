@@ -77,6 +77,16 @@ function pickWords(count, difficulty = 'medium', customWords = [], excludeWords 
     pool = [...diffPool, ...customWords];
   }
 
+  // Avoid duplicate choices when custom words overlap the built-in bank.
+  const uniqueWords = new Map();
+  for (const word of pool) {
+    if (typeof word === 'string') {
+      const key = word.trim().toLocaleLowerCase();
+      if (key && !uniqueWords.has(key)) uniqueWords.set(key, word.trim());
+    }
+  }
+  pool = [...uniqueWords.values()];
+
   // Filter out excluded words
   if (excludeWords && excludeWords.length > 0) {
     const excludeSet = new Set(excludeWords.map((w) => w.toLowerCase()));
