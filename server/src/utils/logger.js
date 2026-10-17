@@ -11,7 +11,15 @@ const CURRENT_LEVEL =
 
 function formatMessage(level, event, message, meta) {
   const ts = new Date().toISOString();
-  const metaStr = meta ? ' ' + JSON.stringify(meta) : '';
+  let metaStr = '';
+  if (meta !== undefined && meta !== null) {
+    try {
+      metaStr = ' ' + JSON.stringify(meta);
+    } catch (_err) {
+      // Logging must never throw because metadata contains a cycle or BigInt.
+      metaStr = ' [unserializable metadata]';
+    }
+  }
   return `[${ts}] [${level}] [${event}] ${message}${metaStr}`;
 }
 
