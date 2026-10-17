@@ -1,14 +1,11 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '../../context/GameContext';
-import { useSocketContext } from '../../context/SocketContext';
-import { CLIENT_EVENTS } from '../../constants/events';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
 export default function GameEnd() {
   const { state, resetGame } = useGame();
-  const { socket } = useSocketContext();
   const navigate = useNavigate();
 
   const show = state.gameState === 'GAME_END' && state.finalResults;
@@ -23,11 +20,6 @@ export default function GameEnd() {
   const winner = state.finalResults[0];
 
   const handleHome = () => {
-    // Remove this socket from the server room before clearing local session
-    // state; otherwise the server still considers it a room member.
-    if (socket && state.roomCode) {
-      socket.emit(CLIENT_EVENTS.LEAVE_ROOM, { roomCode: state.roomCode });
-    }
     resetGame();
     navigate('/');
   };
