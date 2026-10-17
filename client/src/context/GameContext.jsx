@@ -32,6 +32,7 @@ const initialState = {
   settings: null,
   gameState: 'LOBBY',   // mirrors server GAME_STATES
   hasGuessedThisRound: false,
+  guessedPlayerIds: [],
 
   // Round
   drawerId: null,
@@ -85,6 +86,7 @@ function reducer(state, action) {
         roundIndex: roundState?.roundIndex ?? 0,
         totalRounds: roundState?.totalRounds ?? 0,
         canvasHistory: canvasHistory ?? [],
+        guessedPlayerIds: roundState?.guessedPlayers ?? [],
       };
     }
 
@@ -108,6 +110,7 @@ function reducer(state, action) {
         settings: action.payload.settings,
         gameState: 'CHOOSING_WORD',
         hasGuessedThisRound: false,
+        guessedPlayerIds: [],
         chatMessages: [],
         lastRoundResult: null,
         finalResults: null,
@@ -123,6 +126,7 @@ function reducer(state, action) {
         settings: room.settings,
         gameState: room.gameState,
         hasGuessedThisRound: false,
+        guessedPlayerIds: [],
         drawerId: null,
         drawerNickname: null,
         maskedWord: null,
@@ -153,6 +157,7 @@ function reducer(state, action) {
         hint: null,
         gameState: 'CHOOSING_WORD',
         hasGuessedThisRound: false,
+        guessedPlayerIds: [],
         lastRoundResult: null,
         canvasHistory: [],
       };
@@ -165,6 +170,7 @@ function reducer(state, action) {
         ...state,
         gameState: 'DRAWING',
         hasGuessedThisRound: false,
+        guessedPlayerIds: [],
         lastRoundResult: null,
         maskedWord: action.payload.maskedWord,
         currentWord: action.payload.currentWord ?? null,
@@ -205,6 +211,22 @@ function reducer(state, action) {
         chatMessages: [...state.chatMessages.slice(-199), action.payload],
       };
 
+    case 'PLAYER_GUESSED': {
+      const { playerId } = action.payload;
+      return {
+        ...state,
+        guessedPlayerIds: state.guessedPlayerIds.includes(playerId)
+          ? state.guessedPlayerIds
+          : [...state.guessedPlayerIds, playerId],
+        chatMessages: [...state.chatMessages.slice(-199), {
+          type: 'guessed',
+          nickname: action.payload.nickname,
+          points: action.payload.points,
+          playerId,
+        }],
+      };
+    }
+
     case 'YOUR_GUESS_CORRECT':
       return {
         ...state,
@@ -238,6 +260,7 @@ function reducer(state, action) {
         finalResults: room.gameState === 'GAME_END' ? [...room.players].sort((a, b) => b.score - a.score) : null,
         sessionId,
         hasGuessedThisRound: Boolean(roundState?.guessedPlayers?.includes(state.mySocketId)),
+        guessedPlayerIds: roundState?.guessedPlayers ?? [],
         maskedWord: roundState?.maskedWord ?? null,
         currentWord: roundState?.currentWord ?? null,
         wordChoices: roundState?.wordChoices ?? null,
@@ -349,10 +372,7 @@ export function GameProvider({ children }) {
         dispatch({ type: 'CANVAS_HISTORY', payload: data.history }),
 
       [SERVER_EVENTS.PLAYER_GUESSED]: (data) =>
-        dispatch({
-          type: 'CHAT_MSG',
-          payload: { type: 'guessed', nickname: data.nickname, points: data.points, playerId: data.playerId },
-        }),
+        dispatch({ type: 'PLAYER_GUESSED', payload: data }),
 
       [SERVER_EVENTS.YOUR_GUESS_CORRECT]: (data) =>
         dispatch({ type: 'YOUR_GUESS_CORRECT', payload: { points: data.points, word: data.word } }),
