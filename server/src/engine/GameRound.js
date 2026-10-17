@@ -202,7 +202,7 @@ class GameRound {
    * @returns {{ correct: boolean, alreadyGuessed: boolean, points: number }}
    */
   processGuess(playerId, guess) {
-    if (this.state !== ROUND_STATES.DRAWING) {
+    if (this.state !== ROUND_STATES.DRAWING || typeof guess !== 'string') {
       return { correct: false, alreadyGuessed: false, points: 0 };
     }
 
