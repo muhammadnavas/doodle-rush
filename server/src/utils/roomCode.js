@@ -1,10 +1,11 @@
 /**
- * Generates unique, human-readable 5-character room codes.
- * Uses uppercase letters and numbers, avoiding ambiguous chars (0, O, I, 1).
+ * Generates unique, human-readable 7-character room codes.
+ * Uses cryptographic randomness and avoids ambiguous chars (0, O, I, 1).
  */
 
+const crypto = require('crypto');
 const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const CODE_LENGTH = 5;
+const CODE_LENGTH = 7;
 
 /**
  * @returns {string} A random room code like "AB7KQ"
@@ -12,7 +13,7 @@ const CODE_LENGTH = 5;
 function generateRoomCode() {
   let code = '';
   for (let i = 0; i < CODE_LENGTH; i++) {
-    code += CHARS[Math.floor(Math.random() * CHARS.length)];
+    code += CHARS[crypto.randomInt(CHARS.length)];
   }
   return code;
 }
