@@ -22,9 +22,12 @@ function registerChatHandlers(socket, io) {
     if (!allowEvent(socket, 'chat', 8, 5000)) return;
     try {
       if (typeof roomCode !== 'string' || roomCode.length > 12) return;
-      if (!message || typeof message !== 'string') return;
+      if (typeof message !== 'string' || message.length > MAX_MESSAGE_LENGTH) {
+        socket.emit('error', { message: `Messages must be ${MAX_MESSAGE_LENGTH} characters or fewer` });
+        return;
+      }
 
-      const clean = message.trim().slice(0, MAX_MESSAGE_LENGTH);
+      const clean = message.trim();
       if (!clean) return;
 
       const room = gameManager.getRoom(roomCode);
