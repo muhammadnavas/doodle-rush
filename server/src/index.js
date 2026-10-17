@@ -66,26 +66,35 @@ httpServer.listen(PORT, () => {
 });
 
 // ── Graceful shutdown ─────────────────────────────────────────────────────────
-function gracefulShutdown(signal) {
+let isShuttingDown = false;
+
+function gracefulShutdown(signal, exitCode = 0) {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+
   logger.info('SERVER', `Received ${signal} — shutting down`);
   gameManager.shutdown();
   httpServer.close(() => {
     logger.info('SERVER', 'HTTP server closed');
-    process.exit(0);
+    process.exit(exitCode);
   });
-  setTimeout(() => process.exit(1), 10_000);
+  const forceExitTimer = setTimeout(() => process.exit(1), 10_000);
+  forceExitTimer.unref();
 }
 
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
-// Catch unhandled exceptions to prevent server crash
+// An uncaught exception or unhandled rejection can leave in-memory game state
+// inconsistent. Log it and terminate cleanly so the process manager can restart.
 process.on('uncaughtException', (err) => {
-  logger.error('SERVER', 'Uncaught exception', err);
+  logger.error('SERVER', 'Uncaught exception — terminating', err);
+  gracefulShutdown('uncaughtException', 1);
 });
 
 process.on('unhandledRejection', (reason) => {
-  logger.error('SERVER', 'Unhandled rejection', reason);
+  logger.error('SERVER', 'Unhandled rejection — terminating', reason);
+  gracefulShutdown('unhandledRejection', 1);
 });
 
 module.exports = { app, httpServer };
