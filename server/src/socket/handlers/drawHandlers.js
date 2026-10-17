@@ -77,7 +77,7 @@ function registerDrawHandlers(socket, io) {
     if (!allowEvent(socket, 'canvasControl', 5, 1000)) return;
     try {
       const room = gameManager.getRoom(roomCode);
-      if (!room || !room.currentRound) return;
+      if (!room || !room.currentRound || room.gameState !== 'DRAWING') return;
       if (room.currentRound.drawerId !== socket.id) return;
 
       const history = room.currentRound.drawingHistory;
@@ -97,7 +97,7 @@ function registerDrawHandlers(socket, io) {
       }
 
       // Broadcast updated canvas state to everyone in the room
-      io.to(roomCode).emit('canvas_state', {
+      io.to(room.roomCode).emit('canvas_state', {
         history: room.currentRound.drawingHistory,
         isUndo: true,
       });
