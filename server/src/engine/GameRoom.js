@@ -412,12 +412,20 @@ class GameRoom {
       roomCode: this.roomCode,
     });
 
-    // Notify everyone of the new drawer
+    // Start the choose timer before broadcasting its server-authoritative deadline.
+    this.currentRound.startChoosing((autoWord) => {
+      // Auto-selected word — start drawing
+      this._onWordSelected(autoWord);
+    });
+
+    // Notify everyone of the new drawer and word-selection countdown.
     this._emit('drawer_selected', {
       drawerId,
       drawerNickname: drawer?.nickname,
       roundIndex: roundDisplayIndex,
       totalRounds: this.settings.rounds,
+      chooseStartTime: this.currentRound.chooseStartTime,
+      chooseEndTime: this.currentRound.chooseEndTime,
     });
 
     // Send word choices ONLY to drawer
@@ -428,12 +436,6 @@ class GameRoom {
     // Tell everyone else to wait
     this._emitExcept(drawerId, 'waiting_for_word', {
       drawerNickname: drawer?.nickname,
-    });
-
-    // Start choose timer
-    this.currentRound.startChoosing((autoWord) => {
-      // Auto-selected word — start drawing
-      this._onWordSelected(autoWord);
     });
   }
 
