@@ -72,7 +72,7 @@ function validateSettings(input, current = DEFAULT_SETTINGS) {
 }
 
 function isValidRoomCode(value) {
-  return typeof value === 'string' && /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{5,8}$/i.test(value.trim());
+  return typeof value === 'string' && /^(?:[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{5}|[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{7})$/i.test(value.trim());
 }
 
 function isValidNickname(value) {
