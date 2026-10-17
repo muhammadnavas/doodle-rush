@@ -85,6 +85,15 @@ test('room code and nickname validation reject malformed values', () => {
   assert.equal(isValidNickname('a'.repeat(21)), false);
 });
 
+test('new players cannot join after turn order has been fixed', () => {
+  const room = new GameRoom('AB7KQ2M', 'socket-host', 'Host', {});
+  room.gameState = 'DRAWING';
+  const result = room.join('socket-late', 'Late');
+  assert.equal(result.success, false);
+  assert.equal(room.players.size, 1);
+  room.cleanup();
+});
+
 test('every drawer in the same cycle receives the same round number', () => {
   const room = new GameRoom('AB7KQ2M', 'socket-host', 'Host', {});
   room.join('socket-guest', 'Guest');
