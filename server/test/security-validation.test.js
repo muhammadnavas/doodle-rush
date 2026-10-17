@@ -27,6 +27,7 @@ test('session IDs are cryptographically random and never included in public play
 test('host leaving voluntarily migrates authority to a remaining player', () => {
   const room = new GameRoom('AB7KQ2M', 'socket-host', 'Host', {});
   room.join('socket-guest', 'Guest');
+  room.join('socket-guest-2', 'Guest Two');
   room.io = {
     to() {
       return {
