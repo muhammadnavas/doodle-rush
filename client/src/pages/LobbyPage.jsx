@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import { useSocketContext } from '../context/SocketContext';
@@ -12,9 +12,10 @@ const DIFFICULTY_OPTIONS = ['easy', 'medium', 'hard', 'all'];
 export default function LobbyPage() {
   const { roomCode } = useParams();
   const navigate = useNavigate();
-  const { state, addToast } = useGame();
+  const { state, addToast, resetGame } = useGame();
   const { socket } = useSocketContext();
 
+  const leavingRef = useRef(false);
   const isHost = state.mySocketId === state.hostSocketId;
   const connectedCount = state.players.filter((p) => p.connected).length;
   const canStart = isHost && connectedCount >= 2;
@@ -52,10 +53,16 @@ export default function LobbyPage() {
 
   // Redirect home if room code is missing
   useEffect(() => {
-    if (!state.roomCode) {
+    if (!state.roomCode && !leavingRef.current) {
       navigate('/', { state: { joinRoomCode: roomCode } });
     }
   }, [state.roomCode, roomCode, navigate]);
+
+  const handleLeaveRoom = () => {
+    leavingRef.current = true;
+    resetGame();
+    navigate('/', { replace: true });
+  };
 
   const handleStartGame = () => {
     if (!socket || !state.roomCode) return;
@@ -124,6 +131,14 @@ export default function LobbyPage() {
           <span className="text-slate-400">Code:</span>
           <span className="text-white">{roomCode}</span>
           <span className="text-slate-400">📋</span>
+        </button>
+        <button
+          onClick={handleLeaveRoom}
+          className="px-2.5 py-1 rounded-lg border border-red-400/30 text-red-300 hover:bg-red-500/10
+                     transition-colors text-xs font-display font-bold"
+          id="leave-room-btn"
+        >
+          Leave
         </button>
       </header>
 
