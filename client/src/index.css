@@ -649,3 +649,28 @@
   height:16px;
   margin-top:2px;
 }
+
+
+/* Compact drawing toolkit on phones while preserving comfortable touch targets */
+@media(max-width:640px){
+  .dr-game .dr-drawing-tools{gap:5px!important;padding:5px 7px!important}
+  .dr-game .dr-tool-controls{gap:5px!important}
+  .dr-game .dr-tool-controls .tool-btn,
+  .dr-game .dr-clear-btn{width:29px!important;height:29px!important;min-width:29px!important;border-radius:8px!important}
+  .dr-game .dr-tool-controls .tool-btn svg,
+  .dr-game .dr-clear-btn svg{width:15px;height:15px}
+  .dr-game .dr-brush-sizes{gap:3px!important}
+  .dr-game .dr-brush-sizes button{width:18px!important;height:24px!important;border-radius:9px!important}
+  .dr-game .dr-brush-sizes button span{max-width:13px;max-height:13px}
+  .dr-game .dr-tool-controls>.h-6{height:20px!important}
+  .dr-game .dr-color-palette{gap:3px!important;padding:5px!important;border-radius:10px!important}
+  .dr-game .dr-color-swatch{height:18px!important;border-width:1px!important;border-radius:4px!important}
+  .dr-game .dr-color-swatch.is-selected{outline-width:1px;outline-offset:1px}
+}
+@media(max-width:380px){
+  .dr-game .dr-tool-controls .tool-btn,
+  .dr-game .dr-clear-btn{width:27px!important;height:27px!important;min-width:27px!important}
+  .dr-game .dr-brush-sizes button{width:16px!important;height:22px!important}
+  .dr-game .dr-color-palette{grid-template-columns:repeat(10,minmax(0,1fr))!important;max-width:none!important}
+  .dr-game .dr-color-swatch{height:16px!important}
+}
