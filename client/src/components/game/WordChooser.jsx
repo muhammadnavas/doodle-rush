@@ -6,10 +6,8 @@ import Icon from '../ui/Icon';
 export default function WordChooser() {
   const { state } = useGame();
   const { socket } = useSocketContext();
-
   const isDrawer = state.mySocketId === state.drawerId;
   const show = state.gameState === 'CHOOSING_WORD' && isDrawer && state.wordChoices?.length > 0;
-
   if (!show) return null;
 
   const handleChoose = (word) => {
@@ -18,30 +16,15 @@ export default function WordChooser() {
   };
 
   return (
-    <div className="absolute inset-0 flex items-center justify-center z-20
-                    bg-slate-950/65 rounded-xl p-2">
-      <div className="glass-panel p-3 w-full max-w-[280px] animate-pop-in text-center">
-        <div className="text-xl mb-1">📝</div>
-        <h2 className="text-sm font-display font-bold text-white mb-0.5">
-          Choose a word!
-        </h2>
-        <p className="text-slate-400 text-[10px] mb-2 font-body">
-          Pick the word you want to draw
-        </p>
-
-        <div className="flex flex-col gap-1.5">
+    <div className="dr-word-overlay absolute inset-0 flex items-center justify-center z-20 rounded-xl p-3">
+      <div className="dr-word-card w-full max-w-[340px] text-center">
+        <div className="dr-word-icon"><Icon name="pencil" size={22} /></div>
+        <h2 className="text-base sm:text-lg font-display font-bold mb-1">Choose a word</h2>
+        <p className="dr-word-description text-xs sm:text-sm mb-4">Pick the word you want to draw</p>
+        <div className="flex flex-col gap-2">
           {state.wordChoices.map((word) => (
-            <button
-              key={word}
-              onClick={() => handleChoose(word)}
-              id={`word-choice-${word}`}
-              className="w-full py-2 rounded-lg font-display font-bold
-                         text-sm text-white
-                         bg-gradient-to-r from-brand-600 to-brand-500
-                         hover:from-brand-500 hover:to-brand-400
-                         border border-brand-400/30 shadow-md shadow-brand-500/20
-                         transition-all duration-150 active:scale-95 hover:scale-[1.02]"
-            >
+            <button key={word} onClick={() => handleChoose(word)} id={`word-choice-${word}`}
+              className="dr-word-option w-full rounded-xl font-display font-bold text-sm sm:text-base">
               {word}
             </button>
           ))}
