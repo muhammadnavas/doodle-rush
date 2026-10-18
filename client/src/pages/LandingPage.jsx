@@ -119,7 +119,6 @@ export default function LandingPage() {
   return (
     <main className="dr-home">
       <div className="dr-room-art" aria-hidden="true"><div className="dr-room-window"><span/><span/></div><div className="dr-room-shelf"><i/><i/><i/><i/><i/></div><div className="dr-room-lamp"><i/></div><div className="dr-room-desk"><div className="dr-room-monitor">✦　✎</div></div><div className="dr-room-plant"><i/><i/><i/><b/></div><div className="dr-room-floor"/></div>
-
       <section className="dr-layout" id="play">
         <div className="dr-copy"><span className="dr-eyebrow"><i/> THE PARTY GAME FOR YOUR CREW</span><h1>Draw it.<br/><span>Guess it.</span><br/>Win together.</h1><p className="dr-description">The multiplayer drawing game where imagination does the talking. Bring your friends and let the fun begin.</p><div className="dr-motto">✎ DRAW <b>·</b> ☻ GUESS <b>·</b> ✦ RUSH</div><div className="dr-friends"><div className="dr-avatars"><span>N</span><span>A</span><span>R</span><span>+</span></div><div><strong>Better with friends</strong><small>2–10 players · endless silly moments</small></div></div></div>
         <section className="dr-card" aria-label="Start a game"><div className="dr-card-head"><div><span className="dr-kicker">YOUR NEXT GAME STARTS HERE</span><h2>{mode === 'create' ? 'Create a room' : mode === 'join' ? 'Join your friends' : 'Ready to doodle?'}</h2><p>{mode ? 'A couple of details and you’re in.' : 'Pick your move. We’ll handle the fun.'}</p></div><span className="dr-pencil" aria-hidden="true">✎</span></div>
@@ -132,7 +131,6 @@ export default function LandingPage() {
           {error && <p className="dr-error" role="alert">⚠ {error}</p>}<div className="dr-card-foot">◇　No downloads. Just draw, guess and laugh.</div>
         </section>
       </section>
-
     </main>
   );
 }
