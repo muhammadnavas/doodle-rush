@@ -427,3 +427,6 @@
 .dr-home>.dr-header,
 .dr-home>.dr-features,
 .dr-home>.dr-footer{display:none!important}
+
+/* Remove the “Better with friends” promo block from the landing hero */
+.dr-home .dr-friends { display: none !important; }
