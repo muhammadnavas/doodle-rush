@@ -98,7 +98,7 @@ export default function GamePage() {
 
   return (
     <div
-      className="flex flex-col bg-slate-900 overflow-hidden"
+      className="dr-game flex flex-col bg-slate-900 overflow-hidden"
       style={{ height: viewportHeight }}
     >
       {/* Top bar */}

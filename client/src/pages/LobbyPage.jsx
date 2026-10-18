@@ -109,7 +109,7 @@ export default function LobbyPage() {
   ];
 
   return (
-    <div className="h-dvh w-screen bg-slate-900 text-slate-100 flex flex-col overflow-hidden select-none">
+    <div className="dr-lobby h-dvh w-screen bg-slate-900 text-slate-100 flex flex-col overflow-hidden select-none">
 
       {/* ── Header ───────────────────────────────────────────────── */}
       <header className="flex items-center justify-between px-3 py-2 bg-slate-800/90 border-b border-slate-700/60 flex-shrink-0">
