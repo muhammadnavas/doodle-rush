@@ -1,6 +1,7 @@
 import { useRef, useEffect } from 'react';
 import { useCanvas } from '../../hooks/useCanvas';
 import { useGame } from '../../context/GameContext';
+import Icon from '../ui/Icon';
 
 /**
  * Canvas — the main drawing surface.
@@ -64,28 +65,14 @@ export default function Canvas({ tool, color, brushSize, onUndo }) {
         style={{ touchAction: 'none' }}
       />
 
-      {/* Overlay messages */}
+      {/* Consistent waiting state for players while the drawer chooses */}
       {state.gameState === 'CHOOSING_WORD' && !isDrawer && (
-        <div className="absolute inset-0 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm rounded-xl">
-          <div className="text-center animate-pulse">
-            <div className="text-5xl mb-3">🎨</div>
-            <p className="text-xl font-display font-bold text-white">
-              {state.drawerNickname} is choosing a word…
-            </p>
-          </div>
-        </div>
-      )}
-
-      {state.gameState === 'ROUND_END' && (
-        <div className="absolute inset-0 flex items-center justify-center bg-slate-900/70 backdrop-blur-sm rounded-xl pointer-events-none">
-          <div className="text-center animate-pop-in">
-            <div className="text-6xl mb-3">🎉</div>
-            <p className="text-2xl font-display font-bold text-amber-300">
-              The word was:{' '}
-              <span className="text-white uppercase tracking-wide">
-                {state.lastRoundResult?.word}
-              </span>
-            </p>
+        <div className="dr-choosing-wait absolute inset-0 z-20 flex items-center justify-center p-4">
+          <div className="dr-choosing-wait-card text-center">
+            <span className="dr-choosing-wait-icon"><Icon name="pencil" size={22} /></span>
+            <p className="dr-choosing-wait-title">{state.drawerNickname || 'The drawer'} is choosing a word</p>
+            <p className="dr-choosing-wait-subtitle">Get ready to guess!</p>
+            <span className="dr-choosing-dots" aria-hidden="true"><i/><i/><i/></span>
           </div>
         </div>
       )}

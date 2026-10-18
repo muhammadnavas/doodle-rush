@@ -16,11 +16,12 @@ export default function WordChooser() {
   };
 
   return (
-    <div className="dr-word-overlay absolute inset-0 flex items-center justify-center z-20 rounded-xl p-3">
-      <div className="dr-word-card w-full max-w-[340px] text-center">
+    <div className="dr-word-overlay absolute inset-0 flex items-center justify-center z-20 p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="dr-word-title">
+      <div className="dr-word-card w-full max-w-[360px] text-center">
         <div className="dr-word-icon"><Icon name="pencil" size={22} /></div>
-        <h2 className="text-base sm:text-lg font-display font-bold mb-1">Choose a word</h2>
-        <p className="dr-word-description text-xs sm:text-sm mb-4">Pick the word you want to draw</p>
+        <span className="dr-word-kicker">YOUR TURN</span>
+        <h2 id="dr-word-title" className="dr-word-title font-display font-bold">Choose a word</h2>
+        <p className="dr-word-description">Select one option to start drawing</p>
         <div className="flex flex-col gap-2">
           {state.wordChoices.map((word) => (
             <button key={word} onClick={() => handleChoose(word)} id={`word-choice-${word}`}
