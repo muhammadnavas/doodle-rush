@@ -50,6 +50,7 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
       const parent = canvas.parentElement;
       if (!parent) return;
       const { width, height } = parent.getBoundingClientRect();
+      const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 3));
       // Snapshot before resizing: assigning canvas.width/height clears the bitmap.
       // Draw the snapshot back scaled to the new dimensions so strokes stay aligned.
       const previousWidth = canvas.width;
@@ -62,8 +63,8 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
         snapshotContext.drawImage(canvas, 0, 0);
       }
 
-      canvas.width = Math.max(1, Math.floor(width));
-      canvas.height = Math.max(1, Math.floor(height));
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
       if (ctxRef.current) {
         ctxRef.current.lineCap = 'round';
         ctxRef.current.lineJoin = 'round';
@@ -239,7 +240,7 @@ function applyOp(ctx, op) {
       _currentSize = op.size || 6;
       ctx.beginPath();
       ctx.strokeStyle = _currentColor;
-      ctx.lineWidth = _currentSize;
+      ctx.lineWidth = _currentSize * (canvas.width / Math.max(1, canvas.clientWidth));
       const canvas = ctx.canvas;
       ctx.moveTo(op.x * canvas.width, op.y * canvas.height);
       break;

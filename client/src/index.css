@@ -430,3 +430,20 @@
 
 /* Remove the “Better with friends” promo block from the landing hero */
 .dr-home .dr-friends { display: none !important; }
+
+/* Mobile drawing workspace: prioritize paper and reduce visual noise */
+.dr-game{background:#0a1422!important;background-image:radial-gradient(ellipse at 50% 0%,#1b2b4055,transparent 48%)!important}
+.dr-game .bg-\[\#FFFBF0\]{background:#fffdf7!important;border:1px solid #d5d0c4!important;box-shadow:0 3px 14px #0002!important}
+.dr-game .glass-panel{background:#111d2bf2!important;border:1px solid #34455b!important;box-shadow:0 12px 32px #0004!important}
+@media(max-width:1023px){
+ .dr-game>div.flex.lg\:hidden{background:#0a1422!important}
+ .dr-game .tool-btn{min-width:34px;min-height:34px}
+ .dr-game .bg-\[\#FFFBF0\]{border-radius:9px!important}
+}
+@media(max-width:640px){
+ .dr-game .flex.lg\:hidden>div.relative.flex-shrink-0{padding:5px 7px!important}
+ .dr-game .flex.lg\:hidden>div:nth-of-type(2){min-height:38px}
+ .dr-game .flex.lg\:hidden>div:nth-of-type(3){min-height:0}
+ .dr-game .glass-panel{max-width:300px!important;padding:10px!important}
+ .dr-game .glass-panel button{min-height:38px;padding-top:7px!important;padding-bottom:7px!important}
+}
