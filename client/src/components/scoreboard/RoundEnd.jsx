@@ -1,4 +1,5 @@
 import { useGame } from '../../context/GameContext';
+import Icon from '../ui/Icon';
 
 export default function RoundEnd() {
   const { state } = useGame();
@@ -8,10 +9,10 @@ export default function RoundEnd() {
   const { word, reason, roundScores, players } = state.lastRoundResult;
 
   const reasonText = {
-    time_up: "⏰ Time's up!",
-    all_guessed: '🎉 Everyone guessed!',
-    drawer_disconnected: '⚡ Drawer disconnected',
-  }[reason] || 'Round over!';
+    time_up: <><Icon name="clock" size={13} className="inline mr-1" />Time is up!</>,
+    all_guessed: <><Icon name="check" size={13} className="inline mr-1" />Everyone guessed!</>,
+    drawer_disconnected: <><Icon name="zap" size={13} className="inline mr-1" />Drawer disconnected</>,
+  }[reason] || "Round over!";
 
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center

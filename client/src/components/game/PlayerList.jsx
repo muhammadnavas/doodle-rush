@@ -1,4 +1,5 @@
 import { useGame } from '../../context/GameContext';
+import Icon from '../ui/Icon';
 
 /**
  * PlayerList — sidebar showing all players with scores.
@@ -57,16 +58,16 @@ export default function PlayerList() {
                 </span>
                 {isHost && (
                   <span className="text-[9px] bg-amber-400/20 text-amber-300 rounded px-0.5 border border-amber-400/30">
-                    👑
+                    <Icon name="crown" size={12} />
                   </span>
                 )}
                 {isDrawer && state.gameState !== 'LOBBY' && (
                   <span className="text-[9px] bg-purple-400/20 text-purple-300 rounded px-0.5 border border-purple-400/30">
-                    🎨
+                    <Icon name="pencil" size={12} />
                   </span>
                 )}
                 {hasGuessed && (
-                  <span className="text-[10px] text-emerald-400">✓</span>
+                  <span className="text-[10px] text-emerald-400"><Icon name="check" size={12}/></span>
                 )}
               </div>
             </div>

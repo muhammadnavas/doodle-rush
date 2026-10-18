@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import { useSocketContext } from '../context/SocketContext';
 import { CLIENT_EVENTS } from '../constants/events';
+import Icon from '../components/ui/Icon';
 
 const MAX_PLAYERS_OPTIONS = [4, 6, 8, 10];
 const ROUND_OPTIONS = [2, 3, 4, 5];
@@ -130,7 +131,7 @@ export default function LobbyPage() {
         >
           <span className="text-slate-400">Code:</span>
           <span className="text-white">{roomCode}</span>
-          <span className="text-slate-400">📋</span>
+          <span className="text-slate-400"><Icon name="copy" size={13}/></span>
         </button>
         <button
           onClick={handleLeaveRoom}
@@ -171,12 +172,12 @@ export default function LobbyPage() {
               className="flex-1 btn-primary py-2 text-sm"
               id="start-game-btn"
             >
-              {connectedCount < 2 ? `⏳ Need 2+ players` : '🚀 Start!'}
+              {connectedCount < 2 ? <span className="inline-flex items-center gap-1"><Icon name="clock" size={14}/> Need 2+ players</span> : <span className="inline-flex items-center gap-1"><Icon name="arrow" size={14}/> Start</span>}
             </button>
           ) : (
             <div className="flex-1 text-center text-slate-400 text-xs font-body py-2
                             bg-white/5 rounded-xl border border-white/10 animate-pulse">
-              👑 Waiting for host…
+              <Icon name="crown" size={13}/> Waiting for host…
             </div>
           )}
           <button
@@ -184,7 +185,7 @@ export default function LobbyPage() {
             className="btn-ghost text-xs px-3 py-2"
             id="invite-btn"
           >
-            🔗 Invite
+            <Icon name="link" size={13}/> Invite
           </button>
         </div>
       </div>
@@ -234,13 +235,13 @@ export default function LobbyPage() {
                   {isPlayerHost && (
                     <span className="text-[9px] px-1 py-0.5 bg-amber-400/20 text-amber-300
                                      rounded border border-amber-400/20 font-display">
-                      👑
+                      <Icon name="crown" size={12}/>
                     </span>
                   )}
                   {!player.connected && (
                     <span className="text-[9px] px-1 py-0.5 bg-red-500/20 text-red-400
                                      rounded border border-red-500/20">
-                      ⚡
+                      <Icon name="zap" size={12}/>
                     </span>
                   )}
                 </div>

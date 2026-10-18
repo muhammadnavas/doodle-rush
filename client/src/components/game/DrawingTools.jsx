@@ -1,4 +1,5 @@
 import { useGame } from '../../context/GameContext';
+import Icon from '../ui/Icon';
 
 const COLORS = [
   '#111827', '#ef4444', '#f97316', '#eab308', '#22c55e',
@@ -10,8 +11,8 @@ const COLORS = [
 const BRUSH_SIZES = [4, 8, 14, 22, 32];
 
 const TOOLS = [
-  { id: 'brush',  emoji: '🖌️', label: 'Brush'  },
-  { id: 'eraser', emoji: '🧹', label: 'Eraser' },
+  { id: 'brush',  icon: 'pencil', label: 'Brush'  },
+  { id: 'eraser', icon: 'eraser', label: 'Eraser' },
 ];
 
 export default function DrawingTools({
@@ -41,7 +42,7 @@ export default function DrawingTools({
             className={`tool-btn text-sm w-9 h-9 sm:w-10 sm:h-10
               ${tool === t.id ? 'tool-btn-active' : ''}`}
           >
-            {t.emoji}
+            <Icon name={t.icon} size={17} />
           </button>
         ))}
       </div>
@@ -103,7 +104,7 @@ export default function DrawingTools({
         aria-label="Undo last stroke (Ctrl+Z)"
         title="Undo (Ctrl+Z)"
       >
-        ↩
+        <Icon name="undo" size={16} />
       </button>
 
       {/* ── Clear ── */}
@@ -112,7 +113,7 @@ export default function DrawingTools({
         className="btn-danger text-xs px-2.5 py-1.5 flex items-center gap-1 flex-shrink-0 whitespace-nowrap"
         aria-label="Clear canvas"
       >
-        🗑 <span className="hidden xs:inline">Clear</span>
+        <Icon name="trash" size={14} /> <span className="hidden xs:inline">Clear</span>
       </button>
     </div>
   );

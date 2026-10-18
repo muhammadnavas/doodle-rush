@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '../../context/GameContext';
+import Icon from '../ui/Icon';
 
-const MEDALS = ['🥇', '🥈', '🥉'];
+const MEDALS = ['gold', 'silver', 'bronze'];
 
 export default function GameEnd() {
   const { state, resetGame } = useGame();
@@ -29,7 +30,7 @@ export default function GameEnd() {
                     bg-slate-900/90 backdrop-blur-md rounded-xl overflow-hidden p-2">
       <div className="glass-panel p-4 w-full max-w-sm animate-pop-in text-center
                       max-h-full overflow-y-auto">
-        <div className="text-3xl mb-1">🏆</div>
+        <div className="flex justify-center mb-1 text-amber-300"><Icon name="trophy" size={30}/></div>
         <h1 className="text-xl font-display font-[900] text-white mb-0.5">
           Game Over!
         </h1>
@@ -53,7 +54,7 @@ export default function GameEnd() {
                   ${isMe      ? 'ring-2 ring-brand-400/50' : ''}
                 `}
               >
-                <span className="text-base w-6 flex-shrink-0">{MEDALS[idx] ?? `${idx + 1}.`}</span>
+                <span className="text-base w-6 flex-shrink-0">{MEDALS[idx] ? <Icon name="medal" size={17} className={idx === 0 ? "text-amber-300" : idx === 1 ? "text-slate-300" : "text-orange-300"} /> : `${idx + 1}.`}</span>
                 <span className={`flex-1 text-left font-display font-bold text-xs
                   ${isMe ? 'text-brand-300' : 'text-white'}`}>
                   {player.nickname}
@@ -69,7 +70,7 @@ export default function GameEnd() {
 
         <div className="flex gap-2 justify-center">
           <button onClick={handleHome} className="btn-primary px-4 py-2 text-xs">
-            🏠 Back to Home
+            <Icon name="home" size={14}/> Back to Home
           </button>
         </div>
       </div>

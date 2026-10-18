@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../../context/GameContext';
 import { useSocketContext } from '../../context/SocketContext';
 import { CLIENT_EVENTS } from '../../constants/events';
+import Icon from '../ui/Icon';
 
 /**
  * ChatPanel — shows chat messages and guess input.
@@ -62,7 +63,7 @@ export default function ChatPanel() {
           </p>
         ) : hasGuessed ? (
           <p className="text-center text-xs text-emerald-400 font-body py-1">
-            🎉 You guessed it! Keep chatting…
+            <Icon name="check" size={14}/> You guessed it! Keep chatting…
           </p>
         ) : (
           <form onSubmit={sendMessage} className="flex gap-2">
@@ -79,7 +80,7 @@ export default function ChatPanel() {
               id="chat-input"
             />
             <button type="submit" className="btn-primary px-3 py-2 text-sm">
-              ➤
+              <Icon name="send" size={16}/> 
             </button>
           </form>
         )}
@@ -93,7 +94,7 @@ function ChatMessage({ msg, mySocketId }) {
     case 'guessed':
       return (
         <div className="flex items-center gap-2 py-0.5 animate-slide-up">
-          <span className="text-lg">🎉</span>
+          <span className="text-emerald-300"><Icon name="check" size={18}/></span>
           <span className="text-emerald-300 text-sm font-display font-bold">
             {msg.nickname} guessed the word!
             <span className="ml-2 text-xs text-emerald-400 font-body">+{msg.points} pts</span>
@@ -104,7 +105,7 @@ function ChatMessage({ msg, mySocketId }) {
     case 'your_correct':
       return (
         <div className="flex items-center gap-2 py-0.5 bg-emerald-500/20 rounded-lg px-2 animate-bounce-in">
-          <span className="text-lg">✅</span>
+          <span className="text-emerald-300"><Icon name="check" size={18}/></span>
           <span className="text-emerald-200 text-sm font-display font-bold">
             You got it! +{msg.points} pts
           </span>

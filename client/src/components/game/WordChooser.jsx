@@ -1,6 +1,7 @@
 import { useGame } from '../../context/GameContext';
 import { useSocketContext } from '../../context/SocketContext';
 import { CLIENT_EVENTS } from '../../constants/events';
+import Icon from '../ui/Icon';
 
 export default function WordChooser() {
   const { state } = useGame();
