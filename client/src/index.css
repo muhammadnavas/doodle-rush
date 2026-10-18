@@ -601,3 +601,18 @@
   .dr-game .dr-word-card>div:last-child{gap:7px}
   .dr-game .dr-word-option{min-height:39px;padding:8px 12px!important;border-radius:10px!important}
 }
+
+
+/* Refine the landing hero now that the large headline has been removed */
+.dr-home .dr-copy{min-width:0;max-width:680px}
+.dr-home .dr-copy .dr-eyebrow{display:flex;align-items:center;gap:10px;line-height:1.5}
+.dr-home .dr-copy .dr-description{max-width:640px;margin:16px 0 0;font-size:clamp(14px,1.35vw,17px);line-height:1.75;color:#b8c3d3}
+.dr-home .dr-copy .dr-motto{display:flex;align-items:center;flex-wrap:wrap;margin-top:17px;gap:9px;color:#e9bd65}
+@media(max-width:640px){
+  .dr-home .dr-layout{padding-top:22px;gap:22px}
+  .dr-home .dr-copy{padding:0 1px}
+  .dr-home .dr-copy .dr-eyebrow{font-size:9px;letter-spacing:1.2px;gap:8px}
+  .dr-home .dr-copy .dr-description{margin-top:12px;font-size:14px;line-height:1.65}
+  .dr-home .dr-copy .dr-motto{margin-top:14px;gap:7px;font-size:9px}
+  .dr-home .dr-card{margin-top:0}
+}
