@@ -174,7 +174,7 @@ export default function GamePage() {
                   : 'text-slate-400 hover:text-slate-200'
                 }`}
             >
-              <><Icon name={tab === 'chat' ? 'sparkles' : 'users'} size={15} /> {tab === 'chat' ? 'Chat' : 'Players'}</>
+              <><Icon name={tab === 'chat' ? 'message' : 'users'} size={15} /> {tab === 'chat' ? 'Chat' : 'Players'}</>
             </button>
           ))}
         </div>
