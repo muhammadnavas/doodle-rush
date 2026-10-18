@@ -168,9 +168,9 @@ export default function GamePage() {
             <button
               key={tab}
               onClick={() => setMobileTab(tab)}
-              className={`flex-1 py-2 text-xs font-display font-bold uppercase tracking-wider transition-colors
+              className={`flex-1 inline-flex items-center justify-center gap-2 py-2.5 text-xs font-display font-bold uppercase tracking-wider transition-colors
                 ${mobileTab === tab
-                  ? 'text-brand-300 border-b-2 border-brand-400 bg-brand-500/10'
+                  ? 'text-amber-300 border-b-2 border-amber-300 bg-amber-300/10'
                   : 'text-slate-400 hover:text-slate-200'
                 }`}
             >

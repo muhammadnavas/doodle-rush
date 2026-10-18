@@ -579,3 +579,25 @@
   }
   .dr-home .dr-card{margin-bottom:0}
 }
+
+
+/* Align game navigation icons with their labels and compact the word chooser on phones */
+.dr-game .flex.lg\\:hidden > .flex.border-t.border-b button{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-width:0;line-height:1.2;white-space:nowrap;
+}
+.dr-game .flex.lg\\:hidden > .flex.border-t.border-b button svg{
+  display:block;flex:0 0 16px;width:16px;height:16px;
+}
+@media(max-width:640px){
+  .dr-game .dr-word-card{
+    max-height:100%;overflow-y:auto;padding:13px 14px!important;
+    border-radius:16px!important;
+  }
+  .dr-game .dr-word-icon{width:34px;height:34px;margin:0 auto 7px;border-radius:11px}
+  .dr-game .dr-word-kicker{font-size:8px;margin-bottom:3px;letter-spacing:1.8px}
+  .dr-game .dr-word-title{font-size:21px;line-height:1.15}
+  .dr-game .dr-word-description{margin:5px 0 10px;font-size:11px;line-height:1.35}
+  .dr-game .dr-word-card>div:last-child{gap:7px}
+  .dr-game .dr-word-option{min-height:39px;padding:8px 12px!important;border-radius:10px!important}
+}
