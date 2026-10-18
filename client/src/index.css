@@ -497,8 +497,8 @@
 
 /* Final consistency pass: choose-word and waiting states */
 .dr-game .dr-word-overlay{
-  position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;
-  padding:clamp(12px,3vw,24px);border-radius:inherit;overflow-y:auto;
+  position:absolute;inset:6px;z-index:35;display:flex;align-items:center;justify-content:center;
+  padding:clamp(12px,3vw,24px);border-radius:12px;overflow-y:auto;
   background:rgba(4,10,19,.78)!important;backdrop-filter:blur(7px);
 }
 .dr-game .dr-word-card{
@@ -550,3 +550,5 @@
  .dr-game .dr-choosing-wait-card{padding:18px 14px}
  .dr-game .dr-choosing-wait-title{font-size:14px}
 }
+
+@media(min-width:1024px){.dr-game .dr-word-overlay{inset:8px}}
