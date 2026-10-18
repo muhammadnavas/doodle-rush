@@ -422,3 +422,8 @@
 @media(max-width:1023px){.dr-game>header{padding:6px 9px!important;min-height:48px!important}.dr-game .flex.lg\:hidden{background:var(--dr-bg)}.dr-game .flex.lg\:hidden>div:first-child{padding:7px!important}.dr-game .flex.lg\:hidden>div:nth-of-type(2) button{min-height:42px}.dr-game .flex.lg\:hidden>div:nth-of-type(3) button{padding:11px 8px;min-height:42px}.dr-lobby>header{padding:10px 14px!important}.dr-lobby>div:nth-of-type(2){padding:12px!important}}
 @media(max-width:640px){.dr-lobby{height:100dvh!important;width:100%!important}.dr-lobby>div:nth-of-type(2){padding:11px!important}.dr-lobby .grid.grid-cols-2{gap:8px}.dr-lobby .grid.grid-cols-1.sm\:grid-cols-2{gap:7px}.dr-lobby .grid.grid-cols-1.sm\:grid-cols-2>div{padding:8px!important}.dr-game>header{min-height:45px!important;padding:5px 8px!important}.dr-game .flex.lg\:hidden>div:first-child{height:auto;max-height:34vh}.dr-game .flex.lg\:hidden>div:nth-of-type(2) button{font-size:11px}.dr-game .flex.lg\:hidden>div:nth-of-type(3) button{font-size:11px}.dr-game .flex.lg\:hidden .overflow-y-auto{overscroll-behavior:contain}.dr-game input,.dr-game textarea{font-size:16px!important}}
 @media(prefers-reduced-motion:reduce){.dr-lobby *,.dr-game *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Landing-page cleanup requested: no feature strip, footer, or top header */
+.dr-home>.dr-header,
+.dr-home>.dr-features,
+.dr-home>.dr-footer{display:none!important}
