@@ -674,3 +674,32 @@
   .dr-game .dr-color-palette{grid-template-columns:repeat(10,minmax(0,1fr))!important;max-width:none!important}
   .dr-game .dr-color-swatch{height:16px!important}
 }
+
+
+/* Compact word chooser modal: reduce its footprint on phone-sized canvases */
+@media(max-width:640px){
+  .dr-game .dr-word-overlay{padding:8px!important}
+  .dr-game .dr-word-card{
+    width:min(100%,300px)!important;
+    max-height:calc(100% - 16px)!important;
+    padding:12px 13px!important;
+    border-radius:14px!important;
+  }
+  .dr-game .dr-word-icon{
+    width:30px!important;height:30px!important;margin:0 auto 6px!important;border-radius:9px!important;
+  }
+  .dr-game .dr-word-icon svg{width:17px;height:17px}
+  .dr-game .dr-word-kicker{font-size:7px!important;letter-spacing:1.5px!important;margin-bottom:2px!important}
+  .dr-game .dr-word-title{font-size:19px!important;line-height:1.1!important}
+  .dr-game .dr-word-description{font-size:10px!important;line-height:1.3!important;margin:4px 0 9px!important}
+  .dr-game .dr-word-card>div:last-child{gap:6px!important}
+  .dr-game .dr-word-option{
+    min-height:35px!important;padding:7px 10px!important;border-radius:9px!important;font-size:13px!important;
+  }
+}
+@media(max-height:650px) and (max-width:640px){
+  .dr-game .dr-word-card{padding:9px 11px!important}
+  .dr-game .dr-word-icon{width:26px!important;height:26px!important;margin-bottom:4px!important}
+  .dr-game .dr-word-description{margin:3px 0 6px!important}
+  .dr-game .dr-word-option{min-height:31px!important;padding:5px 8px!important}
+}
