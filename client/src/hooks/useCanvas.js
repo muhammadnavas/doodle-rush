@@ -50,7 +50,6 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
       const parent = canvas.parentElement;
       if (!parent) return;
       const { width, height } = parent.getBoundingClientRect();
-      const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 3));
       // Snapshot before resizing: assigning canvas.width/height clears the bitmap.
       // Draw the snapshot back scaled to the new dimensions so strokes stay aligned.
       const previousWidth = canvas.width;
@@ -63,8 +62,8 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
         snapshotContext.drawImage(canvas, 0, 0);
       }
 
-      canvas.width = Math.max(1, Math.floor(width * dpr));
-      canvas.height = Math.max(1, Math.floor(height * dpr));
+      canvas.width = Math.max(1, Math.floor(width));
+      canvas.height = Math.max(1, Math.floor(height));
       if (ctxRef.current) {
         ctxRef.current.lineCap = 'round';
         ctxRef.current.lineJoin = 'round';
@@ -164,6 +163,7 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
       if (!isDrawer || !canvasRef.current) return;
       e.preventDefault();
       isDrawingRef.current = true;
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* Pointer capture is not available in every browser. */ }
       const point = getPoint(e, canvasRef.current);
       lastPointRef.current = point;
 
@@ -210,6 +210,7 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
       if (!isDrawingRef.current || !isDrawer) return;
       e.preventDefault();
       isDrawingRef.current = false;
+      try { if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* Pointer capture may already have been released. */ }
       lastPointRef.current = null;
 
       if (ctxRef.current) ctxRef.current.beginPath();
@@ -240,7 +241,7 @@ function applyOp(ctx, op) {
       _currentSize = op.size || 6;
       ctx.beginPath();
       ctx.strokeStyle = _currentColor;
-      ctx.lineWidth = _currentSize * (canvas.width / Math.max(1, canvas.clientWidth));
+      ctx.lineWidth = _currentSize;
       const canvas = ctx.canvas;
       ctx.moveTo(op.x * canvas.width, op.y * canvas.height);
       break;

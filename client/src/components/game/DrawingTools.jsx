@@ -7,7 +7,7 @@ const COLORS = [
   '#164e63', '#1e3a8a', '#4c1d95', '#831843', '#f1f5f9',
 ];
 
-const BRUSH_SIZES = [2, 4, 7, 11, 16];
+const BRUSH_SIZES = [4, 8, 14, 22, 32];
 
 const TOOLS = [
   { id: 'brush',  emoji: '🖌️', label: 'Brush'  },
@@ -25,7 +25,7 @@ export default function DrawingTools({
 
   return (
     /* Horizontally scrollable on mobile so nothing wraps awkwardly */
-    <div className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2
+    <div className="dr-drawing-tools flex items-center gap-2 px-2 sm:px-3 py-1.5 sm:py-2
                     bg-slate-800/90 border-t border-slate-700/60
                     overflow-x-auto scrollbar-none flex-shrink-0">
 
@@ -60,7 +60,7 @@ export default function DrawingTools({
                 ? 'border-brand-400 bg-brand-500/30'
                 : 'border-white/20 bg-white/10 hover:border-brand-300'
               }`}
-            style={{ width: 26, height: 26 }}
+            style={{ width: 25, height: 25 }}
           >
             <span
               className="rounded-full"

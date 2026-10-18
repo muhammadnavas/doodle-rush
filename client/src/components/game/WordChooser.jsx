@@ -18,24 +18,24 @@ export default function WordChooser() {
 
   return (
     <div className="absolute inset-0 flex items-center justify-center z-20
-                    bg-slate-900/55 backdrop-blur-[2px] rounded-xl p-2 sm:p-3">
-      <div className="glass-panel p-3 sm:p-4 w-full max-w-[min(88%,340px)] animate-pop-in text-center max-h-full overflow-y-auto">
-        <div className="text-xl sm:text-2xl mb-1">📝</div>
-        <h2 className="text-sm sm:text-base font-display font-bold text-white mb-0.5">
+                    bg-slate-950/65 rounded-xl p-2">
+      <div className="glass-panel p-3 w-full max-w-[280px] animate-pop-in text-center">
+        <div className="text-xl mb-1">📝</div>
+        <h2 className="text-sm font-display font-bold text-white mb-0.5">
           Choose a word!
         </h2>
-        <p className="text-slate-400 text-[10px] sm:text-[11px] mb-2 sm:mb-3 font-body">
+        <p className="text-slate-400 text-[10px] mb-2 font-body">
           Pick the word you want to draw
         </p>
 
-        <div className="flex flex-col gap-1.5 sm:gap-2">
+        <div className="flex flex-col gap-1.5">
           {state.wordChoices.map((word) => (
             <button
               key={word}
               onClick={() => handleChoose(word)}
               id={`word-choice-${word}`}
-              className="w-full min-h-10 py-2 rounded-lg font-display font-bold
-                         text-xs sm:text-sm text-white
+              className="w-full py-2 rounded-lg font-display font-bold
+                         text-sm text-white
                          bg-gradient-to-r from-brand-600 to-brand-500
                          hover:from-brand-500 hover:to-brand-400
                          border border-brand-400/30 shadow-md shadow-brand-500/20

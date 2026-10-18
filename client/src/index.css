@@ -431,19 +431,28 @@
 /* Remove the “Better with friends” promo block from the landing hero */
 .dr-home .dr-friends { display: none !important; }
 
-/* Mobile drawing workspace: prioritize paper and reduce visual noise */
-.dr-game{background:#0a1422!important;background-image:radial-gradient(ellipse at 50% 0%,#1b2b4055,transparent 48%)!important}
-.dr-game .bg-\[\#FFFBF0\]{background:#fffdf7!important;border:1px solid #d5d0c4!important;box-shadow:0 3px 14px #0002!important}
-.dr-game .glass-panel{background:#111d2bf2!important;border:1px solid #34455b!important;box-shadow:0 12px 32px #0004!important}
+/* Mobile drawing-first layout: larger canvas, compact controls, quieter overlays */
+.dr-game{background:#08111d!important;background-image:none!important}
+.dr-game .dr-playground{background:#fffdf6!important;border:1px solid #d8d5cd;border-radius:10px;box-shadow:0 3px 14px #0002}
+.dr-game .dr-playground canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.dr-game .dr-drawing-tools{gap:6px!important;background:#0d1929!important;border-top-color:#293a50!important}
+.dr-game .dr-drawing-tools .tool-btn{width:34px;height:34px;min-width:34px}
+.dr-game .dr-drawing-tools button{flex-shrink:0}
+.dr-game .dr-drawing-tools button[aria-pressed="true"],.dr-game .dr-drawing-tools .tool-btn-active{outline:2px solid #e9b957;outline-offset:1px}
+.dr-game .dr-playground .glass-panel{background:#101c2df7!important;border:1px solid #35465d!important;box-shadow:0 12px 35px #0004!important;backdrop-filter:blur(8px)}
+.dr-game .dr-playground .animate-pulse{animation:none!important}
 @media(max-width:1023px){
- .dr-game>div.flex.lg\:hidden{background:#0a1422!important}
- .dr-game .tool-btn{min-width:34px;min-height:34px}
- .dr-game .bg-\[\#FFFBF0\]{border-radius:9px!important}
+ .dr-game .dr-playground{border-radius:8px}
+ .dr-game .dr-drawing-tools{padding:5px 7px!important;gap:5px!important}
+ .dr-game .dr-drawing-tools .tool-btn{width:31px;height:31px;min-width:31px}
+ .dr-game .dr-drawing-tools [aria-label^="Brush size"]{width:24px!important;height:24px!important}
+ .dr-game .dr-drawing-tools [aria-label^="Color"]{width:17px!important;height:17px!important;border-radius:4px!important}
+ .dr-game .dr-drawing-tools>div[style*="max-width"]{max-width:155px!important}
+ .dr-game .dr-playground .backdrop-blur-sm{backdrop-filter:none!important}
 }
-@media(max-width:640px){
- .dr-game .flex.lg\:hidden>div.relative.flex-shrink-0{padding:5px 7px!important}
- .dr-game .flex.lg\:hidden>div:nth-of-type(2){min-height:38px}
- .dr-game .flex.lg\:hidden>div:nth-of-type(3){min-height:0}
- .dr-game .glass-panel{max-width:300px!important;padding:10px!important}
- .dr-game .glass-panel button{min-height:38px;padding-top:7px!important;padding-bottom:7px!important}
+@media(max-width:480px){
+ .dr-game .dr-drawing-tools{gap:4px!important}
+ .dr-game .dr-drawing-tools>div[style*="max-width"]{max-width:135px!important}
+ .dr-game .dr-drawing-tools .btn-danger{padding:5px 7px!important}
+ .dr-game .dr-playground .glass-panel{max-width:250px!important;padding:11px!important}
 }

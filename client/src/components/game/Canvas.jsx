@@ -52,7 +52,7 @@ export default function Canvas({ tool, color, brushSize, onUndo }) {
   }, [canDraw, handleUndo]);
 
   return (
-    <div className="relative w-full h-full bg-[#FFFBF0] rounded-xl overflow-hidden select-none">
+    <div className="dr-playground relative w-full h-full bg-[#FFFBF0] rounded-xl overflow-hidden select-none">
       <canvas
         ref={canvasRef}
         className={`w-full h-full ${canDraw ? (tool === 'eraser' ? 'canvas-erase' : 'canvas-draw') : 'canvas-view'}`}

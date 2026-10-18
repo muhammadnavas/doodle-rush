@@ -143,7 +143,7 @@ export default function GamePage() {
       <div className="flex lg:hidden flex-col flex-1 min-h-0 overflow-hidden">
 
         {/* Canvas — fixed vw-based height so the keyboard opening doesn't squish it */}
-        <div className="relative flex-shrink-0" style={{ height: 'clamp(220px, 48dvh, 390px)' }}>
+        <div className="relative flex-shrink-0" style={{ height: 'clamp(240px, 40dvh, 430px)' }}>
           <div className="absolute inset-0 p-1.5">
             <Canvas tool={tool} color={color} brushSize={brushSize} onUndo={undoRef} />
             <WordChooser />
