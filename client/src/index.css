@@ -616,3 +616,20 @@
   .dr-home .dr-copy .dr-motto{margin-top:14px;gap:7px;font-size:9px}
   .dr-home .dr-card{margin-top:0}
 }
+
+
+/* Brand wordmark in the home hero, replacing the removed marketing slogan */
+.dr-home .dr-brand-title{
+  margin:16px 0 0;
+  color:#f8f2e8;
+  font-size:clamp(38px,5vw,58px);
+  font-weight:1000;
+  line-height:1.04;
+  letter-spacing:-.055em;
+}
+.dr-home .dr-brand-title span{color:#f0bd50}
+.dr-home .dr-copy .dr-description{margin-top:12px}
+@media(max-width:640px){
+  .dr-home .dr-brand-title{margin-top:13px;font-size:clamp(34px,9.5vw,44px);line-height:1.05}
+  .dr-home .dr-copy .dr-description{margin-top:10px}
+}
