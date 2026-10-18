@@ -633,3 +633,19 @@
   .dr-home .dr-brand-title{margin-top:13px;font-size:clamp(34px,9.5vw,44px);line-height:1.05}
   .dr-home .dr-copy .dr-description{margin-top:10px}
 }
+
+
+/* Keep validation icons aligned inline with their error text on every screen */
+.dr-home .dr-error{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  line-height:1.45;
+}
+.dr-home .dr-error svg{
+  display:block;
+  flex:0 0 16px;
+  width:16px;
+  height:16px;
+  margin-top:2px;
+}
