@@ -1,4 +1,4 @@
-const DOODLINGS = [
+export const DOODLINGS = [
   { id: 'sunny', name: 'Sunny', color: '#f6c84f', accent: '#d98532', glow: '#ffe7a1' },
   { id: 'blaze', name: 'Blaze', color: '#ff654f', accent: '#c8323d', glow: '#ffc0a1' },
   { id: 'aqua', name: 'Aqua', color: '#45d5e8', accent: '#1984b8', glow: '#b8f7ff' },
