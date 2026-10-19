@@ -18,12 +18,12 @@ export default function GameHeader() {
                        bg-slate-800/90 border-b border-slate-700/60 backdrop-blur-md
                        min-h-[44px]">
 
-      {/* Logo — hidden on xs, visible from sm */}
-      <div className="flex items-center min-w-0 flex-shrink-0">
-        <span className="text-xs sm:text-base font-display font-[900] bg-gradient-to-r from-brand-400 to-accent-500
-                         bg-clip-text text-transparent whitespace-nowrap">
-          DoodleRush
+      {/* Round indicator replaces the logo to keep game context visible */}
+      <div className="flex flex-col items-start justify-center flex-shrink-0 min-w-[44px] sm:min-w-[86px]">
+        <span className="text-[10px] sm:text-xs font-display font-bold text-slate-200 whitespace-nowrap">
+          Round {state.roundIndex} of {state.totalRounds}
         </span>
+        <span className="text-[8px] sm:text-[10px] text-slate-500 uppercase tracking-wider">Game</span>
       </div>
 
       {/* Center — word / status */}
@@ -40,8 +40,6 @@ export default function GameHeader() {
               }
             </div>
             <div className="text-[9px] sm:text-xs text-slate-400 font-body leading-tight">
-              {/* Show round on xs, more detail from sm */}
-              <span className="hidden sm:inline">Round {state.roundIndex}/{state.totalRounds} · </span>
               {isDrawer
                 ? <span className="text-brand-300 font-semibold">You're drawing!</span>
                 : <span className="truncate">{state.drawerNickname} is drawing</span>
@@ -58,13 +56,6 @@ export default function GameHeader() {
 
         {state.gameState === 'ROUND_END' && (
           <p className="text-xs sm:text-sm text-amber-300 font-display font-bold">Round ended!</p>
-        )}
-
-        {/* Mobile round badge */}
-        {state.gameState === 'DRAWING' && (
-          <span className="sm:hidden text-[9px] text-slate-500 font-mono">
-            R{state.roundIndex}/{state.totalRounds}
-          </span>
         )}
       </div>
 
