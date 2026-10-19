@@ -4,7 +4,7 @@ import { useSocketContext } from '../context/SocketContext';
 import { useGame } from '../context/GameContext';
 import { CLIENT_EVENTS, SERVER_EVENTS } from '../constants/events';
 import Icon from '../components/ui/Icon';
-import CharacterAvatar, { CharacterPicker } from '../components/shared/Doodling';
+import CharacterAvatar, { CharacterPicker, DOODLINGS } from '../components/shared/Doodling';
 
 const MAX_PLAYERS_OPTIONS = [4, 6, 8, 10];
 const ROUND_OPTIONS = [2, 3, 4, 5];
@@ -18,7 +18,7 @@ export default function LandingPage() {
   const { state, dispatch } = useGame();
 
   const [nickname, setNickname] = useState('');
-  const [characterId, setCharacterId] = useState(() => localStorage.getItem('doodlerush_character') || 'sunny');
+  const [characterId, setCharacterId] = useState(() => { const saved = localStorage.getItem('doodlerush_character'); return DOODLINGS.some((character) => character.id === saved) ? saved : 'sunny'; });
   const [savedNickname, setSavedNickname] = useState(() => localStorage.getItem('doodlerush_nickname') || '');
   const [roomCode, setRoomCode] = useState('');
   const [mode, setMode] = useState(null); // 'create' | 'join'

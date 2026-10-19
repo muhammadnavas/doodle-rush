@@ -978,7 +978,7 @@
 .dr-character-picker{margin:12px 0 4px;padding:11px 12px;border:1px solid rgba(148,163,184,.18);border-radius:15px;background:rgba(13,25,43,.72);min-width:0}
 .dr-character-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:#9eabc0;font-size:9px;font-weight:900;letter-spacing:1.5px}
 .dr-character-picker-head strong{color:#efbb4f;font-size:11px;letter-spacing:.3px}
-.dr-character-options{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.dr-character-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
 .dr-character-option{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 1px 4px;border:1px solid transparent;border-radius:10px;background:rgba(255,255,255,.025);color:#aebbd0;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
 .dr-character-option svg{display:block;max-width:100%;height:auto}
 .dr-character-option span{font-size:9px;font-weight:800;line-height:1.1}
