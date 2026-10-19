@@ -21,6 +21,8 @@ export default function DrawingTools({ tool, setTool, color, setColor, brushSize
   const isDrawingPhase = state.gameState === 'DRAWING';
   if (!isDrawer || !isDrawingPhase) return null;
 
+  const squareButtonStyle = { aspectRatio: '1 / 1', height: 'auto', minHeight: 0, alignSelf: 'center' };
+
   return (
     <div className="dr-drawing-tools flex flex-col gap-2 px-2 sm:px-3 py-2 bg-slate-800/90 border-t border-slate-700/60 flex-shrink-0">
       <div className="dr-tool-controls flex items-center gap-2 min-w-0">
@@ -28,7 +30,8 @@ export default function DrawingTools({ tool, setTool, color, setColor, brushSize
           {TOOLS.map((t) => (
             <button key={t.id} onClick={() => setTool(t.id)} title={t.label} aria-label={t.label}
               aria-pressed={tool === t.id}
-              className={`tool-btn text-sm !w-7 !h-7 sm:!w-8 sm:!h-8 ${tool === t.id ? 'tool-btn-active' : ''}`}>
+              className={`tool-btn text-sm !w-7 !h-7 sm:!w-8 sm:!h-8 !aspect-square ${tool === t.id ? 'tool-btn-active' : ''}`}
+              style={squareButtonStyle}>
               <Icon name={t.icon} size={17} />
             </button>
           ))}
@@ -46,7 +49,7 @@ export default function DrawingTools({ tool, setTool, color, setColor, brushSize
           {BRUSH_SIZES.map((size) => (
             <button key={size} onClick={() => setBrushSize(size)} aria-label={`Brush size ${size}`}
               aria-pressed={brushSize === size}
-              className={`flex items-center justify-center transition-all duration-150 border-2 flex-shrink-0 ${brushSize === size ? 'border-amber-300 bg-amber-400/15' : 'border-white/20 bg-white/5 hover:border-amber-200'}`}
+              className={`flex items-center justify-center transition-all duration-150 border-2 flex-shrink-0 aspect-square ${brushSize === size ? 'border-amber-300 bg-amber-400/15' : 'border-white/20 bg-white/5 hover:border-amber-200'}`}
               style={{ width: 26, height: 26, minWidth: 26, minHeight: 26, borderRadius: 7 }}>
               <span className="rounded-full" style={{
                 width: Math.max(3, size * 0.55), height: Math.max(3, size * 0.55),
@@ -56,10 +59,10 @@ export default function DrawingTools({ tool, setTool, color, setColor, brushSize
           ))}
         </div>
         <div className="h-6 w-px bg-white/15 flex-shrink-0" />
-        <button onClick={onUndo} className="tool-btn flex-shrink-0" aria-label="Undo last stroke (Ctrl+Z)" title="Undo (Ctrl+Z)">
+        <button onClick={onUndo} className="tool-btn flex-shrink-0 aspect-square" style={squareButtonStyle} aria-label="Undo last stroke (Ctrl+Z)" title="Undo (Ctrl+Z)">
           <Icon name="undo" size={17} />
         </button>
-        <button onClick={onClear} className="dr-clear-btn flex items-center justify-center flex-shrink-0" aria-label="Clear canvas" title="Clear canvas">
+        <button onClick={onClear} className="dr-clear-btn flex items-center justify-center flex-shrink-0 aspect-square" style={squareButtonStyle} aria-label="Clear canvas" title="Clear canvas">
           <Icon name="trash" size={17} />
         </button>
       </div>
