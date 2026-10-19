@@ -28,7 +28,7 @@ export default function DrawingTools({ tool, setTool, color, setColor, brushSize
           {TOOLS.map((t) => (
             <button key={t.id} onClick={() => setTool(t.id)} title={t.label} aria-label={t.label}
               aria-pressed={tool === t.id}
-              className={`tool-btn text-sm w-9 h-9 sm:w-10 sm:h-10 ${tool === t.id ? 'tool-btn-active' : ''}`}>
+              className={`tool-btn text-sm !w-7 !h-7 sm:!w-8 sm:!h-8 ${tool === t.id ? 'tool-btn-active' : ''}`}>
               <Icon name={t.icon} size={17} />
             </button>
           ))}
@@ -44,13 +44,13 @@ export default function DrawingTools({ tool, setTool, color, setColor, brushSize
           <span style={{ backgroundColor: color }} />
         </button>
         <div className="h-6 w-px bg-white/15 flex-shrink-0" />
-        <div className="dr-brush-sizes flex items-center gap-1 flex-1 min-w-0">
+        <div className="dr-brush-sizes flex items-center gap-1 flex-shrink-0">
           {BRUSH_SIZES.map((size) => (
             <button key={size} onClick={() => setBrushSize(size)} aria-label={`Brush size ${size}`}
               aria-pressed={brushSize === size}
               className={`flex items-center justify-center rounded-full transition-all duration-150 border-2 flex-shrink-0
                 ${brushSize === size ? 'border-amber-300 bg-amber-400/15' : 'border-white/20 bg-white/5 hover:border-amber-200'}`}
-              style={{ width: 25, height: 25 }}>
+              style={{ width: 26, height: 26 }}>
               <span className="rounded-full" style={{
                 width: Math.max(3, size * 0.55), height: Math.max(3, size * 0.55),
                 backgroundColor: tool === 'eraser' ? '#9baac0' : color,

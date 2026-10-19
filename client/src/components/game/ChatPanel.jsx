@@ -14,11 +14,17 @@ export default function ChatPanel() {
   const { state } = useGame();
   const { socket } = useSocketContext();
   const [input, setInput] = useState('');
+  const [drawingReaction, setDrawingReaction] = useState(null);
   const bottomRef = useRef(null);
 
   const isDrawer = state.mySocketId === state.drawerId;
   const isActiveTurn = state.gameState === 'CHOOSING_WORD' || state.gameState === 'DRAWING';
   const hasGuessed = state.gameState === 'DRAWING' && state.hasGuessedThisRound;
+
+  // One reaction per player per drawing; reset when the next turn begins.
+  useEffect(() => {
+    setDrawingReaction(null);
+  }, [state.roundIndex, state.drawerId, state.gameState]);
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
@@ -40,8 +46,30 @@ export default function ChatPanel() {
 
   return (
     <div className="flex flex-col h-full">
+      {!isDrawer && state.gameState === 'DRAWING' && !drawingReaction && (
+        <div className="flex flex-shrink-0 items-center justify-between gap-2 border-b border-slate-700/60 bg-slate-900/50 px-3 py-2">
+          <span className="text-[11px] text-slate-400">Rate this drawing</span>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setDrawingReaction('like')} aria-label="Like drawing" title="Like drawing"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-400/30 bg-emerald-500/15 text-emerald-300 transition-colors hover:bg-emerald-500/25 active:scale-95">
+              <Icon name="thumb-up" size={17} />
+            </button>
+            <button type="button" onClick={() => setDrawingReaction('dislike')} aria-label="Dislike drawing" title="Dislike drawing"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-400/30 bg-rose-500/15 text-rose-300 transition-colors hover:bg-rose-500/25 active:scale-95">
+              <Icon name="thumb-down" size={17} />
+            </button>
+          </div>
+        </div>
+      )}
+      {drawingReaction && !isDrawer && state.gameState === 'DRAWING' && (
+        <div className="flex flex-shrink-0 items-center gap-2 border-b border-slate-700/60 px-3 py-1.5 text-xs text-slate-400">
+          <Icon name={drawingReaction === 'like' ? 'thumb-up' : 'thumb-down'} size={14} />
+          <span>You {drawingReaction === 'like' ? 'liked' : 'disliked'} this drawing</span>
+        </div>
+      )}
+
       {/* Messages list */}
-      <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1">
+      <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 space-y-1">
         {state.chatMessages.length === 0 && (
           <p className="text-center text-slate-500 text-xs mt-4 font-body">
             Game chat will appear here
