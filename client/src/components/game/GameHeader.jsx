@@ -19,8 +19,8 @@ export default function GameHeader() {
                        min-h-[44px]">
 
       {/* Logo — hidden on xs, visible from sm */}
-      <div className="hidden sm:flex items-center min-w-[90px] flex-shrink-0">
-        <span className="text-base font-display font-[900] bg-gradient-to-r from-brand-400 to-accent-500
+      <div className="flex items-center min-w-0 flex-shrink-0">
+        <span className="text-xs sm:text-base font-display font-[900] bg-gradient-to-r from-brand-400 to-accent-500
                          bg-clip-text text-transparent whitespace-nowrap">
           DoodleRush
         </span>

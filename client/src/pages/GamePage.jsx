@@ -29,9 +29,6 @@ export default function GamePage() {
   // Distinguish a direct deep link from leaving an already joined game.
   const hadRoomRef = useRef(false);
 
-  // Mobile tab state: 'players' | 'chat'
-  const [mobileTab, setMobileTab] = useState('chat');
-
   const [viewportHeight, setViewportHeight] = useState('100vh');
 
   // Handle dynamic viewport height and scroll locking on mobile
@@ -80,22 +77,10 @@ export default function GamePage() {
     });
   }, [state.roomCode, roomCode, navigate]);
 
-  // Auto-switch to chat tab when someone guesses
-  useEffect(() => {
-    const last = state.chatMessages[state.chatMessages.length - 1];
-    if (last?.type === 'guessed' || last?.type === 'your_correct') {
-      setMobileTab('chat');
-    }
-  }, [state.chatMessages]);
-
   const handleClearCanvas = () => {
     if (!socket || !state.roomCode) return;
     socket.emit(CLIENT_EVENTS.CLEAR_CANVAS, { roomCode: state.roomCode });
   };
-
-  const unreadGuesses = state.chatMessages.filter(
-    (m) => m.type === 'guessed' || m.type === 'your_correct'
-  ).length;
 
   return (
     <div
@@ -162,34 +147,16 @@ export default function GamePage() {
           onUndo={() => undoRef.current?.()}
         />
 
-        {/* Tab bar */}
-        <div className="flex border-t border-b border-slate-700/60 bg-slate-800/80 flex-shrink-0">
-          {['chat', 'players'].map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setMobileTab(tab)}
-              className={`flex-1 inline-flex items-center justify-center gap-2 py-2.5 text-xs font-display font-bold uppercase tracking-wider transition-colors
-                ${mobileTab === tab
-                  ? 'text-amber-300 border-b-2 border-amber-300 bg-amber-300/10'
-                  : 'text-slate-400 hover:text-slate-200'
-                }`}
-            >
-              <><Icon name={tab === 'chat' ? 'message' : 'users'} size={15} /> {tab === 'chat' ? 'Chat' : 'Players'}</>
-            </button>
-          ))}
-        </div>
-
-        {/* Tab content — fills remaining space */}
-        <div className="flex-1 min-h-0 overflow-hidden">
-          {mobileTab === 'chat' ? (
-            <div className="h-full flex flex-col">
-              <ChatPanel />
-            </div>
-          ) : (
-            <div className="h-full overflow-y-auto">
-              <PlayerList />
-            </div>
-          )}
+        {/* Compact side-by-side room panels, inspired by classic drawing games */}
+        <div className="dr-mobile-panels flex-1 min-h-0 overflow-hidden">
+          <section className="dr-mobile-panel dr-mobile-players min-w-0 min-h-0 overflow-hidden" aria-label="Players">
+            <div className="dr-mobile-panel-heading"><Icon name="users" size={13} /><span>Players</span><span className="dr-mobile-count">{state.players.filter((p) => p.connected).length}</span></div>
+            <div className="dr-mobile-panel-body"><PlayerList /></div>
+          </section>
+          <section className="dr-mobile-panel dr-mobile-chat min-w-0 min-h-0 overflow-hidden" aria-label="Game chat">
+            <div className="dr-mobile-panel-heading"><Icon name="message" size={13} /><span>Chat &amp; guesses</span></div>
+            <div className="dr-mobile-panel-body"><ChatPanel /></div>
+          </section>
         </div>
       </div>
     </div>

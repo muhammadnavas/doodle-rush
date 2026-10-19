@@ -747,3 +747,60 @@
     background:linear-gradient(145deg,#17263c 0%,#101c2e 52%,#0c1728 100%)!important;
   }
 }
+
+
+/* Mobile game room: classic canvas-first layout with persistent player + chat columns */
+.dr-mobile-panels{
+  display:grid;
+  grid-template-columns:minmax(0, .92fr) minmax(0, 1.08fr);
+  border-top:1px solid rgba(100,116,139,.38);
+  background:#081321;
+}
+.dr-mobile-panel{
+  display:flex;
+  flex-direction:column;
+  background:rgba(15,28,46,.72);
+}
+.dr-mobile-players{border-right:1px solid rgba(100,116,139,.38)}
+.dr-mobile-panel-heading{
+  display:flex;align-items:center;gap:6px;
+  min-height:30px;padding:5px 7px;
+  color:#edc56e;background:#172438;
+  border-bottom:1px solid rgba(100,116,139,.32);
+  font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;
+}
+.dr-mobile-panel-heading svg{flex-shrink:0}
+.dr-mobile-panel-heading span:nth-child(2){overflow:hidden;text-overflow:ellipsis}
+.dr-mobile-count{
+  margin-left:auto;padding:1px 5px;border-radius:999px;
+  background:rgba(237,197,110,.13);color:#edc56e;font-size:9px;
+}
+.dr-mobile-panel-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.dr-mobile-players .dr-mobile-panel-body>.flex{padding:5px;gap:4px}
+.dr-mobile-players .dr-mobile-panel-body h3{font-size:8px;margin-bottom:3px}
+.dr-mobile-players .player-card{min-width:0;border-radius:8px!important}
+.dr-mobile-players .player-card>div:nth-child(3){min-width:0}
+.dr-mobile-players .player-card .rounded-full{width:21px;height:21px;font-size:9px}
+.dr-mobile-players .player-card .text-xs{font-size:10px;line-height:1.2}
+.dr-mobile-players .player-card .text-\[10px\]{font-size:9px}
+.dr-mobile-chat .dr-mobile-panel-body>.flex{height:100%;min-height:0}
+.dr-mobile-chat .dr-mobile-panel-body .overflow-y-auto{padding:6px!important}
+.dr-mobile-chat .dr-mobile-panel-body .text-sm{font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+.dr-mobile-chat .dr-mobile-panel-body .text-xs{font-size:9px}
+.dr-mobile-chat .dr-mobile-panel-body form{gap:4px}
+.dr-mobile-chat .dr-mobile-panel-body form input{min-width:0;padding:7px 6px;font-size:12px;border-radius:8px}
+.dr-mobile-chat .dr-mobile-panel-body form button{min-width:30px;padding:6px;border-radius:8px}
+.dr-mobile-chat .dr-mobile-panel-body form button svg{width:13px;height:13px}
+.dr-mobile-chat .dr-mobile-panel-body>div:last-child{padding:5px;border-top:1px solid rgba(100,116,139,.28)}
+.dr-game .dr-playground{border:1px solid rgba(148,163,184,.28);border-radius:10px}
+.dr-game header{min-height:42px}
+@media(max-width:380px){
+  .dr-mobile-panels{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)}
+  .dr-mobile-panel-heading{gap:4px;padding-inline:5px;font-size:8px}
+  .dr-mobile-players .player-card{gap:4px!important;padding:5px!important}
+  .dr-mobile-players .player-card .text-xs{font-size:9px}
+}
+@media(min-width:1024px){
+  .dr-mobile-panels{display:none}
+}
