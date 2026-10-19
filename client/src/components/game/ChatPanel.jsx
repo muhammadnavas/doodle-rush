@@ -5,12 +5,6 @@ import { CLIENT_EVENTS } from '../../constants/events';
 import Icon from '../ui/Icon';
 import CharacterAvatar from '../shared/Doodling';
 
-/**
- * ChatPanel — shows chat messages and guess input.
- *
- * Players who have already guessed see a different message placeholder.
- * Drawer sees chat but cannot guess.
- */
 export default function ChatPanel() {
   const { state } = useGame();
   const { socket } = useSocketContext();
@@ -40,7 +34,8 @@ export default function ChatPanel() {
     setInput('');
   };
 
-  const canType = state.gameState === 'DRAWING' && !isDrawer;
+  const canGuess = state.gameState === 'DRAWING' && !isDrawer && !hasGuessed;
+  const canChat = state.gameState === 'DRAWING' && !isDrawer;
 
   return (
     <div className="flex flex-col h-full min-h-0 w-full min-w-0">
@@ -66,12 +61,9 @@ export default function ChatPanel() {
         </div>
       )}
 
-      {/* Messages */}
       <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overscroll-contain px-2.5 py-2 space-y-1">
         {state.chatMessages.length === 0 && (
-          <p className="text-center text-slate-500 text-xs mt-4 font-body">
-            Game chat will appear here
-          </p>
+          <p className="text-center text-slate-500 text-xs mt-4 font-body">Game chat will appear here</p>
         )}
         {state.chatMessages.map((msg, i) => (
           <ChatMessage key={i} msg={msg} mySocketId={state.mySocketId} players={state.players} />
@@ -79,7 +71,6 @@ export default function ChatPanel() {
         <div ref={bottomRef} />
       </div>
 
-      {/* Compact composer: fixed icon box, no inherited oversized button padding. */}
       <div className="flex-shrink-0 border-t border-slate-700/60 px-2.5 py-2">
         {isDrawer && isActiveTurn ? (
           <p className="text-center text-xs text-slate-500 font-body py-1">
@@ -87,31 +78,36 @@ export default function ChatPanel() {
               ? 'Choose a word first — chat is disabled during your turn.'
               : "You're drawing — watch others guess!"}
           </p>
-        ) : hasGuessed ? (
-          <p className="text-center text-xs text-emerald-400 font-body py-1">
-            <Icon name="check" size={14} /> You guessed it! Keep chatting…
-          </p>
         ) : (
-          <form onSubmit={sendMessage} className="flex w-full min-w-0 items-center gap-1.5">
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={canType ? 'Type your guess…' : 'Chat…'}
-              maxLength={100}
-              className="chat-composer-input block h-11 min-h-0 min-w-0 flex-1 w-0 px-3 py-2 rounded-xl
-                         bg-slate-950/50 border border-slate-600 text-white placeholder-white/40
-                         text-base font-body focus:outline-none focus:border-brand-400 transition-colors"
-              aria-label="Message input"
-              id="chat-input"
-            />
-            <button type="submit" aria-label="Send message" title="Send message"
-              className="chat-composer-send flex h-11 w-11 min-h-0 min-w-0 flex-shrink-0 items-center justify-center
-                         rounded-xl border border-fuchsia-400/40 bg-fuchsia-500 text-white hover:bg-fuchsia-400
-                         active:scale-95">
-              <Icon name="send" size={18} />
-            </button>
-          </form>
+          <>
+            {hasGuessed && (
+              <div className="flex items-center justify-center gap-1.5 mb-2 text-[11px] text-emerald-400">
+                <span className="inline-flex h-4 w-4 items-center justify-center flex-shrink-0" aria-hidden="true">
+                  <Icon name="check" size={14} />
+                </span>
+                <span>You guessed it! You can keep chatting.</span>
+              </div>
+            )}
+            <form onSubmit={sendMessage} className="flex w-full min-w-0 items-center gap-1.5">
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={canGuess ? 'Type your guess…' : canChat ? 'Chat with players…' : 'Chat…'}
+                maxLength={100}
+                className="chat-composer-input block h-11 min-h-0 min-w-0 flex-1 w-0 px-3 py-2 rounded-xl
+                           bg-slate-950/50 border border-slate-600 text-white placeholder-white/40
+                           text-base font-body focus:outline-none focus:border-brand-400 transition-colors"
+                aria-label={canGuess ? 'Enter your guess or chat message' : 'Chat message'}
+                id="chat-input"
+              />
+              <button type="submit" aria-label="Send message" title="Send message"
+                className="chat-composer-send flex h-11 w-11 min-h-0 min-w-0 flex-shrink-0 items-center justify-center
+                           rounded-xl border border-fuchsia-400/40 bg-fuchsia-500 text-white hover:bg-fuchsia-400 active:scale-95">
+                <Icon name="send" size={18} />
+              </button>
+            </form>
+          </>
         )}
       </div>
     </div>
@@ -125,7 +121,9 @@ function ChatMessage({ msg, mySocketId, players }) {
       return (
         <div className="flex items-center gap-2 py-0.5 animate-slide-up">
           {player && <CharacterAvatar characterId={player.characterId} size={24} />}
-          <span className="text-emerald-300 flex-shrink-0"><Icon name="check" size={18} /></span>
+          <span className="inline-flex h-5 w-5 flex-shrink-0 items-center justify-center text-emerald-300" aria-hidden="true">
+            <Icon name="check" size={18} />
+          </span>
           <span className="text-emerald-300 text-sm font-display font-bold">
             {msg.nickname} guessed the word!
             <span className="ml-2 text-xs text-emerald-400 font-body">+{msg.points} pts</span>
@@ -139,10 +137,10 @@ function ChatMessage({ msg, mySocketId, players }) {
       return (
         <div className="flex items-center gap-2 py-1 bg-emerald-500/20 rounded-lg px-2 animate-bounce-in">
           {player && <CharacterAvatar characterId={player.characterId} size={24} />}
-          <span className="text-emerald-300 flex-shrink-0"><Icon name="check" size={18} /></span>
-          <span className="text-emerald-200 text-sm font-display font-bold">
-            You got it! +{msg.points} pts
+          <span className="inline-flex h-5 w-5 flex-shrink-0 items-center justify-center text-emerald-300" aria-hidden="true">
+            <Icon name="check" size={18} />
           </span>
+          <span className="text-emerald-200 text-sm font-display font-bold">You got it! +{msg.points} pts</span>
         </div>
       );
     }
