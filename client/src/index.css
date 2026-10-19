@@ -823,3 +823,52 @@
   .dr-game .dr-color-palette{grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:5px!important}
   .dr-game .dr-color-palette .dr-color-swatch{width:100%!important;height:auto!important;min-height:0!important;border-radius:4px!important}
 }
+
+
+/* Compact, uniform square color swatches across all screen sizes */
+.dr-game .dr-color-palette{
+  grid-template-columns:repeat(10,minmax(0,1fr))!important;
+  gap:4px!important;
+  padding:6px!important;
+  width:min(100%,360px)!important;
+  max-width:360px!important;
+}
+.dr-game .dr-color-palette .dr-color-swatch{
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:1 / 1!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:34px!important;
+  max-height:34px!important;
+  justify-self:center!important;
+  align-self:center!important;
+  border-radius:4px!important;
+}
+.dr-game .dr-color-palette .dr-color-swatch.is-selected{
+  outline:1px solid rgba(237,187,88,.65)!important;
+  outline-offset:1px!important;
+  transform:none!important;
+  box-shadow:0 1px 4px #0005!important;
+}
+@media(max-width:640px){
+  .dr-game .dr-color-palette{
+    grid-template-columns:repeat(10,minmax(0,1fr))!important;
+    gap:4px!important;
+    padding:5px!important;
+    width:100%!important;
+    max-width:100%!important;
+  }
+  .dr-game .dr-color-palette .dr-color-swatch{
+    width:100%!important;
+    height:auto!important;
+    aspect-ratio:1 / 1!important;
+    max-width:30px!important;
+    max-height:30px!important;
+    border-radius:4px!important;
+  }
+}
+@media(max-width:380px){
+  .dr-game .dr-color-palette{gap:3px!important;padding:4px!important}
+  .dr-game .dr-color-palette .dr-color-swatch{max-width:26px!important;max-height:26px!important}
+}
