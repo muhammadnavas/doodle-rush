@@ -15,12 +15,12 @@ export default function LobbyPage() {
   const { roomCode } = useParams();
   const navigate = useNavigate();
   const { state, addToast, resetGame } = useGame();
-  const { socket } = useSocketContext();
+  const { socket, isConnected, isOnline } = useSocketContext();
 
   const leavingRef = useRef(false);
   const isHost = state.mySocketId === state.hostSocketId;
   const connectedCount = state.players.filter((p) => p.connected).length;
-  const canStart = isHost && connectedCount >= 2;
+  const canStart = isHost && connectedCount >= 2 && isConnected && isOnline && !!socket?.connected;
 
   // Local editable settings (host only)
   const [maxPlayers, setMaxPlayers] = useState(state.settings?.maxPlayers ?? 8);
@@ -67,7 +67,10 @@ export default function LobbyPage() {
   };
 
   const handleStartGame = () => {
-    if (!socket || !state.roomCode) return;
+    if (!socket || !state.roomCode || !isConnected || !isOnline || !socket.connected) {
+      addToast?.('Connection lost. Reconnecting—please try again.', 'error');
+      return;
+    }
     socket.emit(CLIENT_EVENTS.START_GAME, { roomCode: state.roomCode });
   };
 
