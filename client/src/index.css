@@ -1045,3 +1045,24 @@
 }
 .dr-home .dr-character-current .dr-saved>svg,
 .dr-home .dr-character-current .dr-saved>img{flex-shrink:0}
+
+/* One shared profile Change action edits both nickname and doodle. */
+.dr-home .dr-profile-edit-hint{
+  margin-left:auto;
+  color:#efbb4f;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1.2px;
+}
+.dr-home .dr-profile-edit-done{
+  display:block;
+  width:100%;
+  margin-top:9px;
+  padding:10px 14px;
+  border:1px solid rgba(239,187,79,.55);
+  border-radius:10px;
+  background:#efbb4f;
+  color:#172033;
+  font-size:13px;
+  font-weight:900;
+}
