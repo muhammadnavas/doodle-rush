@@ -17,6 +17,21 @@ const MAX_MESSAGE_LENGTH = 200;
  * @param {import('socket.io').Server} io
  */
 function registerChatHandlers(socket, io) {
+  // Broadcast drawing feedback as a chat event so every player sees who reacted.
+  socket.on('drawing_reaction', (payload = {}) => {
+    const { roomCode, reaction } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+    if (!allowEvent(socket, 'drawing_reaction', 2, 5000)) return;
+    if (typeof roomCode !== 'string' || !['like', 'dislike'].includes(reaction)) return;
+    const room = gameManager.getRoom(roomCode);
+    if (!room || room.gameState !== 'DRAWING' || !room.currentRound) return;
+    if (room.currentRound.drawerId === socket.id) return;
+    const player = room.players.get(socket.id);
+    if (!player) return;
+    io.to(roomCode).emit('chat_message', {
+      type: 'reaction', playerId: socket.id, nickname: player.nickname, reaction,
+    });
+  });
+
   // ── Submit Guess / Chat Message ──────────────────────────────────────────────
   socket.on('submit_guess', (payload = {}) => {
     const { roomCode, message } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
