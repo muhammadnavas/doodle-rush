@@ -1076,3 +1076,16 @@
 .dr-home .dr-profile-picker .dr-character-picker{margin:0;padding:0;border:0;background:transparent}
 .dr-home .dr-profile-picker .dr-character-picker-head{display:none}
 .dr-home .dr-profile-picker .dr-character-option{min-height:60px}
+
+/* Helpful, crawlable homepage copy; visually consistent with the existing dark landing page. */
+.dr-seo-content{position:relative;z-index:1;width:min(100% - 32px,760px);margin:28px auto 0;padding:0 0 36px;color:#c5cfdf}
+.dr-seo-inner{padding:22px 24px;border:1px solid rgba(148,163,184,.18);border-radius:18px;background:rgba(9,18,34,.84);box-shadow:0 12px 36px rgba(0,0,0,.12)}
+.dr-seo-eyebrow{margin:0 0 8px;color:#efbb4f;font-size:10px;font-weight:900;letter-spacing:1.7px}
+.dr-seo-inner h2{margin:0 0 10px;color:#f4f7fc;font-size:clamp(20px,3vw,27px);line-height:1.2}
+.dr-seo-inner h3{margin:20px 0 7px;color:#f4f7fc;font-size:15px}
+.dr-seo-inner p,.dr-seo-inner li{font-size:13px;line-height:1.75}
+.dr-seo-inner p{margin:0 0 10px}
+.dr-seo-inner ol{margin:6px 0 0;padding-left:22px}
+.dr-seo-inner li{padding:2px 0}
+.dr-seo-inner .dr-seo-note{margin-top:14px;margin-bottom:0;color:#8f9db2;font-size:11px}
+@media(max-width:480px){.dr-seo-content{width:calc(100% - 24px);margin-top:18px;padding-bottom:24px}.dr-seo-inner{padding:18px 16px;border-radius:15px}}
