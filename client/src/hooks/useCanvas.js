@@ -30,6 +30,8 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
   const lastPointRef = useRef(null);
   const lastEmitRef = useRef(0);
   const ctxRef = useRef(null);
+  const canvasHistoryRef = useRef(canvasHistory);
+  canvasHistoryRef.current = canvasHistory;
 
   // ── Initialize and size canvas for crisp HiDPI rendering ────────────────
   useEffect(() => {
@@ -65,7 +67,7 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
       // Rebuild from normalized history instead of stretching a screenshot,
       // which made lines blurry when the canvas changed size.
       clearCanvas(ctx, canvas);
-      if (canvasHistory?.length) replayOps(ctx, canvasHistory);
+      if (canvasHistoryRef.current?.length) replayOps(ctx, canvasHistoryRef.current);
 
       // Hidden responsive canvases may become visible later. Ask the server
       // for current history so their first visible frame is complete.
@@ -82,7 +84,7 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
       ro.disconnect();
       window.removeEventListener('resize', resize);
     };
-  }, [canvasRef, socket, roomCode, canvasHistory]);
+  }, [canvasRef, socket, roomCode]);
 
   // ── Replay canvas history (on load / reconnect) ──────────────────────────
   useEffect(() => {
