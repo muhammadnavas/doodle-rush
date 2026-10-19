@@ -31,17 +31,7 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
   const lastEmitRef = useRef(0);
   const ctxRef = useRef(null);
 
-  // ── Initialize canvas context ────────────────────────────────────────────
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctxRef.current = ctx;
-  }, [canvasRef]);
-
-  // ── Canvas resize ────────────────────────────────────────────────────────
+  // ── Initialize and size canvas for crisp HiDPI rendering ────────────────
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -50,48 +40,49 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
       const parent = canvas.parentElement;
       if (!parent) return;
       const { width, height } = parent.getBoundingClientRect();
-      // Snapshot before resizing: assigning canvas.width/height clears the bitmap.
-      // Draw the snapshot back scaled to the new dimensions so strokes stay aligned.
-      const previousWidth = canvas.width;
-      const previousHeight = canvas.height;
-      const snapshot = document.createElement('canvas');
-      snapshot.width = Math.max(1, previousWidth);
-      snapshot.height = Math.max(1, previousHeight);
-      const snapshotContext = snapshot.getContext('2d');
-      if (snapshotContext && previousWidth > 0 && previousHeight > 0) {
-        snapshotContext.drawImage(canvas, 0, 0);
-      }
+      if (width <= 0 || height <= 0) return;
 
-      canvas.width = Math.max(1, Math.floor(width));
-      canvas.height = Math.max(1, Math.floor(height));
-      if (ctxRef.current) {
-        ctxRef.current.lineCap = 'round';
-        ctxRef.current.lineJoin = 'round';
-        if (previousWidth > 0 && previousHeight > 0) {
-          ctxRef.current.drawImage(snapshot, 0, 0, canvas.width, canvas.height);
-        }
-      }
+      // Scale the backing bitmap by devicePixelRatio so strokes remain sharp
+      // on Retina/high-density mobile screens. Keep CSS dimensions unchanged.
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const pixelWidth = Math.max(1, Math.round(width * dpr));
+      const pixelHeight = Math.max(1, Math.round(height * dpr));
+      if (canvas.width === pixelWidth && canvas.height === pixelHeight) return;
 
-      // GamePage keeps separate responsive canvases mounted. The hidden drawer
-      // canvas cannot receive the drawer's own relayed strokes, so resync from
-      // server history when it becomes visible after having a 1x1 bitmap.
-      if (
-        previousWidth <= 1 &&
-        previousHeight <= 1 &&
-        width > 1 &&
-        height > 1 &&
-        socket &&
-        roomCode
-      ) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.imageSmoothingEnabled = true;
+      ctxRef.current = ctx;
+
+      // Rebuild from normalized history instead of stretching a screenshot,
+      // which made lines blurry when the canvas changed size.
+      clearCanvas(ctx, canvas);
+      if (canvasHistory?.length) replayOps(ctx, canvasHistory);
+
+      // Hidden responsive canvases may become visible later. Ask the server
+      // for current history so their first visible frame is complete.
+      if (socket && roomCode) {
         socket.emit(CLIENT_EVENTS.REQUEST_CANVAS_STATE, { roomCode });
       }
     };
 
     resize();
     const ro = new ResizeObserver(resize);
-    ro.observe(canvas.parentElement);
-    return () => ro.disconnect();
-  }, [canvasRef, socket, roomCode]);
+    if (canvas.parentElement) ro.observe(canvas.parentElement);
+    window.addEventListener('resize', resize);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', resize);
+    };
+  }, [canvasRef, socket, roomCode, canvasHistory]);
 
   // ── Replay canvas history (on load / reconnect) ──────────────────────────
   useEffect(() => {
@@ -243,15 +234,19 @@ function applyOp(ctx, op) {
       ctx.strokeStyle = _currentColor;
       ctx.lineWidth = _currentSize;
       const canvas = ctx.canvas;
-      ctx.moveTo(op.x * canvas.width, op.y * canvas.height);
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      ctx.moveTo(op.x * (canvas.width / dpr), op.y * (canvas.height / dpr));
       break;
     }
     case 'draw_move': {
       const canvas = ctx.canvas;
-      ctx.lineTo(op.x * canvas.width, op.y * canvas.height);
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const x = op.x * (canvas.width / dpr);
+      const y = op.y * (canvas.height / dpr);
+      ctx.lineTo(x, y);
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(op.x * canvas.width, op.y * canvas.height);
+      ctx.moveTo(x, y);
       break;
     }
     case 'draw_end': {
@@ -269,7 +264,10 @@ function replayOps(ctx, ops) {
 
 function clearCanvas(ctx, canvas) {
   if (!ctx || !canvas) return;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const width = canvas.width / dpr;
+  const height = canvas.height / dpr;
+  ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = '#FFFBF0';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, width, height);
 }
