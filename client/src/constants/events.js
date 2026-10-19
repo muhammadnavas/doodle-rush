@@ -24,6 +24,7 @@ export const CLIENT_EVENTS = {
   REQUEST_CANVAS_STATE: 'request_canvas_state',
 
   SUBMIT_GUESS: 'submit_guess',
+  DRAWING_REACTION: 'drawing_reaction',
 };
 
 // ── Server → Client ──────────────────────────────────────────────────────────
