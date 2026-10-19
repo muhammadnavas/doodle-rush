@@ -1,8 +1,10 @@
 import { useGame } from '../../context/GameContext';
 import { useTimer } from '../../hooks/useTimer';
+import { useSocketContext } from '../../context/SocketContext';
 
 export default function GameHeader() {
   const { state } = useGame();
+  const { isConnected, isOnline, connectionError } = useSocketContext();
   const { secondsLeft, fraction, isExpired } = useTimer(state.roundEndTime, state.roundStartTime);
 
   const isDrawer = state.mySocketId === state.drawerId;
@@ -14,9 +16,15 @@ export default function GameHeader() {
   const strokeOffset  = CIRCUMFERENCE * (1 - fraction);
 
   return (
-    <header className="flex items-center justify-between gap-2 px-3 py-1
+    <header className="relative flex items-center justify-between gap-2 px-3 py-1
                        bg-slate-800/90 border-b border-slate-700/60 backdrop-blur-md
                        min-h-[44px]">
+
+      {(!isConnected || !isOnline) && (
+        <div role="status" aria-live="polite" className="absolute left-1/2 top-full z-50 -translate-x-1/2 mt-1 rounded-full border border-amber-400/30 bg-slate-950/95 px-3 py-1 text-[10px] text-amber-200 shadow-lg whitespace-nowrap">
+          {!isOnline ? 'Offline — check your internet' : connectionError || 'Reconnecting to game…'}
+        </div>
+      )}
 
       {/* Round indicator replaces the logo to keep game context visible */}
       <div className="flex flex-col items-start justify-center flex-shrink-0 min-w-[44px] sm:min-w-[86px]">
