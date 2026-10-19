@@ -1,18 +1,21 @@
 import React from 'react';
+import sunny from '../../assets/sunny.webp';
+import blaze from '../../assets/blaze.webp';
+import aqua from '../../assets/aqua.webp';
+import mochi from '../../assets/mochi.webp';
+import cosmo from '../../assets/cosmo.webp';
 
 export const DOODLINGS = [
-  { id: 'sunny', name: 'Sunny', color: '#ffc928', accent: '#ed8a16', glow: '#fff6a6', description: 'The cheerful artist' },
-  { id: 'blaze', name: 'Blaze', color: '#ff432e', accent: '#c91f35', glow: '#ffad46', description: 'The fiery competitor' },
-  { id: 'aqua', name: 'Aqua', color: '#10c8ff', accent: '#0878cf', glow: '#a4f7ff', description: 'The calm creator' },
-  { id: 'mochi', name: 'Mochi', color: '#ff8fc9', accent: '#dc4e9b', glow: '#ffe0f2', description: 'The cute supporter' },
-  { id: 'cosmo', name: 'Cosmo', color: '#9b5cff', accent: '#5525c7', glow: '#e7c5ff', description: 'The curious dreamer' },
+  { id: 'sunny', name: 'Sunny', color: '#ffc928', accent: '#ed8a16', glow: '#fff6a6', description: 'The cheerful artist', image: sunny },
+  { id: 'blaze', name: 'Blaze', color: '#ff432e', accent: '#c91f35', glow: '#ffad46', description: 'The fiery competitor', image: blaze },
+  { id: 'aqua', name: 'Aqua', color: '#10c8ff', accent: '#0878cf', glow: '#a4f7ff', description: 'The calm creator', image: aqua },
+  { id: 'mochi', name: 'Mochi', color: '#ff8fc9', accent: '#dc4e9b', glow: '#ffe0f2', description: 'The cute supporter', image: mochi },
+  { id: 'cosmo', name: 'Cosmo', color: '#9b5cff', accent: '#5525c7', glow: '#e7c5ff', description: 'The curious dreamer', image: cosmo },
 ];
 
 export function getDoodling(id) {
   return DOODLINGS.find((character) => character.id === id) || DOODLINGS[0];
 }
-
-const characterAsset = (id) => `/assets/doodlings/${getDoodling(id).id}.webp`;
 
 /** Glossy 3D mascot artwork shared by lobby, chat, and player list. */
 export default function CharacterAvatar({ characterId = 'sunny', size = 40, className = '' }) {
@@ -20,7 +23,7 @@ export default function CharacterAvatar({ characterId = 'sunny', size = 40, clas
   return (
     <img
       className={className}
-      src={characterAsset(character.id)}
+      src={character.image}
       width={size}
       height={size}
       alt={character.name}
