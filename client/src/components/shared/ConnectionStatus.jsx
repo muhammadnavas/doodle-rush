@@ -22,11 +22,15 @@ export default function ConnectionStatus() {
     }
     if (wasDisconnected) {
       setShowRestored(true);
-      const timeout = window.setTimeout(() => setShowRestored(false), 2200);
       setWasDisconnected(false);
-      return () => window.clearTimeout(timeout);
     }
   }, [state.roomCode, isOnline, isConnected, wasDisconnected]);
+
+  useEffect(() => {
+    if (!showRestored) return;
+    const timeout = window.setTimeout(() => setShowRestored(false), 2200);
+    return () => window.clearTimeout(timeout);
+  }, [showRestored]);
 
   if (!state.roomCode || (isOnline && isConnected && !showRestored)) return null;
 
