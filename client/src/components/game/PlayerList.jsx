@@ -1,5 +1,6 @@
 import { useGame } from '../../context/GameContext';
 import Icon from '../ui/Icon';
+import CharacterAvatar from '../shared/Doodling';
 
 /**
  * PlayerList — sidebar showing all players with scores.
@@ -43,12 +44,7 @@ export default function PlayerList() {
             </span>
 
             {/* Avatar circle */}
-            <div
-              className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-display font-bold flex-shrink-0"
-              style={{ backgroundColor: stringToColor(player.nickname) }}
-            >
-              {player.nickname.charAt(0).toUpperCase()}
-            </div>
+            <div className="flex-shrink-0"><CharacterAvatar characterId={player.characterId} size={30} /></div>
 
             {/* Info */}
             <div className="flex-1 min-w-0">
@@ -83,12 +79,3 @@ export default function PlayerList() {
   );
 }
 
-/** Deterministic color from nickname string */
-function stringToColor(str) {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const h = Math.abs(hash) % 360;
-  return `hsl(${h}, 60%, 45%)`;
-}

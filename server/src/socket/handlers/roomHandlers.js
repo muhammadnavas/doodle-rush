@@ -15,7 +15,7 @@ const { validateSettings, isValidRoomCode, isValidNickname } = require('../../ut
 function registerRoomHandlers(socket, io) {
   // ── Create Room ──────────────────────────────────────────────────────────────
   socket.on('create_room', (payload = {}) => {
-    const { nickname, settings } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+    const { nickname, settings, characterId } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
     if (!allowEvent(socket, 'createRoom', 3, 60_000)) return;
     try {
       if (_findRoomForSocket(socket.id)) {
@@ -34,6 +34,7 @@ function registerRoomHandlers(socket, io) {
         return;
       }
       const room = gameManager.createRoom(socket.id, cleanNickname, settingsValidation.settings, io);
+      room.players.get(socket.id).characterId = normalizeCharacterId(characterId);
 
       socket.join(room.roomCode);
 
@@ -52,7 +53,7 @@ function registerRoomHandlers(socket, io) {
 
   // ── Join Room ────────────────────────────────────────────────────────────────
   socket.on('join_room', (payload = {}) => {
-    const { roomCode, nickname } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+    const { roomCode, nickname, characterId } = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
     if (!allowEvent(socket, 'joinRoom', 10, 60_000)) return;
     try {
       if (_findRoomForSocket(socket.id)) {
@@ -78,6 +79,7 @@ function registerRoomHandlers(socket, io) {
       }
 
       const result = room.join(socket.id, cleanNickname);
+      if (result.success && result.player) result.player.characterId = normalizeCharacterId(characterId);
       if (!result.success) {
         socket.emit('error', { message: result.error });
         return;
@@ -103,6 +105,7 @@ function registerRoomHandlers(socket, io) {
         player: {
           socketId: socket.id,
           nickname: cleanNickname,
+          characterId: normalizeCharacterId(characterId),
           score: 0,
           connected: true,
         },
@@ -250,6 +253,11 @@ function registerRoomHandlers(socket, io) {
       logger.error('UPDATE_SETTINGS', 'Error updating settings', err);
     }
   });
+}
+
+const VALID_CHARACTER_IDS = new Set(['sunny', 'blaze', 'aqua', 'mochi', 'leafy', 'cosmo', 'puffy', 'shadow']);
+function normalizeCharacterId(value) {
+  return typeof value === 'string' && VALID_CHARACTER_IDS.has(value) ? value : 'sunny';
 }
 
 function _findRoomForSocket(socketId) {

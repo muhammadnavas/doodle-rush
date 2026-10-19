@@ -3,6 +3,7 @@ import { useGame } from '../../context/GameContext';
 import { useSocketContext } from '../../context/SocketContext';
 import { CLIENT_EVENTS } from '../../constants/events';
 import Icon from '../ui/Icon';
+import CharacterAvatar from '../shared/Doodling';
 
 /**
  * ChatPanel — shows chat messages and guess input.
@@ -76,7 +77,7 @@ export default function ChatPanel() {
           </p>
         )}
         {state.chatMessages.map((msg, i) => (
-          <ChatMessage key={i} msg={msg} mySocketId={state.mySocketId} />
+          <ChatMessage key={i} msg={msg} mySocketId={state.mySocketId} players={state.players} />
         ))}
         <div ref={bottomRef} />
       </div>
@@ -117,7 +118,7 @@ export default function ChatPanel() {
   );
 }
 
-function ChatMessage({ msg, mySocketId }) {
+function ChatMessage({ msg, mySocketId, players }) {
   switch (msg.type) {
     case 'guessed':
       return (
@@ -140,19 +141,16 @@ function ChatMessage({ msg, mySocketId }) {
         </div>
       );
 
-    case 'chat':
+    case 'chat': {
+      const player = players.find((item) => item.socketId === msg.playerId);
       return (
-        <div className={`text-sm font-body py-0.5 ${msg.postGuess ? 'opacity-60' : ''}`}>
-          <span
-            className={`font-semibold ${
-              msg.playerId === mySocketId ? 'text-brand-300' : 'text-slate-300'
-            }`}
-          >
-            {msg.nickname}:
-          </span>{' '}
-          <span className="text-slate-200">{msg.message}</span>
+        <div className={`flex items-center gap-1.5 text-sm font-body py-0.5 ${msg.postGuess ? 'opacity-60' : ''}`}>
+          {player && <CharacterAvatar characterId={player.characterId} size={22} />}
+          <span className={`font-semibold ${msg.playerId === mySocketId ? 'text-brand-300' : 'text-slate-300'}`}>{msg.nickname}:</span>
+          <span className="text-slate-200 break-words">{msg.message}</span>
         </div>
       );
+    }
 
     case 'system':
       return <p className="chat-bubble-system">{msg.message}</p>;

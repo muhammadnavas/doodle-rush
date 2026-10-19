@@ -4,6 +4,7 @@ import { useGame } from '../context/GameContext';
 import { useSocketContext } from '../context/SocketContext';
 import { CLIENT_EVENTS } from '../constants/events';
 import Icon from '../components/ui/Icon';
+import CharacterAvatar from '../components/shared/Doodling';
 
 const MAX_PLAYERS_OPTIONS = [4, 6, 8, 10];
 const ROUND_OPTIONS = [2, 3, 4, 5];
@@ -219,12 +220,7 @@ export default function LobbyPage() {
                 </span>
 
                 {/* Avatar */}
-                <div
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-display font-bold flex-shrink-0"
-                  style={{ backgroundColor: stringToColor(player.nickname) }}
-                >
-                  {player.nickname.charAt(0).toUpperCase()}
-                </div>
+                <div className="flex-shrink-0"><CharacterAvatar characterId={player.characterId} size={34} /></div>
 
                 {/* Name */}
                 <span className={`flex-1 text-xs font-display font-bold truncate
@@ -269,8 +265,3 @@ export default function LobbyPage() {
   );
 }
 
-function stringToColor(str) {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  return `hsl(${Math.abs(hash) % 360}, 60%, 45%)`;
-}

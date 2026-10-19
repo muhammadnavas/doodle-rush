@@ -4,6 +4,7 @@ import { useSocketContext } from '../context/SocketContext';
 import { useGame } from '../context/GameContext';
 import { CLIENT_EVENTS, SERVER_EVENTS } from '../constants/events';
 import Icon from '../components/ui/Icon';
+import CharacterAvatar, { CharacterPicker } from '../components/shared/Doodling';
 
 const MAX_PLAYERS_OPTIONS = [4, 6, 8, 10];
 const ROUND_OPTIONS = [2, 3, 4, 5];
@@ -17,6 +18,7 @@ export default function LandingPage() {
   const { state, dispatch } = useGame();
 
   const [nickname, setNickname] = useState('');
+  const [characterId, setCharacterId] = useState(() => localStorage.getItem('doodlerush_character') || 'sunny');
   const [savedNickname, setSavedNickname] = useState(() => localStorage.getItem('doodlerush_nickname') || '');
   const [roomCode, setRoomCode] = useState('');
   const [mode, setMode] = useState(null); // 'create' | 'join'
@@ -78,10 +80,12 @@ export default function LandingPage() {
     setError('');
     setLoading(true);
     localStorage.setItem('doodlerush_nickname', nickname.trim());
+    localStorage.setItem('doodlerush_character', characterId);
     setSavedNickname(nickname.trim());
 
     socket.emit(CLIENT_EVENTS.CREATE_ROOM, {
       nickname: nickname.trim(),
+      characterId,
       settings: { maxPlayers, rounds, drawTimeSeconds: drawTime, difficulty, customWords: [] },
     });
 
@@ -98,6 +102,7 @@ export default function LandingPage() {
     setError('');
     setLoading(true);
     localStorage.setItem('doodlerush_nickname', nickname.trim());
+    localStorage.setItem('doodlerush_character', characterId);
     setSavedNickname(nickname.trim());
 
     // resetGame clears local identity but keeps the socket connected.
@@ -105,6 +110,7 @@ export default function LandingPage() {
     dispatch({ type: 'SET_MY_ID', payload: socket.id });
     socket.emit(CLIENT_EVENTS.JOIN_ROOM, {
       nickname: nickname.trim(),
+      characterId,
       roomCode: roomCode.trim().toUpperCase(),
     });
   };
@@ -124,8 +130,9 @@ export default function LandingPage() {
         <div className="dr-copy"><span className="dr-eyebrow"><i/> THE PARTY GAME FOR YOUR CREW</span><h1 className="dr-brand-title">Doodle<span>Rush</span></h1><p className="dr-description">The multiplayer drawing game where imagination does the talking. Bring your friends and let the fun begin.</p><div className="dr-motto"><Icon name="pencil" size={14}/> DRAW <b>·</b> <Icon name="users" size={14}/> GUESS <b>·</b> <Icon name="zap" size={14}/> RUSH</div></div>
         <section className="dr-card" aria-label="Start a game"><div className="dr-card-head"><div><span className="dr-kicker">YOUR NEXT GAME STARTS HERE</span><h2>{mode === 'create' ? 'Create a room' : mode === 'join' ? 'Join your friends' : 'Ready to doodle?'}</h2><p>{mode ? 'A couple of details and you’re in.' : 'Pick your move. We’ll handle the fun.'}</p></div><span className="dr-pencil" aria-hidden="true"><Icon name="pencil" size={22}/></span></div>
           <div className="dr-name"><label htmlFor="nickname-input">YOUR NICKNAME</label>
-            {savedNickname && nickname === savedNickname ? <div className="dr-saved"><span className="dr-avatar">{nickname.trim().charAt(0).toUpperCase()}</span><strong>{nickname}</strong><button type="button" onClick={handleClearNickname}>Change</button></div> : <input id="nickname-input" className="dr-input" type="text" value={nickname} onChange={(e)=>{setNickname(e.target.value);setError('');}} placeholder="What should friends call you?" maxLength={20} autoComplete="nickname" onKeyDown={(e)=>e.key==='Enter'&&(mode==='join'?handleJoin():mode==='create'?handleCreate():setMode('create'))}/>}
+            {savedNickname && nickname === savedNickname ? <div className="dr-saved"><CharacterAvatar characterId={characterId} size={42} /><strong>{nickname}</strong><button type="button" onClick={handleClearNickname}>Change</button></div> : <input id="nickname-input" className="dr-input" type="text" value={nickname} onChange={(e)=>{setNickname(e.target.value);setError('');}} placeholder="What should friends call you?" maxLength={20} autoComplete="nickname" onKeyDown={(e)=>e.key==='Enter'&&(mode==='join'?handleJoin():mode==='create'?handleCreate():setMode('create'))}/>}
           </div>
+          <CharacterPicker value={characterId} onChange={(id) => { setCharacterId(id); localStorage.setItem('doodlerush_character', id); }} />
           {!mode && <div className="dr-actions"><button type="button" className="dr-create" id="create-room-btn" onClick={()=>{setMode('create');setError('');}} disabled={!isConnected}><span className="dr-action-icon"><Icon name="palette" size={22}/></span><span className="dr-action-label"><strong>Create Room</strong><small>Host a game for your friends</small></span><b><Icon name="arrow" size={17}/></b></button><button type="button" className="dr-join" id="join-room-btn" onClick={()=>{setMode('join');setError('');}} disabled={!isConnected}><span className="dr-action-icon"><Icon name="door" size={22}/></span><span className="dr-action-label"><strong>Join Room</strong><small>Got a room code? Jump in</small></span><b><Icon name="arrow" size={17}/></b></button></div>}
           {mode==='create' && <div className="dr-mode"><div className="dr-form-title">ROOM SETTINGS</div><div className="dr-settings"><label>Max players<select value={maxPlayers} onChange={(e)=>setMaxPlayers(Number(e.target.value))} id="max-players-select">{MAX_PLAYERS_OPTIONS.map(n=><option key={n} value={n}>{n} players</option>)}</select></label><label>Rounds<select value={rounds} onChange={(e)=>setRounds(Number(e.target.value))} id="rounds-select">{ROUND_OPTIONS.map(n=><option key={n} value={n}>{n} rounds</option>)}</select></label><label>Draw time<select value={drawTime} onChange={(e)=>setDrawTime(Number(e.target.value))} id="draw-time-select">{TIME_OPTIONS.map(n=><option key={n} value={n}>{n} sec</option>)}</select></label><label>Difficulty<select value={difficulty} onChange={(e)=>setDifficulty(e.target.value)} id="difficulty-select">{DIFFICULTY_OPTIONS.map(d=><option key={d} value={d}>{d==='all'?'All levels':d[0].toUpperCase()+d.slice(1)}</option>)}</select></label></div><div className="dr-form-actions"><button type="button" className="dr-create dr-submit" onClick={handleCreate} disabled={loading} id="confirm-create-btn">{loading?'Creating room…':'Create Room'} →</button><button type="button" className="dr-back" onClick={()=>{setMode(null);setError('');}}>Back</button></div></div>}
           {mode==='join' && <div className="dr-mode"><div className="dr-form-title"><label htmlFor="room-code-input">YOUR ROOM CODE</label><button type="button" onClick={()=>{setMode(null);setError('');}}>← Back</button></div><input id="room-code-input" className="dr-input dr-code" type="text" value={roomCode} onChange={(e)=>{setRoomCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7));setError('');}} placeholder="AB7KQ2M" maxLength={7} autoComplete="off" onKeyDown={(e)=>e.key==='Enter'&&handleJoin()}/><button type="button" className="dr-create dr-submit" id="confirm-join-btn" onClick={handleJoin} disabled={loading}>{loading?'Joining room…':'Join Game'} →</button></div>}

@@ -972,3 +972,18 @@
     width:23px!important;height:23px!important;min-width:23px!important;max-width:23px!important;flex-basis:23px!important;
   }
 }
+
+
+/* Doodlelings — original SVG avatars and compact character picker. */
+.dr-character-picker{margin:12px 0 4px;padding:11px 12px;border:1px solid rgba(148,163,184,.18);border-radius:15px;background:rgba(13,25,43,.72);min-width:0}
+.dr-character-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:#9eabc0;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.dr-character-picker-head strong{color:#efbb4f;font-size:11px;letter-spacing:.3px}
+.dr-character-options{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.dr-character-option{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 1px 4px;border:1px solid transparent;border-radius:10px;background:rgba(255,255,255,.025);color:#aebbd0;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.dr-character-option svg{display:block;max-width:100%;height:auto}
+.dr-character-option span{font-size:9px;font-weight:800;line-height:1.1}
+.dr-character-option.is-selected{border-color:#efbb4f;background:rgba(239,187,79,.11);color:#fff1ca;box-shadow:0 0 0 1px rgba(239,187,79,.12)}
+.dr-character-option:active{transform:scale(.96)}
+.dr-saved>svg{flex-shrink:0}
+@media(max-width:420px){.dr-character-picker{padding:9px 7px}.dr-character-options{gap:2px}.dr-character-option{padding:4px 0;border-radius:8px}.dr-character-option span{font-size:8px}.dr-character-option svg{width:32px;height:32px}}
+@media(min-width:641px){.dr-character-option:hover{background:rgba(255,255,255,.07)}}

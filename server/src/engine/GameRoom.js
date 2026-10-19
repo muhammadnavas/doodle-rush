@@ -671,6 +671,7 @@ class GameRoom {
     return [...this.players.values()].map((p) => ({
       socketId: p.socketId,
       nickname: p.nickname,
+      characterId: p.characterId || 'sunny',
       score: p.score,
       connected: p.connected,
     }));
