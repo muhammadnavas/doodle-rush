@@ -237,7 +237,17 @@ function applyOp(ctx, op) {
       ctx.lineWidth = _currentSize;
       const canvas = ctx.canvas;
       const dpr = Math.max(1, window.devicePixelRatio || 1);
-      ctx.moveTo(op.x * (canvas.width / dpr), op.y * (canvas.height / dpr));
+      const x = op.x * (canvas.width / dpr);
+      const y = op.y * (canvas.height / dpr);
+
+      // A tap may produce pointerdown + pointerup without any pointermove.
+      // Paint a round dot immediately so taps work on Android touchscreens too.
+      ctx.fillStyle = _currentColor;
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(0.5, _currentSize / 2), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x, y);
       break;
     }
     case 'draw_move': {
