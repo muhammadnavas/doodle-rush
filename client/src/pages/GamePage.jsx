@@ -29,37 +29,28 @@ export default function GamePage() {
   // Distinguish a direct deep link from leaving an already joined game.
   const hadRoomRef = useRef(false);
 
-  const [viewportHeight, setViewportHeight] = useState('100vh');
+  // Keep the game room at the layout viewport height while the mobile keyboard opens.
+  // visualViewport.height shrinks with the keyboard; using it here causes the canvas to collapse.
+  const [viewportHeight, setViewportHeight] = useState(
+    () => `${window.innerHeight}px`
+  );
 
-  // Handle dynamic viewport height and scroll locking on mobile
   useEffect(() => {
-    // Snap window scroll back to 0 to prevent mobile keyboard from scrolling the page
-    const handleScroll = () => {
-      if (window.scrollY !== 0) {
-        window.scrollTo(0, 0);
-      }
+    const handleOrientationChange = () => {
+      // Recalculate only on orientation changes, not on keyboard open/close.
+      window.setTimeout(() => setViewportHeight(`${window.innerHeight}px`), 250);
     };
+
+    const handleScroll = () => {
+      if (window.scrollY !== 0) window.scrollTo(0, 0);
+    };
+
+    window.addEventListener('orientationchange', handleOrientationChange);
     window.addEventListener('scroll', handleScroll);
 
-    if (!window.visualViewport) {
-      setViewportHeight('100dvh');
-      return () => {
-        window.removeEventListener('scroll', handleScroll);
-      };
-    }
-
-    const handleResize = () => {
-      setViewportHeight(`${window.visualViewport.height}px`);
-    };
-
-    window.visualViewport.addEventListener('resize', handleResize);
-    window.visualViewport.addEventListener('scroll', handleResize);
-    handleResize();
-
     return () => {
+      window.removeEventListener('orientationchange', handleOrientationChange);
       window.removeEventListener('scroll', handleScroll);
-      window.visualViewport.removeEventListener('resize', handleResize);
-      window.visualViewport.removeEventListener('scroll', handleResize);
     };
   }, []);
 
