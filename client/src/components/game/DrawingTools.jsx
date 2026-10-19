@@ -40,17 +40,14 @@ export default function DrawingTools({ tool, setTool, color, setColor, brushSize
           aria-label={paletteOpen ? 'Hide drawing colors' : 'Show drawing colors'}
           aria-expanded={paletteOpen}
           title={paletteOpen ? 'Hide colors' : 'Choose color'}
-        >
-          <span style={{ backgroundColor: color }} />
-        </button>
+        ><span style={{ backgroundColor: color }} /></button>
         <div className="h-6 w-px bg-white/15 flex-shrink-0" />
         <div className="dr-brush-sizes flex items-center gap-1 flex-shrink-0">
           {BRUSH_SIZES.map((size) => (
             <button key={size} onClick={() => setBrushSize(size)} aria-label={`Brush size ${size}`}
               aria-pressed={brushSize === size}
-              className={`flex items-center justify-center rounded-full transition-all duration-150 border-2 flex-shrink-0
-                ${brushSize === size ? 'border-amber-300 bg-amber-400/15' : 'border-white/20 bg-white/5 hover:border-amber-200'}`}
-              style={{ width: 26, height: 26 }}>
+              className={`flex items-center justify-center transition-all duration-150 border-2 flex-shrink-0 ${brushSize === size ? 'border-amber-300 bg-amber-400/15' : 'border-white/20 bg-white/5 hover:border-amber-200'}`}
+              style={{ width: 26, height: 26, minWidth: 26, minHeight: 26, borderRadius: 7 }}>
               <span className="rounded-full" style={{
                 width: Math.max(3, size * 0.55), height: Math.max(3, size * 0.55),
                 backgroundColor: tool === 'eraser' ? '#9baac0' : color,
