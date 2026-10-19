@@ -29,11 +29,11 @@ export default function GamePage() {
   // Distinguish a direct deep link from leaving an already joined game.
   const hadRoomRef = useRef(false);
 
-  // Keep the drawing canvas at a stable height, but let the game shell follow
-  // the *visible* viewport when the mobile keyboard opens so chat stays reachable.
+  // Freeze the game shell to the layout viewport. Do not follow visualViewport
+  // resize/scroll events: mobile browsers emit many of these while the keyboard
+  // animates, which makes the whole game visibly shiver.
   const getLayoutHeight = () => Math.max(window.innerHeight, document.documentElement.clientHeight);
   const [viewportHeight, setViewportHeight] = useState(() => `${getLayoutHeight()}px`);
-  const [viewportTop, setViewportTop] = useState('0px');
   const [mobileCanvasHeight, setMobileCanvasHeight] = useState(
     () => Math.min(430, Math.max(240, Math.round(getLayoutHeight() * 0.4)))
   );
@@ -44,40 +44,37 @@ export default function GamePage() {
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
 
-    const updateVisibleViewport = () => {
-      const visualViewport = window.visualViewport;
-      const keyboardLikelyOpen = visualViewport && visualViewport.height < getLayoutHeight() - 120;
-      const height = keyboardLikelyOpen ? visualViewport.height : getLayoutHeight();
-      const top = keyboardLikelyOpen ? Math.max(0, visualViewport.offsetTop) : 0;
-      setViewportHeight(`${Math.round(height)}px`);
-      setViewportTop(`${Math.round(top)}px`);
-      // Only recalculate canvas size when the keyboard is closed; typing must not
-      // make the canvas jump or shrink on every visualViewport resize.
-      if (!keyboardLikelyOpen) {
+    // On browsers supporting the Virtual Keyboard API, overlay the keyboard
+    // instead of resizing/panning the layout viewport when chat receives focus.
+    const virtualKeyboard = navigator.virtualKeyboard;
+    const previousOverlay = virtualKeyboard?.overlaysContent;
+    if (virtualKeyboard) virtualKeyboard.overlaysContent = true;
+
+    const handleOrientationChange = () => {
+      // Orientation changes are intentional layout changes; keyboard resizes are not.
+      window.setTimeout(() => {
+        const height = getLayoutHeight();
+        setViewportHeight(`${height}px`);
         setMobileCanvasHeight(Math.min(430, Math.max(240, Math.round(height * 0.4))));
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      }, 350);
+    };
+
+    const handleFocusIn = (event) => {
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
+        // Keep focus/caret but stop browser auto-scroll from dragging the game shell.
+        requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
       }
     };
 
-    const handleOrientationChange = () => window.setTimeout(updateVisibleViewport, 300);
-    const handleScroll = () => {
-      if (!window.visualViewport && (window.scrollX !== 0 || window.scrollY !== 0)) window.scrollTo(0, 0);
-    };
-
-    updateVisibleViewport();
-    window.addEventListener('resize', updateVisibleViewport);
     window.addEventListener('orientationchange', handleOrientationChange);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.visualViewport?.addEventListener('resize', updateVisibleViewport);
-    window.visualViewport?.addEventListener('scroll', updateVisibleViewport);
-
+    document.addEventListener('focusin', handleFocusIn);
     return () => {
       document.body.style.overflow = previousBodyOverflow;
       document.documentElement.style.overflow = previousRootOverflow;
-      window.removeEventListener('resize', updateVisibleViewport);
+      if (virtualKeyboard && previousOverlay !== undefined) virtualKeyboard.overlaysContent = previousOverlay;
       window.removeEventListener('orientationchange', handleOrientationChange);
-      window.removeEventListener('scroll', handleScroll);
-      window.visualViewport?.removeEventListener('resize', updateVisibleViewport);
-      window.visualViewport?.removeEventListener('scroll', updateVisibleViewport);
+      document.removeEventListener('focusin', handleFocusIn);
     };
   }, []);
 
@@ -103,7 +100,7 @@ export default function GamePage() {
   return (
     <div
       className="dr-game fixed inset-x-0 top-0 z-40 flex flex-col bg-slate-900 overflow-hidden"
-      style={{ height: viewportHeight, top: viewportTop, width: '100vw', overscrollBehavior: 'none' }}
+      style={{ height: viewportHeight, top: 0, left: 0, width: '100vw', overscrollBehavior: 'none', transform: 'translateZ(0)', contain: 'layout paint' }}
     >
       {/* Top bar */}
       <GameHeader />
