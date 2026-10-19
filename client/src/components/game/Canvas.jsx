@@ -1,6 +1,8 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { useCanvas } from '../../hooks/useCanvas';
 import { useGame } from '../../context/GameContext';
+import { useSocketContext } from '../../context/SocketContext';
+import { CLIENT_EVENTS } from '../../constants/events';
 import Icon from '../ui/Icon';
 
 /**
@@ -12,11 +14,23 @@ import Icon from '../ui/Icon';
  */
 export default function Canvas({ tool, color, brushSize, onUndo }) {
   const { state } = useGame();
+  const { socket } = useSocketContext();
   const canvasRef = useRef(null);
+  const [drawingReaction, setDrawingReaction] = useState(null);
 
   const isDrawer = state.mySocketId === state.drawerId;
   const isDrawingPhase = state.gameState === 'DRAWING';
   const canDraw = isDrawer && isDrawingPhase;
+
+  useEffect(() => {
+    setDrawingReaction(null);
+  }, [state.roundIndex, state.drawerId, state.gameState]);
+
+  const reactToDrawing = (reaction) => {
+    if (!socket || !state.roomCode || drawingReaction || isDrawer || !isDrawingPhase) return;
+    setDrawingReaction(reaction);
+    socket.emit(CLIENT_EVENTS.DRAWING_REACTION, { roomCode: state.roomCode, reaction });
+  };
 
   const { onPointerDown, onPointerMove, onPointerUp, handleClear, handleUndo } = useCanvas({
     canvasRef,
@@ -54,6 +68,12 @@ export default function Canvas({ tool, color, brushSize, onUndo }) {
 
   return (
     <div className="dr-playground relative w-full h-full bg-[#FFFBF0] rounded-xl overflow-hidden select-none">
+      {!isDrawer && isDrawingPhase && !drawingReaction && (
+        <div className="dr-drawing-reactions" aria-label="Rate this drawing">
+          <button type="button" className="dr-reaction-like" onClick={() => reactToDrawing('like')} aria-label="Like drawing" title="Like drawing"><Icon name="thumb-up" size={19} /></button>
+          <button type="button" className="dr-reaction-dislike" onClick={() => reactToDrawing('dislike')} aria-label="Dislike drawing" title="Dislike drawing"><Icon name="thumb-down" size={19} /></button>
+        </div>
+      )}
       <canvas
         ref={canvasRef}
         className={`w-full h-full ${canDraw ? (tool === 'eraser' ? 'canvas-erase' : 'canvas-draw') : 'canvas-view'}`}
