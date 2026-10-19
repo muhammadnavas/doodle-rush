@@ -107,6 +107,7 @@ export default function GamePage() {
     >
       {/* Top bar */}
       <GameHeader />
+      <GameEnd />
 
       {/* ── DESKTOP layout (lg+): side-by-side ───────────────────────── */}
       <div className="hidden lg:flex flex-1 min-h-0 overflow-hidden">
@@ -116,7 +117,6 @@ export default function GamePage() {
             <Canvas tool={tool} color={color} brushSize={brushSize} onUndo={undoRef} />
             <WordChooser />
             <RoundEnd />
-            <GameEnd />
           </div>
           <DrawingTools
             tool={tool} setTool={setTool}
@@ -152,7 +152,6 @@ export default function GamePage() {
             <Canvas tool={tool} color={color} brushSize={brushSize} onUndo={undoRef} />
             <WordChooser />
             <RoundEnd />
-            <GameEnd />
           </div>
         </div>
 
