@@ -38,3 +38,19 @@
     height:23px!important;min-height:23px!important;max-height:23px!important;flex-basis:23px!important;
   }
 }
+
+
+/* Keep the nickname identity distinct from the selected doodling character. */
+.dr-home .dr-nickname-saved .dr-nickname-mark{
+  display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;
+  border-radius:50%;background:linear-gradient(145deg,#26364f,#18253a);
+  border:1px solid rgba(174,190,215,.3);color:#eab650;
+  font-size:18px;font-weight:900;letter-spacing:-.03em;
+}
+.dr-home .dr-character-current .dr-saved{
+  background:rgba(11,21,37,.72);
+  border:1px solid rgba(148,163,184,.2);
+  border-radius:12px;
+}
+.dr-home .dr-character-current .dr-saved>svg,
+.dr-home .dr-character-current .dr-saved>img{flex-shrink:0}
