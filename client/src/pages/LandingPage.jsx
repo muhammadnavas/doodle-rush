@@ -179,6 +179,23 @@ export default function LandingPage() {
           {error && <p className="dr-error" role="alert"><Icon name="alert" size={14}/> {error}</p>}<div className="dr-card-foot">No downloads. Just draw, guess and laugh.</div>
         </section>
       </section>
+      <section className="dr-seo-content" aria-labelledby="dr-about-title">
+        <div className="dr-seo-inner">
+          <p className="dr-seo-eyebrow">DRAW · GUESS · PLAY TOGETHER</p>
+          <h2 id="dr-about-title">A free online multiplayer drawing game</h2>
+          <p>DoodleRush is a browser-based draw-and-guess party game. Create a private room, invite friends with a room code, take turns drawing a secret word, and guess each other's sketches to earn points. No download is needed.</p>
+          <h3>How to play DoodleRush</h3>
+          <ol>
+            <li>Choose a nickname and create a game room.</li>
+            <li>Share the room code with friends so they can join.</li>
+            <li>When it is your turn, draw the word while everyone else guesses.</li>
+            <li>Guess correctly, earn points, and see who tops the scoreboard.</li>
+          </ol>
+          <h3>Looking for a Skribbl.io alternative?</h3>
+          <p>DoodleRush is an independent online drawing and guessing game for friends who want a quick browser party game. Start a room, invite your group, and play together in real time.</p>
+          <p className="dr-seo-note">DoodleRush is an independent project and is not affiliated with Skribbl.io.</p>
+        </div>
+      </section>
     </main>
   );
 }
