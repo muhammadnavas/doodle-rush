@@ -3,7 +3,6 @@ import { useGame } from '../../context/GameContext';
 import { useSocketContext } from '../../context/SocketContext';
 import { CLIENT_EVENTS } from '../../constants/events';
 import Icon from '../ui/Icon';
-import CharacterAvatar from '../shared/Doodling';
 
 export default function ChatPanel() {
   const { state } = useGame();
@@ -100,7 +99,6 @@ function ChatMessage({ msg, mySocketId, players }) {
       const player = players.find((item) => item.socketId === msg.playerId);
       return (
         <div dir="ltr" className="flex items-center gap-2 py-0.5 animate-slide-up">
-          {player && <CharacterAvatar characterId={player.characterId} size={24} />}
           <span className="inline-flex h-5 w-5 flex-shrink-0 items-center justify-center text-emerald-300" aria-hidden="true">
             <Icon name="check" size={18} />
           </span>
@@ -116,11 +114,10 @@ function ChatMessage({ msg, mySocketId, players }) {
       const player = players.find((item) => item.socketId === mySocketId);
       return (
         <div dir="ltr" className="flex items-center gap-2 py-1 bg-emerald-500/20 rounded-lg px-2 animate-bounce-in">
-          {player && <CharacterAvatar characterId={player.characterId} size={24} />}
           <span className="inline-flex h-5 w-5 flex-shrink-0 items-center justify-center text-emerald-300" aria-hidden="true">
             <Icon name="check" size={18} />
           </span>
-          <span className="text-emerald-200 text-sm font-display font-bold">You got it! +{msg.points} pts</span>
+          <span className="text-emerald-300 text-sm font-display font-bold">You got it! +{msg.points} pts</span>
         </div>
       );
     }
@@ -140,7 +137,6 @@ function ChatMessage({ msg, mySocketId, players }) {
       const player = players.find((item) => item.socketId === msg.playerId);
       return (
         <div className="flex items-center gap-2 py-0.5 text-xs text-slate-300 animate-slide-up">
-          {player && <CharacterAvatar characterId={player.characterId} size={22} />}
           <span className="font-semibold text-slate-200">{msg.nickname}</span>
           <Icon name={msg.reaction === 'like' ? 'thumb-up' : 'thumb-down'} size={14} />
           <span>{msg.reaction === 'like' ? 'liked' : 'disliked'} the drawing</span>
