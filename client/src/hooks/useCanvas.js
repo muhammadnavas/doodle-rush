@@ -187,6 +187,7 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
       const op = { type: 'draw_move', x: point.x, y: point.y };
 
       applyOp(ctxRef.current, op);
+      lastPointRef.current = point;
 
       // Throttle network emissions
       const now = Date.now();
@@ -204,14 +205,36 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
       e.preventDefault();
       isDrawingRef.current = false;
       try { if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* Pointer capture may already have been released. */ }
+
+      // Ensure a tap (or a very short stroke) always leaves a visible round mark.
+      // Some touch devices emit pointerdown/up without pointermove.
+      const point = lastPointRef.current;
+      if (ctxRef.current && point && canvasRef.current) {
+        const canvas = canvasRef.current;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const x = point.x * (canvas.width / dpr);
+        const y = point.y * (canvas.height / dpr);
+        const dotColor = tool === 'eraser' ? '#FFFBF0' : color;
+        ctxRef.current.save();
+        ctxRef.current.fillStyle = dotColor;
+        ctxRef.current.beginPath();
+        ctxRef.current.arc(x, y, Math.max(0.5, brushSize / 2), 0, Math.PI * 2);
+        ctxRef.current.fill();
+        ctxRef.current.restore();
+        ctxRef.current.beginPath();
+      }
       lastPointRef.current = null;
 
+      if (socket && roomCode && point) {
+        // Send the final point even if the device didn't generate pointermove.
+        socket.emit(CLIENT_EVENTS.DRAW_MOVE, { roomCode, x: point.x, y: point.y });
+      }
       if (ctxRef.current) ctxRef.current.beginPath();
       if (socket && roomCode) {
         socket.emit(CLIENT_EVENTS.DRAW_END, { roomCode });
       }
     },
-    [isDrawer, socket, roomCode]
+    [isDrawer, socket, roomCode, canvasRef, tool, color, brushSize]
   );
 
   return { onPointerDown, onPointerMove, onPointerUp, handleClear, handleUndo };
