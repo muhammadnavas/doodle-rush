@@ -50,28 +50,28 @@ export default function GameEnd() {
   };
 
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center
-                    bg-slate-900/90 backdrop-blur-md rounded-xl overflow-hidden p-2">
-      <div className="glass-panel p-4 w-full max-w-sm animate-pop-in text-center
-                      max-h-full overflow-y-auto">
+    <div className="absolute inset-0 z-50 flex items-center justify-center
+                    bg-slate-900/90 backdrop-blur-md overflow-hidden p-2 sm:p-3">
+      <div className="glass-panel p-2.5 sm:p-3 w-full max-w-sm animate-pop-in text-center
+                      max-h-full overflow-y-auto overscroll-contain">
         <div className="relative flex justify-center mb-1 text-amber-300">
           <div className="absolute inset-0 blur-xl bg-amber-400/10 rounded-full" />
-          <Icon name="trophy" size={30}/>
+          <Icon name="trophy" size={23}/>
         </div>
-        <h1 className="text-xl font-display font-[900] text-white mb-0.5">
+        <h1 className="text-lg font-display font-[900] text-white mb-0.5">
           Game Over!
         </h1>
-        <p className="text-brand-300 text-xs font-display font-bold mb-3">
+        <p className="text-brand-300 text-[11px] font-display font-bold mb-1.5">
           {winner?.nickname} wins with {winner?.score} pts!
         </p>
 
         {/* A little doodle parade to celebrate the finished game. */}
-        <div className="flex items-end justify-center gap-3 mb-4 py-1">
+        <div className="flex items-end justify-center gap-2 mb-2 py-0">
           {results.slice(0, 3).map((player, idx) => (
             <div key={player.socketId} className="flex flex-col items-center gap-1"
                  style={{ transform: idx === 0 ? 'translateY(-4px)' : 'none' }}>
               <div className={`rounded-2xl border p-1.5 ${PLACES[idx].panel} ${PLACES[idx].glow}`}>
-                <CharacterAvatar characterId={player.characterId} size={idx === 0 ? 48 : 38} />
+                <CharacterAvatar characterId={player.characterId} size={idx === 0 ? 32 : 28} />
               </div>
               <span className={`text-[9px] font-display font-black tracking-wider ${PLACES[idx].color}`}>
                 {PLACES[idx].label}
@@ -81,14 +81,14 @@ export default function GameEnd() {
         </div>
 
         {/* Top three receive podium-style places; everyone else remains ranked by score. */}
-        <div className="space-y-1.5 mb-4">
+        <div className="space-y-1 mb-2.5">
           {results.map((player, idx) => {
             const isMe = player.socketId === state.mySocketId;
             const place = PLACES[idx];
             return (
               <div
                 key={player.socketId}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border transition-all duration-300
+                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border transition-all duration-300
                   ${place ? place.panel : 'bg-white/5 border-white/10'}
                   ${isMe ? 'ring-2 ring-brand-400/50' : ''}`}
               >
@@ -99,7 +99,7 @@ export default function GameEnd() {
                   {player.nickname}
                   {isMe && <span className="ml-1 text-[10px] text-brand-300">(you)</span>}
                 </span>
-                <span className="text-sm font-display font-bold text-white tabular-nums">
+                <span className="text-xs font-display font-bold text-white tabular-nums">
                   {player.score} <span className="text-[9px] text-slate-400 font-normal">pts</span>
                 </span>
               </div>
@@ -109,10 +109,10 @@ export default function GameEnd() {
 
         {isHost ? (
           <div className="flex flex-col sm:flex-row gap-2 justify-center">
-            <button onClick={handlePlayAgain} className="btn-primary px-4 py-2 text-xs">
+            <button onClick={handlePlayAgain} className="btn-primary px-3 py-1.5 text-[11px]">
               <Icon name="refresh-cw" size={14}/> Play Again
             </button>
-            <button onClick={handleHome} className="btn-ghost px-4 py-2 text-xs">
+            <button onClick={handleHome} className="btn-ghost px-3 py-1.5 text-[11px]">
               <Icon name="home" size={14}/> Back to Home
             </button>
           </div>
