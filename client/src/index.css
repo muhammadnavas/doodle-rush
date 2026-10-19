@@ -872,3 +872,38 @@
   .dr-game .dr-color-palette{gap:3px!important;padding:4px!important}
   .dr-game .dr-color-palette .dr-color-swatch{max-width:26px!important;max-height:26px!important}
 }
+
+
+/* Make the collapsed color picker visibly discoverable in the drawing toolbar. */
+.dr-game .dr-color-toggle{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:30px;
+  height:30px;
+  padding:4px;
+  border:1px solid rgba(203,213,225,.35);
+  border-radius:8px;
+  background:#17243a;
+  box-shadow:inset 0 1px rgba(255,255,255,.06);
+  cursor:pointer;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.dr-game .dr-color-toggle:hover,
+.dr-game .dr-color-toggle:focus-visible{
+  border-color:#f2c66b;
+  outline:none;
+  box-shadow:0 0 0 2px rgba(242,198,107,.18);
+}
+.dr-game .dr-color-toggle span{
+  display:block;
+  width:16px;
+  height:16px;
+  border:1px solid rgba(255,255,255,.72);
+  border-radius:4px;
+  box-shadow:0 1px 3px rgba(0,0,0,.35);
+}
+@media(max-width:640px){
+  .dr-game .dr-color-toggle{width:29px;height:29px;min-width:29px;border-radius:8px;padding:4px}
+  .dr-game .dr-color-toggle span{width:15px;height:15px}
+}
