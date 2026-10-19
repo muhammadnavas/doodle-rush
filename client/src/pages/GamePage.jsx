@@ -34,11 +34,20 @@ export default function GamePage() {
   const [viewportHeight, setViewportHeight] = useState(
     () => `${window.innerHeight}px`
   );
+  // Capture the canvas height from the layout viewport, not dvh/visualViewport.
+  // Mobile browsers shrink dynamic viewport units when the on-screen keyboard opens.
+  const [mobileCanvasHeight, setMobileCanvasHeight] = useState(
+    () => Math.min(430, Math.max(240, Math.round(window.innerHeight * 0.4)))
+  );
 
   useEffect(() => {
     const handleOrientationChange = () => {
       // Recalculate only on orientation changes, not on keyboard open/close.
-      window.setTimeout(() => setViewportHeight(`${window.innerHeight}px`), 250);
+      window.setTimeout(() => {
+        const height = window.innerHeight;
+        setViewportHeight(`${height}px`);
+        setMobileCanvasHeight(Math.min(430, Math.max(240, Math.round(height * 0.4))));
+      }, 250);
     };
 
     const handleScroll = () => {
@@ -119,8 +128,8 @@ export default function GamePage() {
       {/* ── MOBILE layout (<lg): stacked ─────────────────────────────── */}
       <div className="flex lg:hidden flex-col flex-1 min-h-0 overflow-hidden">
 
-        {/* Canvas — fixed vw-based height so the keyboard opening doesn't squish it */}
-        <div className="relative flex-shrink-0" style={{ height: 'clamp(240px, 40dvh, 430px)' }}>
+        {/* Fixed pixel height keeps the canvas stable when the mobile keyboard opens. */}
+        <div className="relative flex-shrink-0" style={{ height: `${mobileCanvasHeight}px`, minHeight: `${mobileCanvasHeight}px` }}>
           <div className="absolute inset-0 p-1.5">
             <Canvas tool={tool} color={color} brushSize={brushSize} onUndo={undoRef} />
             <WordChooser />
