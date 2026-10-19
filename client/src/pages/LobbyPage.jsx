@@ -175,9 +175,12 @@ export default function LobbyPage() {
               {connectedCount < 2 ? <span className="inline-flex items-center gap-1"><Icon name="clock" size={14}/> Need 2+ players</span> : <span className="inline-flex items-center gap-1"><Icon name="arrow" size={14}/> Start</span>}
             </button>
           ) : (
-            <div className="flex-1 text-center text-slate-400 text-xs font-body py-2
+            <div className="flex-1 min-w-0 flex items-center justify-center gap-2 text-center text-slate-400 text-xs font-body py-2
                             bg-white/5 rounded-xl border border-white/10 animate-pulse">
-              <Icon name="crown" size={13}/> Waiting for host…
+              <span className="inline-flex items-center justify-center flex-shrink-0 leading-none">
+                <Icon name="crown" size={14}/>
+              </span>
+              <span className="leading-tight">Waiting for host…</span>
             </div>
           )}
           <button
