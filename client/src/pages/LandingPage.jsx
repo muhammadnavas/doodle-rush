@@ -50,10 +50,24 @@ export default function LandingPage() {
   useEffect(() => {
     const key = normalizeNickname(nickname);
     if (!key) return;
+
     const map = readCharacterMap();
     if (isValidCharacter(map[key])) {
+      // Restore this nickname's previously chosen Doodling.
       setCharacterId(map[key]);
       localStorage.setItem(CHARACTER_KEY, map[key]);
+      return;
+    }
+
+    // First time using this nickname: remember the current selection for it.
+    // This also migrates older saves that only had the global character key.
+    const current = isValidCharacter(localStorage.getItem(CHARACTER_KEY))
+      ? localStorage.getItem(CHARACTER_KEY)
+      : characterId;
+    if (isValidCharacter(current)) {
+      map[key] = current;
+      localStorage.setItem(CHARACTER_MAP_KEY, JSON.stringify(map));
+      localStorage.setItem(CHARACTER_KEY, current);
     }
   }, [nickname]);
 
