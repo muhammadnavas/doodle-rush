@@ -29,35 +29,42 @@ export default function GamePage() {
   // Distinguish a direct deep link from leaving an already joined game.
   const hadRoomRef = useRef(false);
 
-  // Keep the game room at the layout viewport height while the mobile keyboard opens.
-  // visualViewport.height shrinks with the keyboard; using it here causes the canvas to collapse.
+  // Freeze the game shell to the layout viewport. Android's keyboard can pan/resize
+  // the document when an input receives focus, which previously pushed the canvas away.
   const [viewportHeight, setViewportHeight] = useState(
-    () => `${window.innerHeight}px`
+    () => `${Math.max(window.innerHeight, document.documentElement.clientHeight)}px`
   );
-  // Capture the canvas height from the layout viewport, not dvh/visualViewport.
-  // Mobile browsers shrink dynamic viewport units when the on-screen keyboard opens.
   const [mobileCanvasHeight, setMobileCanvasHeight] = useState(
-    () => Math.min(430, Math.max(240, Math.round(window.innerHeight * 0.4)))
+    () => Math.min(430, Math.max(240, Math.round(Math.max(window.innerHeight, document.documentElement.clientHeight) * 0.4)))
   );
 
   useEffect(() => {
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
     const handleOrientationChange = () => {
-      // Recalculate only on orientation changes, not on keyboard open/close.
+      // Recalculate on orientation changes only; do not use visualViewport.height,
+      // because it shrinks when the keyboard opens.
       window.setTimeout(() => {
-        const height = window.innerHeight;
+        const height = Math.max(window.innerHeight, document.documentElement.clientHeight);
         setViewportHeight(`${height}px`);
         setMobileCanvasHeight(Math.min(430, Math.max(240, Math.round(height * 0.4))));
-      }, 250);
+        window.scrollTo(0, 0);
+      }, 300);
     };
 
     const handleScroll = () => {
-      if (window.scrollY !== 0) window.scrollTo(0, 0);
+      if (window.scrollX !== 0 || window.scrollY !== 0) window.scrollTo(0, 0);
     };
 
     window.addEventListener('orientationchange', handleOrientationChange);
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
       window.removeEventListener('orientationchange', handleOrientationChange);
       window.removeEventListener('scroll', handleScroll);
     };
@@ -84,8 +91,8 @@ export default function GamePage() {
 
   return (
     <div
-      className="dr-game flex flex-col bg-slate-900 overflow-hidden"
-      style={{ height: viewportHeight }}
+      className="dr-game fixed inset-x-0 top-0 z-40 flex flex-col bg-slate-900 overflow-hidden"
+      style={{ height: viewportHeight, width: '100vw', overscrollBehavior: 'none' }}
     >
       {/* Top bar */}
       <GameHeader />
