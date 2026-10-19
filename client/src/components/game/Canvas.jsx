@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { useCanvas } from '../../hooks/useCanvas';
 import { useGame } from '../../context/GameContext';
 import Icon from '../ui/Icon';
@@ -13,10 +13,16 @@ import Icon from '../ui/Icon';
 export default function Canvas({ tool, color, brushSize, onUndo }) {
   const { state } = useGame();
   const canvasRef = useRef(null);
+  const [drawingReaction, setDrawingReaction] = useState(null);
 
   const isDrawer = state.mySocketId === state.drawerId;
   const isDrawingPhase = state.gameState === 'DRAWING';
   const canDraw = isDrawer && isDrawingPhase;
+
+  // Let each viewer react once per drawing; reset when a new turn begins.
+  useEffect(() => {
+    setDrawingReaction(null);
+  }, [state.roundIndex, state.drawerId, state.gameState]);
 
   const { onPointerDown, onPointerMove, onPointerUp, handleClear, handleUndo } = useCanvas({
     canvasRef,
@@ -64,6 +70,17 @@ export default function Canvas({ tool, color, brushSize, onUndo }) {
         onPointerCancel={onPointerUp}
         style={{ touchAction: 'none' }}
       />
+
+      {!isDrawer && isDrawingPhase && !drawingReaction && (
+        <div className="dr-drawing-reactions" aria-label="React to the drawing">
+          <button type="button" onClick={() => setDrawingReaction('like')} aria-label="Like drawing" title="Like drawing" className="dr-reaction-like">
+            <Icon name="thumb-up" size={22} />
+          </button>
+          <button type="button" onClick={() => setDrawingReaction('dislike')} aria-label="Dislike drawing" title="Dislike drawing" className="dr-reaction-dislike">
+            <Icon name="thumb-down" size={22} />
+          </button>
+        </div>
+      )}
 
       {/* Consistent waiting state for players while the drawer chooses */}
       {state.gameState === 'CHOOSING_WORD' && !isDrawer && (
