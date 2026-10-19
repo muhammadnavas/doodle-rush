@@ -37,9 +37,9 @@ export default function ConnectionStatus() {
   const reconnecting = !isOnline || !isConnected;
   return (
     <div role="status" aria-live="polite"
-      className={`fixed top-2 left-1/2 -translate-x-1/2 z-[100] flex w-max max-w-[calc(100vw-24px)] items-center justify-center gap-2 rounded-xl border px-3 py-2 text-[11px] sm:text-xs font-bold leading-tight shadow-xl backdrop-blur-md ${reconnecting ? 'border-amber-300/40 bg-slate-950/95 text-amber-200' : 'border-emerald-300/40 bg-slate-950/95 text-emerald-200'}`}>
-      <span className="flex-shrink-0"><Icon name={reconnecting ? 'alert' : 'check'} size={14} /></span>
-      <span className="min-w-0 text-center leading-tight break-words">{reconnecting ? (isOnline ? 'Connection lost — reconnecting…' : 'You’re offline — waiting for internet…') : 'Connection restored'}</span>
+      className={`fixed top-2 left-1/2 -translate-x-1/2 z-[100] flex w-max max-w-[calc(100vw-20px)] flex-nowrap items-center justify-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[10px] sm:text-xs font-bold leading-none shadow-lg backdrop-blur-md ${reconnecting ? 'border-amber-300/40 bg-slate-950/95 text-amber-200' : 'border-emerald-300/40 bg-slate-950/95 text-emerald-200'}`}>
+      <span className="flex-shrink-0"><Icon name={reconnecting ? 'alert' : 'check'} size={12} /></span>
+      <span className="min-w-0 whitespace-nowrap text-center">{reconnecting ? (isOnline ? 'Connection lost — reconnecting…' : 'You’re offline — waiting for internet…') : 'Connection restored'}</span>
     </div>
   );
 }
