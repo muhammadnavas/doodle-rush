@@ -33,8 +33,8 @@ export default function ChatPanel() {
   const canChat = state.gameState === 'DRAWING' && !isDrawer;
 
   return (
-    <div className="flex flex-col h-full min-h-0 w-full min-w-0">
-      <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overscroll-contain px-2.5 py-2 space-y-1">
+    <div dir="ltr" className="flex flex-col h-full min-h-0 w-full min-w-0">
+      <div dir="ltr" className="flex-1 min-h-0 min-w-0 overflow-y-auto overscroll-contain px-2.5 py-2 space-y-1">
         {state.chatMessages.length === 0 && (
           <p className="text-center text-slate-500 text-xs mt-4 font-body">Game chat will appear here</p>
         )}
@@ -44,7 +44,7 @@ export default function ChatPanel() {
         <div ref={bottomRef} />
       </div>
 
-      <div className="flex-shrink-0 border-t border-slate-700/60 px-2.5 py-2">
+      <div dir="ltr" className="flex-shrink-0 border-t border-slate-700/60 px-2.5 py-2">
         {isDrawer && isActiveTurn ? (
           <p className="text-center text-xs text-slate-500 font-body py-1">
             {state.gameState === 'CHOOSING_WORD'
@@ -61,13 +61,17 @@ export default function ChatPanel() {
                 <span>You guessed it! You can keep chatting.</span>
               </div>
             )}
-            <form onSubmit={sendMessage} className="flex w-full min-w-0 items-center gap-1.5">
+            <form onSubmit={sendMessage} dir="ltr" className="flex w-full min-w-0 items-center gap-1.5">
               <input
                 type="text"
+                dir="ltr"
+                inputMode="text"
+                autoComplete="off"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={canGuess ? 'Type your guess…' : canChat ? 'Chat with players…' : 'Chat…'}
                 maxLength={100}
+                style={{ direction: "ltr", unicodeBidi: "plaintext", textAlign: "left" }}
                 className="chat-composer-input block h-11 min-h-0 min-w-0 flex-1 w-0 px-3 py-2 rounded-xl
                            bg-slate-950/50 border border-slate-600 text-white placeholder-white/40
                            text-base font-body focus:outline-none focus:border-brand-400 transition-colors"
@@ -95,7 +99,7 @@ function ChatMessage({ msg, mySocketId, players }) {
       if (msg.playerId === mySocketId) return null;
       const player = players.find((item) => item.socketId === msg.playerId);
       return (
-        <div className="flex items-center gap-2 py-0.5 animate-slide-up">
+        <div dir="ltr" className="flex items-center gap-2 py-0.5 animate-slide-up">
           {player && <CharacterAvatar characterId={player.characterId} size={24} />}
           <span className="inline-flex h-5 w-5 flex-shrink-0 items-center justify-center text-emerald-300" aria-hidden="true">
             <Icon name="check" size={18} />
@@ -111,7 +115,7 @@ function ChatMessage({ msg, mySocketId, players }) {
     case 'your_correct': {
       const player = players.find((item) => item.socketId === mySocketId);
       return (
-        <div className="flex items-center gap-2 py-1 bg-emerald-500/20 rounded-lg px-2 animate-bounce-in">
+        <div dir="ltr" className="flex items-center gap-2 py-1 bg-emerald-500/20 rounded-lg px-2 animate-bounce-in">
           {player && <CharacterAvatar characterId={player.characterId} size={24} />}
           <span className="inline-flex h-5 w-5 flex-shrink-0 items-center justify-center text-emerald-300" aria-hidden="true">
             <Icon name="check" size={18} />
@@ -124,10 +128,10 @@ function ChatMessage({ msg, mySocketId, players }) {
     case 'chat': {
       const player = players.find((item) => item.socketId === msg.playerId);
       return (
-        <div className={`flex items-center gap-1.5 min-w-0 text-sm font-body py-0.5 ${msg.postGuess ? 'opacity-60' : ''}`}>
+        <div dir="ltr" className={`flex items-center gap-1.5 min-w-0 text-sm font-body py-0.5 ${msg.postGuess ? 'opacity-60' : ''}`}>
           {player && <CharacterAvatar characterId={player.characterId} size={24} />}
           <span className={`flex-shrink-0 font-semibold ${msg.playerId === mySocketId ? 'text-brand-300' : 'text-slate-300'}`}>{msg.nickname}:</span>
-          <span className="min-w-0 text-slate-200 break-words">{msg.message}</span>
+          <span dir="auto" className="min-w-0 text-slate-200 break-words">{msg.message}</span>
         </div>
       );
     }
