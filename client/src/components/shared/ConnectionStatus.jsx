@@ -1,0 +1,41 @@
+import { useEffect, useState } from 'react';
+import { useGame } from '../context/GameContext';
+import { useSocketContext } from '../context/SocketContext';
+import Icon from './ui/Icon';
+
+export default function ConnectionStatus() {
+  const { state } = useGame();
+  const { isConnected, isOnline } = useSocketContext();
+  const [showRestored, setShowRestored] = useState(false);
+  const [wasDisconnected, setWasDisconnected] = useState(false);
+
+  useEffect(() => {
+    if (!state.roomCode) {
+      setWasDisconnected(false);
+      setShowRestored(false);
+      return;
+    }
+    if (!isOnline || !isConnected) {
+      setWasDisconnected(true);
+      setShowRestored(false);
+      return;
+    }
+    if (wasDisconnected) {
+      setShowRestored(true);
+      const timeout = window.setTimeout(() => setShowRestored(false), 2200);
+      setWasDisconnected(false);
+      return () => window.clearTimeout(timeout);
+    }
+  }, [state.roomCode, isOnline, isConnected, wasDisconnected]);
+
+  if (!state.roomCode || (isOnline && isConnected && !showRestored)) return null;
+
+  const reconnecting = !isOnline || !isConnected;
+  return (
+    <div role="status" aria-live="polite"
+      className={`fixed top-2 left-1/2 -translate-x-1/2 z-[100] flex max-w-[calc(100vw-24px)] items-center justify-center gap-2 rounded-full border px-4 py-2 text-xs font-bold shadow-xl backdrop-blur-md ${reconnecting ? 'border-amber-300/40 bg-slate-950/95 text-amber-200' : 'border-emerald-300/40 bg-slate-950/95 text-emerald-200'}`}>
+      <Icon name={reconnecting ? 'alert' : 'check'} size={14} />
+      <span className="text-center leading-tight">{reconnecting ? (isOnline ? 'Connection lost — reconnecting…' : 'You’re offline — waiting for internet…') : 'Connection restored'}</span>
+    </div>
+  );
+}

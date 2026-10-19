@@ -9,12 +9,13 @@ export function SocketProvider({ children }) {
   const socketRef = useRef(null);
   const [isConnected, setIsConnected] = useState(false);
   const [connectionError, setConnectionError] = useState(null);
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
 
   useEffect(() => {
     // Create socket but don't auto-connect yet
     const socket = io(SOCKET_URL, {
       autoConnect: false,
-      reconnectionAttempts: 10,
+      reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
     });
@@ -38,17 +39,24 @@ export function SocketProvider({ children }) {
       setConnectionError(err.message);
     });
 
+    const handleOnline = () => { setIsOnline(true); if (!socket.connected) socket.connect(); };
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
     // Connect
     socket.connect();
 
     return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
       socket.disconnect();
       socket.removeAllListeners();
     };
   }, []);
 
   return (
-    <SocketContext.Provider value={{ socket: socketRef.current, isConnected, connectionError }}>
+    <SocketContext.Provider value={{ socket: socketRef.current, isConnected, isOnline, connectionError }}>
       {children}
     </SocketContext.Provider>
   );
