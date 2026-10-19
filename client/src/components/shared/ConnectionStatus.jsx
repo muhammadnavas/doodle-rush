@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useGame } from '../context/GameContext';
-import { useSocketContext } from '../context/SocketContext';
-import Icon from './ui/Icon';
+import { useGame } from '../../context/GameContext';
+import { useSocketContext } from '../../context/SocketContext';
+import Icon from '../ui/Icon';
 
 export default function ConnectionStatus() {
   const { state } = useGame();
