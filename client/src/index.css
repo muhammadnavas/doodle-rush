@@ -1066,3 +1066,12 @@
   font-size:13px;
   font-weight:900;
 }
+
+/* Keep nickname and selected doodle together in one compact profile card. */
+.dr-home .dr-profile-identity{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.dr-home .dr-profile-identity strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-home .dr-profile-identity span{font-size:12px;font-weight:700;color:#efbb4f;line-height:1.2}
+.dr-home .dr-profile-picker{margin-top:10px;padding:10px;border:1px solid rgba(148,163,184,.2);border-radius:13px;background:rgba(11,21,37,.55)}
+.dr-home .dr-profile-picker .dr-character-picker{margin:0;padding:0;border:0;background:transparent}
+.dr-home .dr-profile-picker .dr-character-picker-head{display:none}
+.dr-home .dr-profile-picker .dr-character-option{min-height:60px}
