@@ -117,6 +117,9 @@ export default function ChatPanel() {
 function ChatMessage({ msg, mySocketId, players }) {
   switch (msg.type) {
     case 'guessed': {
+      // The guesser already receives their own `your_correct` celebration.
+      // Hide the broadcast copy for that same player to avoid duplicate messages.
+      if (msg.playerId === mySocketId) return null;
       const player = players.find((item) => item.socketId === msg.playerId);
       return (
         <div className="flex items-center gap-2 py-0.5 animate-slide-up">
