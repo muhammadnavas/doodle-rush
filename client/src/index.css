@@ -909,12 +909,13 @@
 }
 
 
-/* Skribbl-style drawing reactions: visible to guessers, removed after one choice. */
+/* Subtle canvas reactions: visible to guessers, removed after one choice. */
 .dr-game .dr-drawing-reactions{
   position:absolute;
   z-index:15;
   top:12px;
   right:12px;
+  opacity:.42;
   display:flex;
   align-items:center;
   gap:8px;
@@ -922,8 +923,8 @@
 .dr-game .dr-drawing-reactions button{
   display:grid;
   place-items:center;
-  width:42px;
-  height:42px;
+  width:38px;
+  height:38px;
   border:2px solid rgba(15,23,42,.35);
   border-radius:12px;
   color:#fff;
@@ -933,7 +934,7 @@
 .dr-game .dr-drawing-reactions button:active{transform:scale(.93)}
 .dr-game .dr-reaction-like{background:#22a447}
 .dr-game .dr-reaction-dislike{background:#e15b64}
-.dr-game .dr-drawing-reactions button:hover{filter:brightness(1.08)}
+.dr-game .dr-drawing-reactions button:hover,.dr-game .dr-drawing-reactions button:focus-visible{opacity:1;filter:brightness(1.08)}
 @media(max-width:640px){
   .dr-game .dr-drawing-reactions{top:9px;right:9px;gap:6px}
   .dr-game .dr-drawing-reactions button{width:34px;height:34px;border-radius:10px}
