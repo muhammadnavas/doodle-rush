@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useGame } from '../../context/GameContext';
 import Icon from '../ui/Icon';
 
@@ -15,6 +16,7 @@ const TOOLS = [
 
 export default function DrawingTools({ tool, setTool, color, setColor, brushSize, setBrushSize, onClear, onUndo }) {
   const { state } = useGame();
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const isDrawer = state.mySocketId === state.drawerId;
   const isDrawingPhase = state.gameState === 'DRAWING';
   if (!isDrawer || !isDrawingPhase) return null;
@@ -31,6 +33,16 @@ export default function DrawingTools({ tool, setTool, color, setColor, brushSize
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          onClick={() => setPaletteOpen((open) => !open)}
+          className="dr-color-toggle flex-shrink-0"
+          aria-label={paletteOpen ? 'Hide drawing colors' : 'Show drawing colors'}
+          aria-expanded={paletteOpen}
+          title={paletteOpen ? 'Hide colors' : 'Choose color'}
+        >
+          <span style={{ backgroundColor: color }} />
+        </button>
         <div className="h-6 w-px bg-white/15 flex-shrink-0" />
         <div className="dr-brush-sizes flex items-center gap-1 flex-1 min-w-0">
           {BRUSH_SIZES.map((size) => (
@@ -54,14 +66,16 @@ export default function DrawingTools({ tool, setTool, color, setColor, brushSize
           <Icon name="trash" size={17} />
         </button>
       </div>
-      <div className="dr-color-palette" aria-label="Drawing colors">
-        {COLORS.map((c) => (
-          <button key={c} onClick={() => { setColor(c); setTool('brush'); }}
-            aria-label={`Color ${c}`} aria-pressed={color === c && tool === 'brush'} title={c}
-            className={`dr-color-swatch ${color === c && tool === 'brush' ? 'is-selected' : ''}`}
-            style={{ backgroundColor: c }} />
-        ))}
-      </div>
+      {paletteOpen && (
+        <div className="dr-color-palette" aria-label="Drawing colors">
+          {COLORS.map((c) => (
+            <button key={c} onClick={() => { setColor(c); setTool('brush'); setPaletteOpen(false); }}
+              aria-label={`Color ${c}`} aria-pressed={color === c && tool === 'brush'} title={c}
+              className={`dr-color-swatch ${color === c && tool === 'brush' ? 'is-selected' : ''}`}
+              style={{ backgroundColor: c }} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
