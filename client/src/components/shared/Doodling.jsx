@@ -2,8 +2,6 @@ import React from 'react';
 import sunny from '../../assets/sunny.png';
 import blaze from '../../assets/blaze.png';
 import aqua from '../../assets/aqua.png';
-import mochi from '../../assets/mochi.webp';
-import cosmo from '../../assets/cosmo.webp';
 import breeze from '../../assets/breeze.png';
 import flash from '../../assets/flash.png';
 import gree from '../../assets/gree.png';
@@ -14,8 +12,6 @@ export const DOODLINGS = [
   { id: 'sunny', name: 'Sunny', color: '#ffc928', accent: '#ed8a16', glow: '#fff6a6', description: 'The cheerful artist', image: sunny, blendBlack: true },
   { id: 'blaze', name: 'Blaze', color: '#ff432e', accent: '#c91f35', glow: '#ffad46', description: 'The fiery competitor', image: blaze, blendBlack: true },
   { id: 'aqua', name: 'Aqua', color: '#10c8ff', accent: '#0878cf', glow: '#a4f7ff', description: 'The calm creator', image: aqua, blendBlack: true },
-  { id: 'mochi', name: 'Mochi', color: '#ff8fc9', accent: '#dc4e9b', glow: '#ffe0f2', description: 'The cute supporter', image: mochi },
-  { id: 'cosmo', name: 'Cosmo', color: '#9b5cff', accent: '#5525c7', glow: '#e7c5ff', description: 'The curious dreamer', image: cosmo },
   { id: 'breeze', name: 'Breeze', color: '#75dcff', accent: '#299de0', glow: '#c9f7ff', description: 'The breezy spirit', image: breeze, blendBlack: true },
   { id: 'flash', name: 'Flash', color: '#ffcf24', accent: '#ff8b16', glow: '#fff4a3', description: 'The speedy spark', image: flash, blendBlack: true },
   { id: 'gree', name: 'Gree', color: '#55c96a', accent: '#267c3c', glow: '#b8ff9c', description: 'The leafy friend', image: gree, blendBlack: true },
