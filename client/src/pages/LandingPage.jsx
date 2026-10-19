@@ -4,11 +4,11 @@ import { useSocketContext } from '../context/SocketContext';
 import { useGame } from '../context/GameContext';
 import { CLIENT_EVENTS, SERVER_EVENTS } from '../constants/events';
 import Icon from '../components/ui/Icon';
-import CharacterAvatar, { CharacterPicker, DOODLINGS } from '../components/shared/Doodling';
+import CharacterAvatar, { CharacterPicker, DOODLINGS, getDoodling } from '../components/shared/Doodling';
 
 const MAX_PLAYERS_OPTIONS = [4, 6, 8, 10];
-const ROUND_OPTIONS = [2, 3, 4, 5];
 const TIME_OPTIONS = [30, 40, 50, 60, 80, 100, 120];
+const ROUND_OPTIONS = [2, 3, 4, 5];
 const DIFFICULTY_OPTIONS = ['easy', 'medium', 'hard', 'all'];
 const NICKNAME_KEY = 'doodlerush_nickname';
 const CHARACTER_KEY = 'doodlerush_character';
@@ -16,11 +16,8 @@ const CHARACTER_MAP_KEY = 'doodlerush_characters_by_nickname';
 
 const normalizeNickname = (value) => value.trim().toLocaleLowerCase();
 const readCharacterMap = () => {
-  try {
-    return JSON.parse(localStorage.getItem(CHARACTER_MAP_KEY) || '{}');
-  } catch {
-    return {};
-  }
+  try { return JSON.parse(localStorage.getItem(CHARACTER_MAP_KEY) || '{}'); }
+  catch { return {}; }
 };
 const isValidCharacter = (id) => DOODLINGS.some((character) => character.id === id);
 const randomCharacterId = () => DOODLINGS[Math.floor(Math.random() * DOODLINGS.length)].id;
@@ -29,11 +26,7 @@ function getInitialCharacter() {
   const nickname = normalizeNickname(localStorage.getItem(NICKNAME_KEY) || '');
   const savedForNickname = nickname ? readCharacterMap()[nickname] : null;
   const savedGlobal = localStorage.getItem(CHARACTER_KEY);
-  const initial = isValidCharacter(savedForNickname)
-    ? savedForNickname
-    : isValidCharacter(savedGlobal)
-      ? savedGlobal
-      : randomCharacterId();
+  const initial = isValidCharacter(savedForNickname) ? savedForNickname : isValidCharacter(savedGlobal) ? savedGlobal : randomCharacterId();
   localStorage.setItem(CHARACTER_KEY, initial);
   return initial;
 }
@@ -47,12 +40,12 @@ export default function LandingPage() {
   const [nickname, setNickname] = useState(() => localStorage.getItem(NICKNAME_KEY) || '');
   const [characterId, setCharacterId] = useState(getInitialCharacter);
   const [savedNickname, setSavedNickname] = useState(() => localStorage.getItem(NICKNAME_KEY) || '');
+  const [isCharacterPickerOpen, setIsCharacterPickerOpen] = useState(false);
   const [roomCode, setRoomCode] = useState('');
   const [mode, setMode] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Restore a character associated with this nickname, or remember the current choice for it.
   useEffect(() => {
     const key = normalizeNickname(nickname);
     if (!key) return;
@@ -73,7 +66,6 @@ export default function LandingPage() {
     }
   };
 
-  // Advanced settings (only for create)
   const [maxPlayers, setMaxPlayers] = useState(8);
   const [rounds, setRounds] = useState(3);
   const [drawTime, setDrawTime] = useState(50);
@@ -85,18 +77,12 @@ export default function LandingPage() {
 
   useEffect(() => {
     const code = location.state?.joinRoomCode;
-    if (code) {
-      setRoomCode(code.toUpperCase());
-      setMode('join');
-    }
+    if (code) { setRoomCode(code.toUpperCase()); setMode('join'); }
   }, [location.state]);
 
   useEffect(() => {
     if (!socket) return;
-    const onError = (data) => {
-      setError(data.message);
-      setLoading(false);
-    };
+    const onError = (data) => { setError(data.message); setLoading(false); };
     socket.on(SERVER_EVENTS.ERROR, onError);
     return () => socket.off(SERVER_EVENTS.ERROR, onError);
   }, [socket]);
@@ -113,16 +99,13 @@ export default function LandingPage() {
     const err = validateNickname();
     if (err) { setError(err); return; }
     if (!isConnected) { setError('Not connected to server. Please wait…'); return; }
-
     setError('');
     setLoading(true);
     localStorage.setItem(NICKNAME_KEY, nickname.trim());
     persistCharacter(characterId, nickname.trim());
     setSavedNickname(nickname.trim());
-
     socket.emit(CLIENT_EVENTS.CREATE_ROOM, {
-      nickname: nickname.trim(),
-      characterId,
+      nickname: nickname.trim(), characterId,
       settings: { maxPlayers, rounds, drawTimeSeconds: drawTime, difficulty, customWords: [] },
     });
     dispatch({ type: 'SET_MY_ID', payload: socket.id });
@@ -133,19 +116,13 @@ export default function LandingPage() {
     if (err) { setError(err); return; }
     if (!roomCode.trim()) { setError('Please enter a room code'); return; }
     if (!isConnected) { setError('Not connected to server. Please wait…'); return; }
-
     setError('');
     setLoading(true);
     localStorage.setItem(NICKNAME_KEY, nickname.trim());
     persistCharacter(characterId, nickname.trim());
     setSavedNickname(nickname.trim());
-
     dispatch({ type: 'SET_MY_ID', payload: socket.id });
-    socket.emit(CLIENT_EVENTS.JOIN_ROOM, {
-      nickname: nickname.trim(),
-      characterId,
-      roomCode: roomCode.trim().toUpperCase(),
-    });
+    socket.emit(CLIENT_EVENTS.JOIN_ROOM, { nickname: nickname.trim(), characterId, roomCode: roomCode.trim().toUpperCase() });
   };
 
   const handleClearNickname = () => {
@@ -158,7 +135,10 @@ export default function LandingPage() {
   const handleCharacterChange = (id) => {
     setCharacterId(id);
     persistCharacter(id);
+    setIsCharacterPickerOpen(false);
   };
+
+  const selectedCharacter = getDoodling(characterId);
 
   return (
     <main className="dr-home">
@@ -169,7 +149,15 @@ export default function LandingPage() {
           <div className="dr-name"><label htmlFor="nickname-input">YOUR NICKNAME</label>
             {savedNickname && nickname === savedNickname ? <div className="dr-saved"><CharacterAvatar characterId={characterId} size={42} /><strong>{nickname}</strong><button type="button" onClick={handleClearNickname}>Change</button></div> : <input id="nickname-input" className="dr-input" type="text" value={nickname} onChange={(e)=>{setNickname(e.target.value);setError('');}} placeholder="What should friends call you?" maxLength={20} autoComplete="nickname" onKeyDown={(e)=>e.key==='Enter'&&(mode==='join'?handleJoin():mode==='create'?handleCreate():setMode('create'))}/>}
           </div>
-          <CharacterPicker value={characterId} onChange={handleCharacterChange} />
+          <div className="dr-name dr-character-current">
+            <label>YOUR DOODLING</label>
+            <div className="dr-saved">
+              <CharacterAvatar characterId={characterId} size={42} />
+              <strong>{selectedCharacter.name}</strong>
+              <button type="button" onClick={() => setIsCharacterPickerOpen((open) => !open)}>{isCharacterPickerOpen ? 'Close' : 'Change'}</button>
+            </div>
+          </div>
+          {isCharacterPickerOpen && <CharacterPicker value={characterId} onChange={handleCharacterChange} />}
           {!mode && <div className="dr-actions"><button type="button" className="dr-create" id="create-room-btn" onClick={()=>{setMode('create');setError('');}} disabled={!isConnected}><span className="dr-action-icon"><Icon name="palette" size={22}/></span><span className="dr-action-label"><strong>Create Room</strong><small>Host a game for your friends</small></span><b><Icon name="arrow" size={17}/></b></button><button type="button" className="dr-join" id="join-room-btn" onClick={()=>{setMode('join');setError('');}} disabled={!isConnected}><span className="dr-action-icon"><Icon name="door" size={22}/></span><span className="dr-action-label"><strong>Join Room</strong><small>Got a room code? Jump in</small></span><b><Icon name="arrow" size={17}/></b></button></div>}
           {mode==='create' && <div className="dr-mode"><div className="dr-form-title">ROOM SETTINGS</div><div className="dr-settings"><label>Max players<select value={maxPlayers} onChange={(e)=>setMaxPlayers(Number(e.target.value))} id="max-players-select">{MAX_PLAYERS_OPTIONS.map(n=><option key={n} value={n}>{n} players</option>)}</select></label><label>Rounds<select value={rounds} onChange={(e)=>setRounds(Number(e.target.value))} id="rounds-select">{ROUND_OPTIONS.map(n=><option key={n} value={n}>{n} rounds</option>)}</select></label><label>Draw time<select value={drawTime} onChange={(e)=>setDrawTime(Number(e.target.value))} id="draw-time-select">{TIME_OPTIONS.map(n=><option key={n} value={n}>{n} sec</option>)}</select></label><label>Difficulty<select value={difficulty} onChange={(e)=>setDifficulty(e.target.value)} id="difficulty-select">{DIFFICULTY_OPTIONS.map(d=><option key={d} value={d}>{d==='all'?'All levels':d[0].toUpperCase()+d.slice(1)}</option>)}</select></label></div><div className="dr-form-actions"><button type="button" className="dr-create dr-submit" onClick={handleCreate} disabled={loading} id="confirm-create-btn">{loading?'Creating room…':'Create Room'} →</button><button type="button" className="dr-back" onClick={()=>{setMode(null);setError('');}}>Back</button></div></div>}
           {mode==='join' && <div className="dr-mode"><div className="dr-form-title"><label htmlFor="room-code-input">YOUR ROOM CODE</label><button type="button" onClick={()=>{setMode(null);setError('');}}>← Back</button></div><input id="room-code-input" className="dr-input dr-code" type="text" value={roomCode} onChange={(e)=>{setRoomCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7));setError('');}} placeholder="AB7KQ2M" maxLength={7} autoComplete="off" onKeyDown={(e)=>e.key==='Enter'&&handleJoin()}/><button type="button" className="dr-create dr-submit" id="confirm-join-btn" onClick={handleJoin} disabled={loading}>{loading?'Joining room…':'Join Game'} →</button></div>}
