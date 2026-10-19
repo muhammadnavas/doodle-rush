@@ -109,7 +109,7 @@ export default function ChatPanel() {
               id="chat-input"
             />
             <button type="submit" className="btn-primary px-3 py-2 text-sm">
-              <Icon name="send" size={16}/> 
+              <Icon name="send" size={16}/>
             </button>
           </form>
         )}
@@ -120,9 +120,11 @@ export default function ChatPanel() {
 
 function ChatMessage({ msg, mySocketId, players }) {
   switch (msg.type) {
-    case 'guessed':
+    case 'guessed': {
+      const player = players.find((item) => item.socketId === msg.playerId);
       return (
         <div className="flex items-center gap-2 py-0.5 animate-slide-up">
+          {player && <CharacterAvatar characterId={player.characterId} size={24} />}
           <span className="text-emerald-300"><Icon name="check" size={18}/></span>
           <span className="text-emerald-300 text-sm font-display font-bold">
             {msg.nickname} guessed the word!
@@ -130,22 +132,26 @@ function ChatMessage({ msg, mySocketId, players }) {
           </span>
         </div>
       );
+    }
 
-    case 'your_correct':
+    case 'your_correct': {
+      const player = players.find((item) => item.socketId === mySocketId);
       return (
-        <div className="flex items-center gap-2 py-0.5 bg-emerald-500/20 rounded-lg px-2 animate-bounce-in">
+        <div className="flex items-center gap-2 py-1 bg-emerald-500/20 rounded-lg px-2 animate-bounce-in">
+          {player && <CharacterAvatar characterId={player.characterId} size={24} />}
           <span className="text-emerald-300"><Icon name="check" size={18}/></span>
           <span className="text-emerald-200 text-sm font-display font-bold">
             You got it! +{msg.points} pts
           </span>
         </div>
       );
+    }
 
     case 'chat': {
       const player = players.find((item) => item.socketId === msg.playerId);
       return (
         <div className={`flex items-center gap-1.5 text-sm font-body py-0.5 ${msg.postGuess ? 'opacity-60' : ''}`}>
-          {player && <CharacterAvatar characterId={player.characterId} size={22} />}
+          {player && <CharacterAvatar characterId={player.characterId} size={24} />}
           <span className={`font-semibold ${msg.playerId === mySocketId ? 'text-brand-300' : 'text-slate-300'}`}>{msg.nickname}:</span>
           <span className="text-slate-200 break-words">{msg.message}</span>
         </div>
