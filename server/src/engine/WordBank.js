@@ -1,6 +1,7 @@
 /**
  * WordBank — Curated word lists organized by difficulty.
  * Words are NEVER sent to non-drawers through any socket payload.
+ * Built-in bank: 319 unique words (easy: 105, medium: 116, hard: 98).
  */
 
 const WORDS = {
@@ -9,8 +10,8 @@ const WORDS = {
     'star', 'book', 'ball', 'door', 'rain', 'moon', 'fire', 'leaf', 'shoe', 'bell',
     'frog', 'duck', 'rose', 'bear', 'kite', 'bus', 'bed', 'cup', 'egg', 'fan',
     'key', 'lamp', 'nose', 'owl', 'pen', 'ring', 'sock', 'tent', 'vine', 'wolf',
-    'box', 'bow', 'ant', 'arm', 'bat', 'bee', 'bow', 'can', 'cow', 'crab',
-    'ear', 'eye', 'fly', 'fox', 'gum', 'hat', 'hip', 'ice', 'jam', 'jar',
+    'box', 'bow', 'ant', 'arm', 'bat', 'bee', 'can', 'cow', 'crab',
+    'ear', 'eye', 'fly', 'fox', 'gum', 'hip', 'ice', 'jam', 'jar',
     'jet', 'king', 'leg', 'lip', 'log', 'map', 'mug', 'net', 'nut', 'oar',
     'pie', 'pig', 'pot', 'rat', 'rug', 'saw', 'sea', 'sky', 'sled', 'snail',
     'snap', 'snow', 'soap', 'sofa', 'soup', 'stew', 'wig', 'yarn', 'zip', 'zoo',
@@ -40,13 +41,13 @@ const WORDS = {
     'earthquake', 'escalator', 'fibonacci', 'fireplace', 'fjord', 'glacier',
     'greenhouse', 'guillotine', 'harmonica', 'hieroglyph', 'hurricane', 'igloo',
     'kaleidoscope', 'labyrinth', 'lighthouse', 'macaroni', 'mannequin', 'marathon',
-    'marshmallow', 'microscope', 'millennium', 'mirage', 'monastery', 'monument',
+    'marshmallow', 'millennium', 'mirage', 'monastery', 'monument',
     'mosaic', 'mythology', 'narwhal', 'nocturnal', 'observatory', 'orchestra',
     'origami', 'parachute', 'pendulum', 'periscope', 'pharaoh', 'platypus',
     'polaroid', 'prism', 'pyramid', 'quicksand', 'quokka', 'renaissance',
-    'rhinoceros', 'rollercoaster', 'satellite', 'scorpion', 'shipwreck', 'skeleton',
+    'rhinoceros', 'rollercoaster', 'satellite', 'scorpion', 'shipwreck',
     'skyscraper', 'slingshot', 'snowflake', 'stalactite', 'stalagmite', 'steampunk',
-    'submarine', 'sundial', 'supernova', 'syringe', 'telescope', 'thermometer',
+    'sundial', 'supernova', 'syringe', 'thermometer',
     'thunderstorm', 'totem', 'treadmill', 'trampoline', 'tsunami', 'typewriter',
     'ventriloquist', 'waterfall', 'weathervane', 'whirlpool', 'wilderness', 'windmill',
     'xylophone', 'yardstick', 'yellowstone',
@@ -56,7 +57,7 @@ const WORDS = {
   ],
 };
 
-/** All words combined */
+/** All built-in words combined; each word appears only once. */
 const ALL_WORDS = [...WORDS.easy, ...WORDS.medium, ...WORDS.hard];
 
 /**
@@ -77,7 +78,7 @@ function pickWords(count, difficulty = 'medium', customWords = [], excludeWords 
     pool = [...diffPool, ...customWords];
   }
 
-  // Avoid duplicate choices when custom words overlap the built-in bank.
+  // Normalize words and remove duplicates, including custom words overlapping built-ins.
   const uniqueWords = new Map();
   for (const word of pool) {
     if (typeof word === 'string') {
@@ -87,17 +88,17 @@ function pickWords(count, difficulty = 'medium', customWords = [], excludeWords 
   }
   pool = [...uniqueWords.values()];
 
-  // Filter out excluded words
+  // Filter out excluded words.
   if (excludeWords && excludeWords.length > 0) {
     const excludeSet = new Set(excludeWords.map((w) => w.toLowerCase()));
     const filteredPool = pool.filter((w) => !excludeSet.has(w.toLowerCase()));
-    // Fall back to original pool if filtering exhausts available words
+    // Fall back to original pool if filtering exhausts available words.
     if (filteredPool.length >= count) {
       pool = filteredPool;
     }
   }
 
-  // Fisher-Yates shuffle then slice
+  // Fisher-Yates shuffle then slice.
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
