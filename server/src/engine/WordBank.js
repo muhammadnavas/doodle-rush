@@ -1,7 +1,7 @@
 /**
  * WordBank — Curated word lists organized by difficulty.
  * Words are NEVER sent to non-drawers through any socket payload.
- * Built-in bank: 469 unique words (easy: 155, medium: 166, hard: 148).
+ * Built-in bank: 639 unique words across all difficulties (easy: 229, medium: 228, hard: 200 unique words per difficulty).
  */
 
 const WORDS = {
