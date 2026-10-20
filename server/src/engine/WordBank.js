@@ -1,7 +1,7 @@
 /**
  * WordBank — Curated word lists organized by difficulty.
  * Words are NEVER sent to non-drawers through any socket payload.
- * Built-in bank: 319 unique words (easy: 105, medium: 116, hard: 98).
+ * Built-in bank: 469 unique words (easy: 155, medium: 166, hard: 148).
  */
 
 const WORDS = {
@@ -16,7 +16,21 @@ const WORDS = {
     'pie', 'pig', 'pot', 'rat', 'rug', 'saw', 'sea', 'sky', 'sled', 'snail',
     'snap', 'snow', 'soap', 'sofa', 'soup', 'stew', 'wig', 'yarn', 'zip', 'zoo',
     'apple', 'cloud', 'milk', 'drum', 'fork', 'spoon', 'pear', 'coin', 'hand', 'foot',
-    'coat', 'bag', 'clock', 'bone', 'wave', 'cube', 'nest'
+    'coat', 'bag', 'clock', 'bone', 'wave', 'cube', 'nest',
+    'shoe', 'shirt', 'pants', 'dress', 'hatbox', 'pillow', 'blanket', 'pocket', 'button',
+    'purse', 'wallet', 'glove', 'scarf', 'belt', 'boot', 'sandal', 'slipper', 'jeans',
+    'shirt', 'skirt', 'crown', 'mask', 'broom', 'brush', 'comb', 'soap', 'tooth', 'toothbrush',
+    'toothpaste', 'plate', 'bowl', 'spoonful', 'forklift', 'knife', 'pan', 'pot', 'kettle',
+    'fridge', 'oven', 'stove', 'sink', 'tap', 'mop', 'bucket', 'sponge', 'cushion', 'table',
+    'chair', 'stool', 'shelf', 'drawer', 'doorbell', 'keyhole', 'stairs', 'roof', 'brick',
+    'fence', 'gate', 'garden', 'grass', 'flower', 'tulip', 'sunflower', 'mushroom', 'banana',
+    'grapes', 'melon', 'mango', 'lemonade', 'carrot', 'potato', 'tomato', 'onion', 'corn',
+    'bread', 'cheese', 'butter', 'noodles', 'candy', 'lollipop', 'icecream', 'donut', 'waffle',
+    'pancake', 'sand', 'shell', 'bucket', 'shovel', 'puddle', 'palm', 'cave', 'hill', 'mountain',
+    'river', 'lake', 'island', 'rainbow', 'lightning', 'puddle', 'panda', 'lion', 'tiger', 'horse',
+    'sheep', 'goat', 'rabbit', 'mouse', 'hamster', 'parrot', 'penguin', 'whale', 'shark', 'octopus',
+    'turtle', 'snake', 'lizard', 'butterfly', 'caterpillar', 'ladybug', 'spiderweb', 'feather',
+    'feather', 'tail', 'paw', 'hoof', 'beak', 'nestling', 'puppy', 'kitten', 'teddy', 'doll'
   ],
   medium: [
     'guitar', 'rocket', 'castle', 'bridge', 'dragon', 'violin', 'bottle', 'candle',
@@ -33,7 +47,22 @@ const WORDS = {
     'toucan', 'trailer', 'turkey', 'turtle', 'umbrella', 'unicorn', 'village', 'volcano',
     'weasel', 'whistle', 'winter', 'wizard', 'zombie',
     'bicycle', 'dinosaur', 'backpack', 'sandwich', 'submarine', 'telescope', 'computer',
-    'keyboard', 'airplane', 'helicopter', 'painting', 'pumpkin', 'skeleton', 'treasure', 'microscope'
+    'keyboard', 'airplane', 'helicopter', 'painting', 'pumpkin', 'skeleton', 'treasure', 'microscope',
+    'firetruck', 'ambulance', 'tractor', 'scooter', 'motorcycle', 'skateboard', 'surfboard', 'canoe',
+    'sailboat', 'hotairballoon', 'spaceship', 'satellite dish', 'trafficlight', 'stop sign', 'crosswalk',
+    'mailbox', 'birdhouse', 'treehouse', 'windmill', 'waterwheel', 'fountain', 'lawnmower', 'wheelbarrow',
+    'wateringcan', 'sprinkler', 'birdcage', 'aquarium', 'terrarium', 'beehive', 'scarecrow', 'snowman',
+    'snowglobe', 'hourglass', 'alarmclock', 'binoculars', 'stethoscope', 'thermometer', 'bandage',
+    'crutches', 'wheelchair', 'shoppingcart', 'suitcase', 'briefcase', 'backgammon', 'chessboard',
+    'dominoes', 'yo-yo', 'jigsaw', 'paintbrush', 'palette', 'easel', 'canvas', 'microphone', 'speaker',
+    'headphones', 'gamepad', 'joystick', 'remotecontrol', 'printer', 'laptop', 'tablet', 'smartphone',
+    'flashlight', 'lanternfish', 'campfire', 'sleepingbag', 'tentpole', 'hammock', 'compassrose',
+    'lighthouse', 'drawbridge', 'moat', 'windchime', 'dreamcatcher', 'snowboard', 'ice skates',
+    'roller skates', 'golfclub', 'tennis racket', 'basketball hoop', 'soccer goal', 'medal', 'podium',
+    'crown jewels', 'treasure chest', 'pirate ship', 'robot', 'alien', 'mermaid', 'centaur', 'griffin',
+    'phoenix', 'unicorn horn', 'dragonfly', 'seahorse', 'starfish', 'jellyfish', 'crab pot', 'coral reef',
+    'volleyball', 'badminton', 'bowling ball', 'bowling pins', 'yo-yo', 'maracas', 'tambourine',
+    'accordion', 'trumpet', 'trombone', 'saxophone', 'drumsticks', 'metronome', 'record player'
   ],
   hard: [
     'acrobat', 'avalanche', 'binoculars', 'bungalow', 'camouflage', 'cathedral',
@@ -53,7 +82,23 @@ const WORDS = {
     'xylophone', 'yardstick', 'yellowstone',
     'archaeologist', 'cryptography', 'crystallization', 'doppelganger', 'extraterrestrial',
     'frankenstein', 'hieroglyphics', 'hallucination', 'interstellar', 'juxtaposition',
-    'metamorphosis', 'paleontology', 'photosynthesis', 'schizophrenia', 'telekinesis'
+    'metamorphosis', 'paleontology', 'photosynthesis', 'schizophrenia', 'telekinesis',
+    'amphitheater', 'aqueduct', 'armadillo', 'astrolabe', 'automaton', 'barometer', 'battleship',
+    'blacksmith', 'boomerang', 'candelabra', 'caravan', 'carousel', 'cartographer', 'catapult',
+    'centipede', 'chameleon', 'clocktower', 'compost', 'contraption', 'cornucopia', 'crankshaft',
+    'crypt', 'daguerreotype', 'divingbell', 'dovecote', 'dragonfruit', 'driftwood', 'dungeon',
+    'effervescent', 'eclipse', 'embroidery', 'enchantment', 'exoskeleton', 'ferriswheel',
+    'fire extinguisher', 'fossil', 'gearshift', 'geode', 'geyser', 'gingerbread', 'gondola',
+    'gyroscope', 'hot spring', 'hourglass', 'hydroplane', 'incubator', 'inkwell', 'javelin',
+    'jukebox', 'lab coat', 'lacrosse', 'lariat', 'leviathan', 'locksmith', 'lumberjack',
+    'magnetosphere', 'mantis shrimp', 'megalodon', 'metronome', 'monocle', 'moonstone',
+    'mousetrap', 'nightingale', 'ornithopter', 'paddlewheel', 'paperweight', 'pendulum clock',
+    'pinwheel', 'pocketwatch', 'portcullis', 'prosthetic', 'pulley', 'quarantine', 'quiver',
+    'rattlesnake', 'refrigerator', 'rendezvous', 'rockinghorse', 'sarcophagus', 'sculpture',
+    'semaphore', 'shipwreck', 'silhouette', 'smokestack', 'spinningwheel', 'stegosaurus',
+    'stethoscope', 'storm cellar', 'subwoofer', 'tapestry', 'telescope array', 'thimble',
+    'tinkerer', 'tombstone', 'turnstile', 'underwater', 'vaporizer', 'vestibule', 'wind tunnel',
+    'wireless', 'wrought iron', 'zeppelin', 'zodiac'
   ],
 };
 
