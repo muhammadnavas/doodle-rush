@@ -17,55 +17,55 @@ const gameManager = require('./engine/GameManager');
 const logger = require('./utils/logger');
 
 const PORT = parseInt(process.env.PORT || '5000', 10);
-const CLIENT_URL = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
 const NODE_ENV = process.env.NODE_ENV || 'development';
+const configuredOrigins = [
+  ...(process.env.CLIENT_URLS || '').split(','),
+  process.env.CLIENT_URL || '',
+  ...(NODE_ENV !== 'production' ? ['http://localhost:5173'] : []),
+].map((origin) => origin.trim().replace(/\/$/, '')).filter(Boolean);
+const ALLOWED_ORIGINS = [...new Set(configuredOrigins)];
+
+function isAllowedOrigin(origin, callback) {
+  // Requests without Origin include health checks and server-to-server calls.
+  if (!origin || ALLOWED_ORIGINS.includes(origin)) return callback(null, true);
+  return callback(new Error('Origin not allowed by CORS'));
+}
 
 // ── Express app ───────────────────────────────────────────────────────────────
 const app = express();
 
-app.use(cors({ origin: CLIENT_URL, credentials: true }));
-app.use(express.json());
-
+app.use(cors({ origin: isAllowedOrigin, credentials: true }));
+app.use(express.json({ limit: '100kb' }));
 app.use('/api', apiRoutes);
 
-// 404 fallback
-app.use((_req, res) => {
-  res.status(404).json({ error: 'Not found' });
-});
-
-// Global error handler
+app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 app.use((err, _req, res, _next) => {
   logger.error('EXPRESS', 'Unhandled error', err);
   res.status(500).json({ error: 'Internal server error' });
 });
 
-// ── HTTP + Socket.IO server ───────────────────────────────────────────────────
 const httpServer = http.createServer(app);
 
 const io = new Server(httpServer, {
   cors: {
-    origin: CLIENT_URL,
+    origin: isAllowedOrigin,
     methods: ['GET', 'POST'],
     credentials: true,
   },
-  // Keep individual event payloads small; drawing/chat operations need only a few KB.
   maxHttpBufferSize: 64 * 1024,
-  // Reconnection handled at application level with session IDs
   pingTimeout: 60_000,
   pingInterval: 25_000,
 });
 
 initSocketManager(io);
 
-// ── Start listening ───────────────────────────────────────────────────────────
 httpServer.listen(PORT, () => {
   logger.info('SERVER', `DoodleRush server running on port ${PORT}`, {
     env: NODE_ENV,
-    clientUrl: CLIENT_URL,
+    allowedOrigins: ALLOWED_ORIGINS,
   });
 });
 
-// ── Graceful shutdown ─────────────────────────────────────────────────────────
 let isShuttingDown = false;
 
 function gracefulShutdown(signal, exitCode = 0) {
@@ -74,8 +74,6 @@ function gracefulShutdown(signal, exitCode = 0) {
 
   logger.info('SERVER', `Received ${signal} — shutting down`);
   gameManager.shutdown();
-  // Close Socket.IO first so active WebSocket connections cannot hold the
-  // HTTP server open until the forced-exit timeout.
   io.close(() => {
     logger.info('SERVER', 'Socket.IO and HTTP server closed');
     process.exit(exitCode);
@@ -87,8 +85,6 @@ function gracefulShutdown(signal, exitCode = 0) {
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
-// An uncaught exception or unhandled rejection can leave in-memory game state
-// inconsistent. Log it and terminate cleanly so the process manager can restart.
 process.on('uncaughtException', (err) => {
   logger.error('SERVER', 'Uncaught exception — terminating', err);
   gracefulShutdown('uncaughtException', 1);
