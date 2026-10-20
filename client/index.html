@@ -26,19 +26,35 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "DoodleRush",
-        "url": "https://doodle-rush.vercel.app/",
-        "applicationCategory": "GameApplication",
-        "operatingSystem": "Any",
-        "browserRequirements": "Requires JavaScript and a modern web browser",
-        "description": "A free online multiplayer drawing and guessing game to play with friends. An independent Skribbl.io alternative.",
-        "genre": ["Drawing game", "Party game", "Guessing game"],
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        }
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://doodle-rush.vercel.app/#website",
+            "url": "https://doodle-rush.vercel.app/",
+            "name": "DoodleRush",
+            "alternateName": ["Doodle Rush", "DoodleRush Game"],
+            "inLanguage": "en"
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://doodle-rush.vercel.app/#application",
+            "name": "DoodleRush",
+            "url": "https://doodle-rush.vercel.app/",
+            "isPartOf": {
+              "@id": "https://doodle-rush.vercel.app/#website"
+            },
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript and a modern web browser",
+            "description": "A free online multiplayer drawing and guessing game to play with friends. An independent Skribbl.io alternative.",
+            "genre": ["Drawing game", "Party game", "Guessing game"],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          }
+        ]
       }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
