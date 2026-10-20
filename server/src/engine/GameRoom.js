@@ -400,10 +400,18 @@ class GameRoom {
       drawTimeMs: this.settings.drawTimeSeconds * 1000,
       difficulty: this.settings.difficulty,
       customWords: this.settings.customWords,
+      // Exclude every word already shown as a choice in this game session,
+      // not just words that were selected by a drawer.
       excludeWords: [...this.usedWords],
       roundIndex: roundDisplayIndex,
       totalRounds: this.settings.rounds,
     });
+
+    // Reserve all three displayed choices immediately. This prevents a word
+    // that was offered but not selected from appearing again later in the game.
+    for (const choice of this.currentRound.wordChoices) {
+      this.usedWords.add(choice.trim().toLocaleLowerCase());
+    }
 
     this.gameState = GAME_STATES.CHOOSING_WORD;
 
