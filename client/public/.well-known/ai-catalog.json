@@ -1,0 +1,9 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "DoodleRush",
+    "identifier": "doodle-rush.vercel.app",
+    "documentationUrl": "https://doodle-rush.vercel.app/"
+  },
+  "entries": []
+}
