@@ -3,6 +3,7 @@ import { useGame } from '../../context/GameContext';
 import { useSocketContext } from '../../context/SocketContext';
 import { CLIENT_EVENTS } from '../../constants/events';
 import Icon from '../ui/Icon';
+import CharacterAvatar from '../shared/Doodling';
 
 export default function ChatPanel() {
   const { state } = useGame();
