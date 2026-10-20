@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+const SOCKET_URL = (import.meta.env.VITE_SOCKET_URL || (import.meta.env.DEV ? 'http://localhost:5000' : 'https://doodle-rush-cmh7.onrender.com')).replace(/\/$/, '');
 const SocketContext = createContext(null);
 
 export function SocketProvider({ children }) {
@@ -14,14 +14,17 @@ export function SocketProvider({ children }) {
   useEffect(() => {
     const socket = io(SOCKET_URL, {
       autoConnect: false,
-      // Keep Socket.IO's default polling -> WebSocket upgrade path for networks
-      // that block WebSockets, especially mobile data and restrictive Wi-Fi.
+      // Polling first is more compatible with restrictive mobile networks;
+      // Socket.IO upgrades to WebSocket when available.
+      transports: ['polling', 'websocket'],
+      upgrade: true,
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 10000,
       randomizationFactor: 0.5,
-      timeout: 20000,
+      // A sleeping Render free instance may need extra time to wake.
+      timeout: 45000,
       forceNew: false,
     });
 
@@ -34,10 +37,7 @@ export function SocketProvider({ children }) {
     };
     const onDisconnect = (reason) => {
       setIsConnected(false);
-      if (reason === 'io server disconnect') {
-        // Server-initiated disconnects do not auto-retry in Socket.IO.
-        socket.connect();
-      }
+      if (reason === 'io server disconnect' && navigator.onLine) socket.connect();
     };
     const onConnectError = (err) => {
       setIsConnected(false);
@@ -75,7 +75,8 @@ export function SocketProvider({ children }) {
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
-    socket.connect();
+    if (navigator.onLine) socket.connect();
+    else setConnectionError('You are offline. Check your internet connection.');
 
     return () => {
       window.removeEventListener('online', handleOnline);
