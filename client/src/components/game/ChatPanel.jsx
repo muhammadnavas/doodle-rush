@@ -3,7 +3,6 @@ import { useGame } from '../../context/GameContext';
 import { useSocketContext } from '../../context/SocketContext';
 import { CLIENT_EVENTS } from '../../constants/events';
 import Icon from '../ui/Icon';
-import CharacterAvatar from '../shared/Doodling';
 
 export default function ChatPanel() {
   const { state } = useGame();
@@ -124,10 +123,8 @@ function ChatMessage({ msg, mySocketId, players }) {
     }
 
     case 'chat': {
-      const player = players.find((item) => item.socketId === msg.playerId);
       return (
         <div dir="ltr" className={`flex items-center gap-1.5 min-w-0 text-sm font-body py-0.5 ${msg.postGuess ? 'opacity-60' : ''}`}>
-          {player && <CharacterAvatar characterId={player.characterId} size={24} />}
           <span className={`flex-shrink-0 font-semibold ${msg.playerId === mySocketId ? 'text-brand-300' : 'text-slate-300'}`}>{msg.nickname}:</span>
           <span dir="auto" className="min-w-0 text-slate-200 break-words">{msg.message}</span>
         </div>
