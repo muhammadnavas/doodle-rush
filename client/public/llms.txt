@@ -1,0 +1,16 @@
+# DoodleRush
+
+> DoodleRush is a free browser-based multiplayer drawing and guessing game. Players create rooms, draw a secret word, and guess friends' drawings in real time.
+
+## Main pages
+
+- [DoodleRush homepage](https://doodle-rush.vercel.app/): Start a game, create a room, or join friends.
+- [Game website](https://doodle-rush.vercel.app/): Official browser experience for DoodleRush.
+
+## Public service endpoint
+
+- [Health endpoint](https://doodle-rush-cmh7.onrender.com/api/health): Reports whether the DoodleRush game server is responding and includes current in-memory room/player counts.
+
+## Notes
+
+DoodleRush is an interactive game. Room and game routes are created dynamically, and room codes are temporary. The website requires JavaScript and a live network connection for multiplayer play.
