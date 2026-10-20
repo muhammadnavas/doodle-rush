@@ -21,6 +21,7 @@ const NODE_ENV = process.env.NODE_ENV || 'development';
 const configuredOrigins = [
   ...(process.env.CLIENT_URLS || '').split(','),
   process.env.CLIENT_URL || '',
+  'https://doodle-rush.vercel.app',
   ...(NODE_ENV !== 'production' ? ['http://localhost:5173'] : []),
 ].map((origin) => origin.trim().replace(/\/$/, '')).filter(Boolean);
 const ALLOWED_ORIGINS = [...new Set(configuredOrigins)];
