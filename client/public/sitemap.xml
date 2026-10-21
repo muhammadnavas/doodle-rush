@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://doodle-rush.vercel.app/</loc>
-  </url>
+  <url><loc>https://doodle-rush.vercel.app/</loc></url>
+  <url><loc>https://doodle-rush.vercel.app/how-to-play</loc></url>
+  <url><loc>https://doodle-rush.vercel.app/skribbl-alternative</loc></url>
 </urlset>
