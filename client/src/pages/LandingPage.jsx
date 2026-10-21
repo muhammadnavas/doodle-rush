@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useSocketContext } from '../context/SocketContext';
 import { useGame } from '../context/GameContext';
 import { CLIENT_EVENTS, SERVER_EVENTS } from '../constants/events';
@@ -194,6 +194,10 @@ export default function LandingPage() {
           <h3>Looking for a Skribbl.io alternative?</h3>
           <p>DoodleRush is an independent online drawing and guessing game for friends who want a quick browser party game. Start a room, invite your group, and play together in real time.</p>
           <p className="dr-seo-note">DoodleRush is an independent project and is not affiliated with Skribbl.io.</p>
+          <nav aria-label="DoodleRush guides" className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-sm font-bold">
+            <Link className="text-cyan-300 underline hover:text-cyan-200" to="/how-to-play">How to play the drawing game</Link>
+            <Link className="text-cyan-300 underline hover:text-cyan-200" to="/skribbl-alternative">Skribbl alternative</Link>
+          </nav>
         </div>
       </section>
     </main>
