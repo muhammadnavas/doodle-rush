@@ -281,6 +281,18 @@ class GameRound {
     return true;
   }
 
+  undoLastStroke() {
+    // Stroke boundaries are represented by draw_start events. Remove the
+    // most recent stroke, including its start, moves and end marker.
+    for (let i = this.drawingHistory.length - 1; i >= 0; i -= 1) {
+      if (this.drawingHistory[i]?.type === 'draw_start') {
+        this.drawingHistory = this.drawingHistory.slice(0, i);
+        return true;
+      }
+    }
+    return false;
+  }
+
   clearDrawHistory() {
     this.drawingHistory = [];
   }
