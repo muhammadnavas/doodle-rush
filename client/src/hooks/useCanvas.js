@@ -2,7 +2,7 @@ import { useEffect, useRef, useCallback } from 'react';
 import { useSocketContext } from '../context/SocketContext';
 import { CLIENT_EVENTS, SERVER_EVENTS } from '../constants/events';
 
-const DRAW_THROTTLE_MS = 16; // ~60 fps
+const DRAW_THROTTLE_MS = 24; // ~40 fps; lowers socket pressure on mobile without making strokes feel laggy
 
 /**
  * useCanvas — manages all HTML5 canvas drawing logic.
