@@ -85,21 +85,8 @@ function registerDrawHandlers(socket, io) {
       if (!room || !room.currentRound || room.gameState !== 'DRAWING') return;
       if (room.currentRound.drawerId !== socket.id) return;
 
-      const history = room.currentRound.drawingHistory;
-
-      // Find the last 'draw_start' index — everything from there to end is the last stroke
-      let lastStartIdx = -1;
-      for (let i = history.length - 1; i >= 0; i--) {
-        if (history[i].type === 'draw_start') {
-          lastStartIdx = i;
-          break;
-        }
-      }
-
-      if (lastStartIdx !== -1) {
-        // Trim everything from that stroke onward
-        room.currentRound.drawingHistory = history.slice(0, lastStartIdx);
-      }
+      // Keep stroke removal in GameRound so history boundaries have one source of truth.
+      if (!room.currentRound.undoLastStroke()) return;
 
       // Broadcast updated canvas state to everyone in the room
       io.to(room.roomCode).emit('canvas_state', {
