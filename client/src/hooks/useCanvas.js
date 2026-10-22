@@ -110,12 +110,25 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
     };
 
     // Handles both reconnect canvas sync AND undo redraws (isUndo flag)
+    let replayFrame = 0;
     const onCanvasState = (data) => {
       if (!ctxRef.current || !canvasRef.current) return;
-      clearCanvas(ctxRef.current, canvasRef.current);
-      if (data.history && data.history.length > 0) {
-        replayOps(ctxRef.current, data.history);
-      }
+      // Cancel an older replay if another sync/undo arrives. Replay in small
+      // batches so a large history cannot block taps on mobile toolbar buttons.
+      if (replayFrame) cancelAnimationFrame(replayFrame);
+      const ctx = ctxRef.current;
+      const canvas = canvasRef.current;
+      const history = Array.isArray(data?.history) ? data.history : [];
+      clearCanvas(ctx, canvas);
+      let index = 0;
+      const replayChunk = () => {
+        if (ctxRef.current !== ctx || canvasRef.current !== canvas) return;
+        const end = Math.min(index + 300, history.length);
+        for (; index < end; index += 1) applyOp(ctx, history[index]);
+        if (index < history.length) replayFrame = requestAnimationFrame(replayChunk);
+        else replayFrame = 0;
+      };
+      replayFrame = requestAnimationFrame(replayChunk);
     };
 
     socket.on(SERVER_EVENTS.DRAW_EVENT, onDrawEvent);
@@ -126,6 +139,7 @@ export function useCanvas({ canvasRef, isDrawer, roomCode, canvasHistory, tool, 
       socket.off(SERVER_EVENTS.DRAW_EVENT, onDrawEvent);
       socket.off(SERVER_EVENTS.CANVAS_CLEARED, onCanvasCleared);
       socket.off(SERVER_EVENTS.CANVAS_STATE, onCanvasState);
+      if (replayFrame) cancelAnimationFrame(replayFrame);
     };
   }, [socket, canvasRef]);
 
