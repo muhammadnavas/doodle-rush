@@ -5,8 +5,8 @@ const SITE = 'https://doodle-rush.vercel.app';
 
 export default function AlternativePage() {
   useEffect(() => {
-    document.title = 'DoodleRush: A Free Skribbl Alternative | Multiplayer Drawing Game';
-    const description = 'Looking for a Skribbl alternative? Try DoodleRush, a free browser-based multiplayer drawing and guessing game. Create a room and invite friends with a code.';
+    document.title = 'Skribbl.io Alternative – Free Skribble & Scribble Game | DoodleRush';
+    const description = 'Searching for Skribbl.io, Skribble, Scribble, or a free Skribbl alternative? Play DoodleRush, a browser-based multiplayer draw-and-guess game with friends.';
     let tag = document.querySelector('meta[name="description"]');
     if (!tag) { tag = document.createElement('meta'); tag.name = 'description'; document.head.appendChild(tag); }
     tag.content = description;
@@ -31,9 +31,19 @@ export default function AlternativePage() {
           <li className="rounded-xl border border-slate-800 bg-slate-900 p-4"><strong className="text-white">Make each game yours.</strong> Choose player limits, rounds, drawing time and difficulty when setting up a room.</li>
           <li className="rounded-xl border border-slate-800 bg-slate-900 p-4"><strong className="text-white">Draw, guess and compete.</strong> Take turns sketching words, send guesses and chase the top spot on the scoreboard.</li>
         </ul>
+        <h2 className="mt-12 text-2xl font-extrabold">Searching for Skribbl, Skribble or Scribble?</h2>
+        <p className="mt-3 leading-7 text-slate-300">People search for online drawing games using different spellings, including “Skribbl.io”, “Skribbl io”, “Skribble”, “Skribble.io”, “Scribble game” and “draw and guess game”. If you want a free browser game where friends take turns drawing clues and guessing words, try DoodleRush. These spelling variations refer to searches for drawing-game experiences; DoodleRush is its own independent game.</p>
         <h2 className="mt-12 text-2xl font-extrabold">DoodleRush vs. Skribbl.io</h2>
         <p className="mt-3 leading-7 text-slate-300">Both fit the draw-and-guess party-game genre. DoodleRush offers room-based multiplayer play with adjustable round and drawing settings. Try it with your group and see whether it fits your style.</p>
         <p className="mt-4 leading-7 text-slate-300">DoodleRush is an independent project and is not affiliated with, endorsed by, or sponsored by Skribbl.io. Product features on other services may change over time.</p>
+        <section className="mt-12 border-t border-slate-800 pt-7" aria-labelledby="drawing-game-faq">
+          <h2 id="drawing-game-faq" className="text-2xl font-extrabold">Drawing game FAQs</h2>
+          <div className="mt-5 space-y-5">
+            <div><h3 className="font-bold">Is DoodleRush a free Skribbl.io alternative?</h3><p className="mt-2 leading-7 text-slate-300">Yes. DoodleRush is a free browser-based drawing and guessing game. Create a room and share its code with friends to play together.</p></div>
+            <div><h3 className="font-bold">Is “Skribble” or “Scribble” the same as Skribbl?</h3><p className="mt-2 leading-7 text-slate-300">People use different spellings when searching for draw-and-guess games, including Skribbl, Skribble and Scribble. DoodleRush is an independent game, not the official Skribbl.io website.</p></div>
+            <div><h3 className="font-bold">Can I play an online drawing game without downloading an app?</h3><p className="mt-2 leading-7 text-slate-300">Yes. DoodleRush runs in a modern web browser, so you can create a room and invite friends without installing a desktop app.</p></div>
+          </div>
+        </section>
         <div className="mt-12 border-t border-slate-800 pt-7"><h2 className="text-xl font-extrabold">New to drawing games?</h2><p className="mt-2 text-slate-300">Our short <Link className="font-bold text-cyan-300 underline" to="/how-to-play">how to play guide</Link> walks you through creating a room, inviting friends and scoring points.</p></div>
       </article>
     </main>
