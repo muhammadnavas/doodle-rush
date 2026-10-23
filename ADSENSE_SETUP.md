@@ -6,7 +6,7 @@ Your AdSense publisher ID is configured in the landing-page component: `ca-pub-3
 
 1. Add `https://doodle-rush.vercel.app/` in the Sites section of Google AdSense and complete the application/review steps.
 2. Create a display ad unit and configure these variables in the Vercel **frontend/client** project:
-   - `VITE_ADSENSE_LANDING_SLOT=<your-display-ad-unit-slot-number>`
+   - `VITE_ADSENSE_LANDING_SLOT=2428558995` (already configured as the default in the component; set this in Vercel only if you prefer environment-based configuration)
 
    `VITE_ADSENSE_CLIENT` is optional because the public publisher ID is already configured in the component. You can still override it through Vercel if needed.
 3. Redeploy the frontend after setting the variables.
