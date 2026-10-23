@@ -1,13 +1,14 @@
 # Google AdSense setup for DoodleRush
 
-Ad serving is disabled until real AdSense IDs are configured. No publisher or ad-slot IDs are hard-coded.
+Your AdSense publisher ID is configured in the landing-page component: `ca-pub-3178890004220108`. The ad itself stays hidden until a real display-ad slot ID is configured and the site is approved.
 
 ## After creating your AdSense account
 
 1. Add `https://doodle-rush.vercel.app/` in the Sites section of Google AdSense and complete the application/review steps.
 2. Create a display ad unit and configure these variables in the Vercel **frontend/client** project:
-   - `VITE_ADSENSE_CLIENT=ca-pub-<your-publisher-number>`
    - `VITE_ADSENSE_LANDING_SLOT=<your-display-ad-unit-slot-number>`
+
+   `VITE_ADSENSE_CLIENT` is optional because the public publisher ID is already configured in the component. You can still override it through Vercel if needed.
 3. Redeploy the frontend after setting the variables.
 4. Complete any verification and account/site approval steps shown in AdSense. Ads will not serve before approval.
 
