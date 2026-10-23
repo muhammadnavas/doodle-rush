@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 const CLIENT_ID = import.meta.env.VITE_ADSENSE_CLIENT || 'ca-pub-3178890004220108';
-const SLOT_ID = import.meta.env.VITE_ADSENSE_LANDING_SLOT || '';
+const SLOT_ID = import.meta.env.VITE_ADSENSE_LANDING_SLOT || '2428558995';
 const VALID_CLIENT_ID = /^ca-pub-\d{16}$/.test(CLIENT_ID);
 const ADSENSE_SCRIPT_ID = 'doodlerush-adsense-script';
 
