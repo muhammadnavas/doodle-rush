@@ -90,6 +90,16 @@ function registerChatHandlers(socket, io) {
         return;
       }
 
+      if (result.close) {
+        io.to(roomCode).emit('chat_message', {
+          type: 'close',
+          playerId: socket.id,
+          nickname: player.nickname,
+          message: clean,
+        });
+        return;
+      }
+
       // Not correct — broadcast as normal chat
       io.to(roomCode).emit('chat_message', {
         type: 'chat',
