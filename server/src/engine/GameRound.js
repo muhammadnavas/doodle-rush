@@ -27,6 +27,25 @@ const WORD_CHOOSE_TIMEOUT_MS = 15_000; // 15 seconds to pick a word
 const HINT_REVEAL_FRACTION = 0.4; // after 40% of time has passed
 const MAX_DRAW_OPS = 15_000;
 const MAX_GUESS_LOG = 500;
+const MAX_CLOSE_MISMATCHES = 2;
+
+/** Levenshtein edit distance: insertions, deletions, or substitutions. */
+function editDistance(a, b) {
+  const previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      current[j] = Math.min(
+        current[j - 1] + 1,
+        previous[j] + 1,
+        previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+      );
+    }
+    for (let j = 0; j <= b.length; j += 1) previous[j] = current[j];
+  }
+  return previous[b.length];
+}
+
 
 class GameRound {
   /**
@@ -231,6 +250,10 @@ class GameRound {
     const normalizedGuess = guess.trim().toLowerCase();
     const normalizedWord = this.currentWord.trim().toLowerCase();
     const correct = normalizedGuess === normalizedWord;
+    // Show a gentle close hint for guesses within two character edits.
+    // Avoid tiny words where the threshold would create too many false positives.
+    const close = !correct && normalizedGuess.length >= 3 && normalizedWord.length >= 3
+      && editDistance(normalizedGuess, normalizedWord) <= MAX_CLOSE_MISMATCHES;
 
     if (this.guessLog.length < MAX_GUESS_LOG) {
       this.guessLog.push({ playerId, guess, correct, timestamp: Date.now() });
@@ -256,7 +279,7 @@ class GameRound {
       return { correct: true, alreadyGuessed: false, points };
     }
 
-    return { correct: false, alreadyGuessed: false, points: 0 };
+    return { correct: false, close, alreadyGuessed: false, points: 0 };
   }
 
   /**
