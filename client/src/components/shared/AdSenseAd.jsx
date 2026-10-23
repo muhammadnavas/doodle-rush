@@ -28,8 +28,11 @@ export default function AdSenseAd() {
   const configured = VALID_CLIENT_ID && /^\d+$/.test(SLOT_ID);
 
   useEffect(() => {
-    if (!configured || !adRef.current || adRef.current.dataset.requested === 'true') return;
+    // The publisher script also serves as AdSense site-connection verification,
+    // so load it as soon as a real publisher ID exists, even before a slot is made.
+    if (!VALID_CLIENT_ID) return;
     loadAdSense();
+    if (!configured || !adRef.current || adRef.current.dataset.requested === 'true') return;
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
       adRef.current.dataset.requested = 'true';
