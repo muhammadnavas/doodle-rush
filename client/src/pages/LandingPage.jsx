@@ -5,6 +5,7 @@ import { useGame } from '../context/GameContext';
 import { CLIENT_EVENTS, SERVER_EVENTS } from '../constants/events';
 import Icon from '../components/ui/Icon';
 import CharacterAvatar, { CharacterPicker, DOODLINGS, getDoodling } from '../components/shared/Doodling';
+import LandingPageAd from '../components/ads/LandingPageAd';
 
 const MAX_PLAYERS_OPTIONS = [4, 6, 8, 10];
 const TIME_OPTIONS = [30, 40, 50, 60, 80, 100, 120];
@@ -199,6 +200,7 @@ export default function LandingPage() {
             <Link className="text-cyan-300 underline hover:text-cyan-200" to="/skribbl-alternative">Skribbl alternative</Link>
           </nav>
         </div>
+        <LandingPageAd />
       </section>
     </main>
   );
