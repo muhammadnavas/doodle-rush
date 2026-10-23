@@ -91,7 +91,8 @@ function registerChatHandlers(socket, io) {
       }
 
       if (result.close) {
-        io.to(roomCode).emit('chat_message', {
+        // Close feedback is private: only the player who made this guess sees it.
+        socket.emit('chat_message', {
           type: 'close',
           playerId: socket.id,
           nickname: player.nickname,
