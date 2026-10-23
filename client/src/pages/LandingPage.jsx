@@ -5,6 +5,7 @@ import { useGame } from '../context/GameContext';
 import { CLIENT_EVENTS, SERVER_EVENTS } from '../constants/events';
 import Icon from '../components/ui/Icon';
 import CharacterAvatar, { CharacterPicker, DOODLINGS, getDoodling } from '../components/shared/Doodling';
+import AdSenseAd from '../components/shared/AdSenseAd';
 import LandingPageAd from '../components/ads/LandingPageAd';
 
 const MAX_PLAYERS_OPTIONS = [4, 6, 8, 10];
@@ -180,6 +181,7 @@ export default function LandingPage() {
           {error && <p className="dr-error" role="alert"><Icon name="alert" size={14}/> {error}</p>}<div className="dr-card-foot">No downloads. Just draw, guess and laugh.</div>
         </section>
       </section>
+      <AdSenseAd />
       <section className="dr-seo-content" aria-labelledby="dr-about-title">
         <div className="dr-seo-inner">
           <p className="dr-seo-eyebrow">DRAW · GUESS · PLAY TOGETHER</p>
