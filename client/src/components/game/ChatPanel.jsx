@@ -136,7 +136,7 @@ function ChatMessage({ msg, mySocketId, players }) {
         <div dir="ltr" className="flex flex-wrap items-center gap-1.5 min-w-0 text-sm font-body py-0.5">
           <span className={`flex-shrink-0 font-semibold ${msg.playerId === mySocketId ? 'text-amber-300' : 'text-slate-300'}`}>{msg.nickname}:</span>
           <span dir="auto" className="min-w-0 text-slate-200 break-words">{msg.message}</span>
-          <span className="inline-flex rounded-full border border-amber-400/30 bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300">Close!</span>
+          <span className="text-xs font-bold uppercase tracking-wide text-amber-300">Close!</span>
         </div>
       );
     }
