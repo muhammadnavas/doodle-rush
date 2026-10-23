@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-const CLIENT_ID = import.meta.env.VITE_ADSENSE_CLIENT || '';
+const CLIENT_ID = import.meta.env.VITE_ADSENSE_CLIENT || 'ca-pub-3178890004220108';
 const SLOT_ID = import.meta.env.VITE_ADSENSE_LANDING_SLOT || '';
 const VALID_CLIENT_ID = /^ca-pub-\d{16}$/.test(CLIENT_ID);
 const ADSENSE_SCRIPT_ID = 'doodlerush-adsense-script';
@@ -21,7 +21,8 @@ function loadAdSense() {
 /**
  * A reserved ad placement for the landing page only.
  * Set VITE_ADSENSE_CLIENT and VITE_ADSENSE_LANDING_SLOT in the Vercel project
- * after creating the AdSense account and ad unit. No IDs are hardcoded.
+ * Publisher ID is public and prefilled; set VITE_ADSENSE_LANDING_SLOT after creating
+ * a display ad unit. The component remains invisible until a valid slot is configured.
  */
 export default function AdSenseAd() {
   const adRef = useRef(null);
