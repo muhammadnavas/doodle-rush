@@ -6,48 +6,78 @@ const VALID_CLIENT_ID = /^ca-pub-\d{16}$/.test(CLIENT_ID);
 const ADSENSE_SCRIPT_ID = 'doodlerush-adsense-script';
 
 function loadAdSense() {
-  if (!VALID_CLIENT_ID || typeof document === 'undefined') return false;
-  if (!document.getElementById(ADSENSE_SCRIPT_ID)) {
+  if (!VALID_CLIENT_ID || typeof document === 'undefined') return Promise.reject(new Error('Invalid AdSense client ID'));
+  if (window.adsbygoogle) return Promise.resolve();
+
+  const existing = document.getElementById(ADSENSE_SCRIPT_ID);
+  if (existing) {
+    return new Promise((resolve, reject) => {
+      existing.addEventListener('load', resolve, { once: true });
+      existing.addEventListener('error', reject, { once: true });
+    });
+  }
+
+  return new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.id = ADSENSE_SCRIPT_ID;
     script.async = true;
     script.crossOrigin = 'anonymous';
     script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT_ID}`;
+    script.onload = resolve;
+    script.onerror = reject;
     document.head.appendChild(script);
-  }
-  return true;
+  });
 }
 
 /**
- * A reserved ad placement for the landing page only.
- * Set VITE_ADSENSE_CLIENT and VITE_ADSENSE_LANDING_SLOT in the Vercel project
- * Publisher ID is public and prefilled; set VITE_ADSENSE_LANDING_SLOT after creating
- * a display ad unit. The component remains invisible until a valid slot is configured.
+ * Landing-page ad slot. AdSense is only requested shortly before this reserved
+ * placement scrolls into view, keeping third-party work off the initial render.
  */
 export default function AdSenseAd() {
+  const containerRef = useRef(null);
   const adRef = useRef(null);
   const configured = VALID_CLIENT_ID && /^\d+$/.test(SLOT_ID);
 
   useEffect(() => {
-    // The publisher script also serves as AdSense site-connection verification,
-    // so load it as soon as a real publisher ID exists, even before a slot is made.
-    if (!VALID_CLIENT_ID) return;
-    loadAdSense();
-    if (!configured || !adRef.current || adRef.current.dataset.requested === 'true') return;
-    try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-      adRef.current.dataset.requested = 'true';
-    } catch (error) {
-      // AdSense may not initialize until the account/site is approved or the
-      // script finishes loading. Avoid breaking the game UI if it is blocked.
-      if (import.meta.env.DEV) console.info('AdSense is not available yet.', error);
+    if (!configured || !containerRef.current || !adRef.current) return undefined;
+
+    let cancelled = false;
+    const requestAd = async () => {
+      if (adRef.current?.dataset.requested === 'true') return;
+      try {
+        await loadAdSense();
+        if (cancelled || !adRef.current || adRef.current.dataset.requested === 'true') return;
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+        adRef.current.dataset.requested = 'true';
+      } catch (error) {
+        // Ad blocking or a not-yet-approved AdSense account must not affect gameplay.
+        if (import.meta.env.DEV) console.info('AdSense is not available yet.', error);
+      }
+    };
+
+    const element = containerRef.current;
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          requestAd();
+        }
+      }, { rootMargin: '300px 0px' });
+      observer.observe(element);
+      return () => {
+        cancelled = true;
+        observer.disconnect();
+      };
     }
+
+    requestAd();
+    return () => { cancelled = true; };
   }, [configured]);
 
   if (!configured) return null;
 
   return (
-    <aside className="mx-auto my-8 w-full max-w-4xl px-4" aria-label="Advertisement">
+    <aside ref={containerRef} className="mx-auto my-8 w-full max-w-4xl px-4" aria-label="Advertisement">
       <p className="mb-2 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Advertisement</p>
       <div className="min-h-[100px] overflow-hidden rounded-xl border border-slate-200/10 bg-slate-900/30 sm:min-h-[120px]">
         <ins
