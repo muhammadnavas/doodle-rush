@@ -201,7 +201,6 @@ export default function LandingPage() {
             <Link className="text-cyan-300 underline hover:text-cyan-200" to="/skribbl-alternative">Skribbl alternative</Link>
           </nav>
         </div>
-        <AdSenseAd />
       </section>
     </main>
   );
