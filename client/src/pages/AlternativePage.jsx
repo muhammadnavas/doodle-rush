@@ -36,6 +36,11 @@ export default function AlternativePage() {
         <h2 className="mt-12 text-2xl font-extrabold">DoodleRush vs. Skribbl.io</h2>
         <p className="mt-3 leading-7 text-slate-300">Both fit the draw-and-guess party-game genre. DoodleRush offers room-based multiplayer play with adjustable round and drawing settings. Try it with your group and see whether it fits your style.</p>
         <p className="mt-4 leading-7 text-slate-300">DoodleRush is an independent project and is not affiliated with, endorsed by, or sponsored by Skribbl.io. Product features on other services may change over time.</p>
+        <section className="mt-12 border-t border-slate-800 pt-7" aria-labelledby="games-like-skribbl">
+          <h2 id="games-like-skribbl" className="text-2xl font-extrabold">Drawing and party games like Skribbl.io</h2>
+          <p className="mt-3 leading-7 text-slate-300">If you enjoy quick multiplayer games with friends, you may also be searching for Gartic.io, Gartic Phone, Drawasaurus, Drawize, Pinturillo 2, online Pictionary or Drawful. These games offer different drawing, guessing or party-game experiences. DoodleRush is another free browser-based option focused on drawing a secret word while friends guess it in a shared room.</p>
+          <p className="mt-3 leading-7 text-slate-300">Looking for games like Skribbl.io, free drawing games, online draw-and-guess games or browser party games to play with friends? Create a DoodleRush room and invite your group with a room code. DoodleRush is an independent game and is not affiliated with the games mentioned here.</p>
+        </section>
         <section className="mt-12 border-t border-slate-800 pt-7" aria-labelledby="drawing-game-faq">
           <h2 id="drawing-game-faq" className="text-2xl font-extrabold">Drawing game FAQs</h2>
           <div className="mt-5 space-y-5">
