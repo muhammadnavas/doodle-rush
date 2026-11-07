@@ -180,7 +180,6 @@ export default function LandingPage() {
           {error && <p className="dr-error" role="alert"><Icon name="alert" size={14}/> {error}</p>}<div className="dr-card-foot">No downloads. Just draw, guess and laugh.</div>
         </section>
       </section>
-      <AdSenseAd />
       <section className="dr-seo-content" aria-labelledby="dr-about-title">
         <div className="dr-seo-inner">
           <p className="dr-seo-eyebrow">DRAW · GUESS · PLAY TOGETHER</p>
@@ -200,8 +199,10 @@ export default function LandingPage() {
             <Link className="text-cyan-300 underline hover:text-cyan-200" to="/how-to-play">How to play the drawing game</Link>
             <Link className="text-cyan-300 underline hover:text-cyan-200" to="/skribbl-alternative">Skribbl alternative</Link>
           </nav>
+          <p className="mt-5 text-sm leading-7 text-slate-300">Want to get better at the game? Visit our <Link className="text-cyan-300 underline" to="/learn">drawing and guessing guides</Link> for practical tips on making clearer sketches and thinking through clues.</p>
         </div>
       </section>
+      <AdSenseAd />
     </main>
   );
 }
