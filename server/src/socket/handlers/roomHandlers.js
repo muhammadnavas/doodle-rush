@@ -255,7 +255,7 @@ function registerRoomHandlers(socket, io) {
   });
 }
 
-const VALID_CHARACTER_IDS = new Set(['sunny', 'blaze', 'aqua', 'mochi', 'cosmo']);
+const VALID_CHARACTER_IDS = new Set(['sunny', 'blaze', 'aqua', 'breeze', 'flash', 'gree', 'moon', 'rock']);
 function normalizeCharacterId(value) {
   return typeof value === 'string' && VALID_CHARACTER_IDS.has(value) ? value : 'sunny';
 }
