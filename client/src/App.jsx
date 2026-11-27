@@ -10,6 +10,7 @@ const HowToPlayPage = lazy(() => import('./pages/HowToPlayPage'));
 const AlternativePage = lazy(() => import('./pages/AlternativePage'));
 
 const LearnPage = lazy(() => import('./pages/LearnPage'));
+const DrawingLabPage = lazy(() => import('./pages/DrawingLabPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
@@ -24,6 +25,7 @@ function SiteFooter() {
         <div><Link to="/" className="text-lg font-black text-slate-100">DoodleRush</Link><p className="mt-1 text-sm">Draw. Guess. Have fun together.</p></div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-3 text-sm">
           <Link className="hover:text-cyan-300" to="/learn">Learn</Link>
+          <Link className="hover:text-cyan-300" to="/drawing-lab">Drawing lab</Link>
           <Link className="hover:text-cyan-300" to="/how-to-play">How to play</Link>
           <Link className="hover:text-cyan-300" to="/about">About</Link>
           <Link className="hover:text-cyan-300" to="/contact">Contact</Link>
@@ -59,6 +61,7 @@ export default function App() {
               <Route path="/how-to-play" element={<HowToPlayPage />} />
               <Route path="/skribbl-alternative" element={<AlternativePage />} />
               <Route path="/learn" element={<LearnPage />} />
+              <Route path="/drawing-lab" element={<DrawingLabPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
