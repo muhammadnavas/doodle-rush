@@ -197,9 +197,10 @@ export default function LandingPage() {
           <p className="dr-seo-note">DoodleRush is an independent project and is not affiliated with Skribbl.io.</p>
           <nav aria-label="DoodleRush guides" className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-sm font-bold">
             <Link className="text-cyan-300 underline hover:text-cyan-200" to="/how-to-play">How to play the drawing game</Link>
+            <Link className="text-cyan-300 underline hover:text-cyan-200" to="/drawing-lab">Try the interactive drawing lab</Link>
             <Link className="text-cyan-300 underline hover:text-cyan-200" to="/skribbl-alternative">Skribbl alternative</Link>
           </nav>
-          <p className="mt-5 text-sm leading-7 text-slate-300">Want to get better at the game? Visit our <Link className="text-cyan-300 underline" to="/learn">drawing and guessing guides</Link> for practical tips on making clearer sketches and thinking through clues.</p>
+          <p className="mt-5 text-sm leading-7 text-slate-300">Want to get better at the game? Visit our <Link className="text-cyan-300 underline" to="/learn">drawing and guessing guides</Link> for practical tips, then practise with the <Link className="text-cyan-300 underline" to="/drawing-lab">interactive drawing lab</Link> to work through timed prompts and step-by-step clue plans.</p>
         </div>
       </section>
       <AdSenseAd />
