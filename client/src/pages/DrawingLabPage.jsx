@@ -22,6 +22,16 @@ function pickChallenge(currentWord) {
 }
 
 export default function DrawingLabPage() {
+  useEffect(() => {
+    document.title = 'Interactive Drawing Practice Lab | DoodleRush';
+    const description = 'Practise draw-and-guess skills with timed drawing prompts, step-by-step visual clues and practical sketching tips in the DoodleRush drawing lab.';
+    let meta = document.querySelector('meta[name="description"]');
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta); }
+    meta.content = description;
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
+    canonical.href = 'https://doodle-rush.vercel.app/drawing-lab';
+  }, []);
   const [challenge, setChallenge] = useState(() => CHALLENGES[0]);
   const [revealed, setRevealed] = useState(false);
   const [seconds, setSeconds] = useState(60);
